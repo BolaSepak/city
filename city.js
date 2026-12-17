@@ -752,7 +752,7 @@ function setQuality(q,save=true){quality=q;if(q==='ringan'){gfxScale=.65;perfLvl
   try{if(save)localStorage.setItem('ftr.city.q',q);}catch{}const b=document.querySelector('[data-act=quality]');if(b){b.classList.toggle('on',q==='ringan');b.title=q==='ringan'?'Kualitas ringan (aktif)':'Kualitas normal';}resize();}
 function buildViewUI(){if(document.querySelector('.vw-seg'))return;
   const seg=document.createElement('div');seg.className='vw-seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Mode tampilan');
-  seg.innerHTML='<button class="vw-b" <button class="vw-b" data-m="iso">2.5D</button><button class="vw-b" data-m="chase">3D</button>';
+  seg.innerHTML='<button class="vw-b" data-m="iso">2.5D</button><button class="vw-b" data-m="chase">3D</button>';
   const top=document.querySelector('.hud-top'),act=document.querySelector('.hud-actions');(top&&act?top.insertBefore(seg,act):document.body.append(seg));
   seg.querySelectorAll('.vw-b').forEach(b=>b.onclick=()=>setViewMode(b.dataset.m));
   try{if(!localStorage.getItem('ftr.city.phoneSeen'))document.querySelector('.hud-actions .hbtn-gold')?.classList.add('pulse');}catch{}
