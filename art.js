@@ -70,7 +70,38 @@ function addLintel(p0,p1,seed,y0,y1,thick){
   C.cityGroup.add(g);
 }
 function addWall(x,z,id,seed){
-  return addBrickSegment({x:x-4.1,z:z+.22},{x:x+4.1,z:z+.22},id,seed,4.6,.42);
+  return addBrickSegment({x:x-4.1,z:z+.22},{x:x+4.1,z:z+.22},id,seed,2.8,.42);
+}
+/* v42: pagar bata rendah melingkari bangunan & menyambung ke tetangga. InstancedMesh (ringan, tidak bisa dicoret). */
+function addFences(){
+  const H=1.7,TH=.3,M=1.3;
+  const list=[...(C.lots||[]),...(C.places||[]).filter(p=>!['billboard','busstop'].includes(p.id))].filter(b=>Number.isFinite(b.x)&&b.w>2);
+  const P=(b,u,v)=>{const r=b.rot||0;return {x:b.x+Math.cos(r)*u+Math.sin(r)*v,z:b.z-Math.sin(r)*u+Math.cos(r)*v};};
+  const local=(b,q)=>{const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z;return [dx*Math.cos(r)-dz*Math.sin(r),dx*Math.sin(r)+dz*Math.cos(r)];};
+  const free=q=>!(C.roadDist&&C.roadDist(q.x,q.z)<3)&&!list.some(b=>Math.abs(b.x-q.x)<25&&Math.abs(b.z-q.z)<25&&(([u,v])=>Math.abs(u)<b.w/2-.12&&Math.abs(v)<b.d/2-.12)(local(b,q)));
+  const pieces=[],done=new Set();
+  const line=(a,b)=>{const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.2)return;const n=Math.ceil(L/2),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,s=L/n,ry=Math.atan2(-uz,ux);
+    for(let i=0;i<n;i++){const t=(i+.5)*s,q={x:a.x+ux*t,z:a.z+uz*t};
+      if(![-.5,0,.5].every(k=>free({x:q.x+ux*s*k,z:q.z+uz*s*k})))continue;
+      const key=Math.round(q.x)+','+Math.round(q.z)+','+Math.round(ry*2);if(done.has(key))continue;done.add(key);
+      pieces.push({x:q.x,z:q.z,len:s+TH,ry});C.solids.push({x:q.x,z:q.z,w:s+TH,d:TH,rot:ry});}};
+  const near=(a,side)=>{let best=null,bg=9;for(const b of list){if(b===a||Math.cos((a.rot||0)-(b.rot||0))<.98)continue;const [u,v]=local(a,b),gap=u*side-(a.w+b.w)/2;if(u*side>0&&Math.abs(v)<3&&gap>-.3&&gap<bg){best=b;bg=gap;}}return best;};
+  for(const a of list){
+    if(a._court)continue;
+    const hw=a.w/2,hd=a.d/2,back=-hd-M,R=near(a,1),Lf=near(a,-1);
+    line(P(a,Lf?-hw:-hw-M,back),P(a,R?hw:hw+M,back));
+    for(const [side,nb] of [[1,R],[-1,Lf]]){
+      const e=side*hw;
+      if(nb){const ne=-side*nb.w/2;line(P(a,e,hd-.2),P(nb,ne,nb.d/2-.2));line(P(a,e,back),P(nb,ne,-nb.d/2-M));}
+      else{const o=side*(hw+M);line(P(a,e,hd-.2),P(a,o,hd-.2));line(P(a,o,hd-.2),P(a,o,back));}
+    }
+  }
+  const tex=new T.CanvasTexture(brickTile(7));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1.5,1.2);tex.colorSpace=T.SRGBColorSpace;
+  const d=new T.Object3D();
+  for(const [geo,mat,y] of [[new T.BoxGeometry(1,H,TH),new T.MeshStandardMaterial({map:tex,roughness:1}),H/2],[new T.BoxGeometry(1,.14,TH+.14),new T.MeshStandardMaterial({color:'#77776f',roughness:1}),H+.05]]){
+    const m=new T.InstancedMesh(geo,mat,Math.max(1,pieces.length));m.count=pieces.length;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
+    pieces.forEach((p,i)=>{d.position.set(p.x,y,p.z);d.rotation.set(0,p.ry,0);d.scale.set(p.len,1,1);d.updateMatrix();m.setMatrixAt(i,d.matrix);});C.cityGroup.add(m);}
+  console.info('FVCKTHERULES fences:',pieces.length);
 }
 function addCourtyards(){
   const lots=(C.lots||[]).filter(l=>l.kind==='house'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.w>3.8&&l.d>3.4);
@@ -98,13 +129,13 @@ function addCourtyards(){
   };
   let made=0;
   for(const lot of lots){
-    if(made>=3)break;
-    if(chosen.some(p=>Math.hypot(p.x-lot.x,p.z-lot.z)<19))continue;
+    if(made>=6)break;
+    if(chosen.some(p=>Math.hypot(p.x-lot.x,p.z-lot.z)<15))continue;
     const segs=segmentsFor(lot);if(!valid(segs))continue;
     const base='courtyard-'+(made+1),seed=31+made*13;
-    segs.forEach((q,i)=>addBrickSegment(q[0],q[1],base+'-'+['back','right','front-a','front-b','left'][i],seed+i,4.6,.46));
-    {const [ga,gb]=gateOf(lot);addLintel(ga,gb,seed+9,2.55,4.6,.46);}   // balok tembok di atas gerbang: keliling jadi satu bidang tembok yang nyambung
-    chosen.push(lot);made++;
+    segs.forEach((q,i)=>addBrickSegment(q[0],q[1],base+'-'+['back','right','front-a','front-b','left'][i],seed+i,2.8,.46));
+    {const [ga,gb]=gateOf(lot);addLintel(ga,gb,seed+9,2.35,2.8,.46);}   // balok tembok di atas gerbang: keliling jadi satu bidang tembok yang nyambung
+    lot._court=true;chosen.push(lot);made++;
   }
   console.info('FVCKTHERULES brick graffiti courtyards:',made);
 }
@@ -247,5 +278,5 @@ async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some(
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
 window.FTTRArt={get on(){return street.on;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
-  init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));S.walls.forEach((p,i)=>addWall(p[0],p[1],p[2],i+2));addCourtyards();}};
+  init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));S.walls.forEach((p,i)=>addWall(p[0],p[1],p[2],i+2));addCourtyards();addFences();}};
 })();
