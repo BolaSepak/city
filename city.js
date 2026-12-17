@@ -688,7 +688,7 @@ function applyZoom(v){if(window.FTTRArt?.on)return;cameraZoom=Math.max(.16,Math.
 let _topPos=null;   // dibuat saat dipakai: THREE baru dimuat di init()
 function topFit(){const w=innerWidth,h=innerHeight,vw=w<h?24:19;return Math.max(.16,Math.min(2.4,Math.min(vw*(w/h)/17.4,vw/14.6)));}
 /* ===== mode tampilan kota: 2D atas / 2.5D (default) / 3D dari belakang karakter (kamera perspektif, ala GTA). ===== */
-let viewMode='iso',_vy=VIEWS.iso.y,_vp=VIEWS.iso.p,_ty=_vy,_tp=_vp,vTrans=false,quality='normal',camO=null,camP=null;
+let viewMode='chase',_vy=VIEWS.chase.y,_vp=VIEWS.chase.p,_ty=_vy,_tp=_vp,vTrans=false,quality='normal',camO=null,camP=null;
 function camBasis(){return {fx:-Math.sin(_vy),fz:-Math.cos(_vy),rx:Math.cos(_vy),rz:-Math.sin(_vy)};}
 function setViewMode(m,save=true){if(!VIEWS[m])return;const was=viewMode;viewMode=m;_ty=VIEWS[m].y;_tp=VIEWS[m].p;
   if(m!==was){cameraZoom=1;}
@@ -718,10 +718,10 @@ function buildViewUI(){if(document.querySelector('.vw-seg'))return;
   document.body.append(dock);dock.querySelector('[data-act=quality]').onclick=()=>setQuality(quality==='normal'?'ringan':'normal');
   dock.querySelector('[data-act=char]').onclick=()=>setCharMode(!charMode);
   try{if(localStorage.getItem('ftr.city.char')==='0')setCharMode(false,false);}catch{}
-  let sm='iso',sq=null;try{sm=localStorage.getItem('ftr.city.view')||'iso';sq=localStorage.getItem('ftr.city.q');}catch{}
+  let sm='iso',sq=null;try{sm=localStorage.getItem('ftr.city.view')||'chase';sq=localStorage.getItem('ftr.city.q');}catch{}
   if(sm==='free')sm='chase';
   if(!sq&&matchMedia('(pointer:coarse)').matches&&(navigator.deviceMemory||8)<=4)sq='ringan';
-  setViewMode(VIEWS[sm]&&sm!=='chase'?sm:'iso',false);_vy=_ty;_vp=_tp;setQuality(sq==='ringan'?'ringan':'normal',false);}
+  setViewMode(VIEWS[sm]?sm:'chase',false);_vy=_ty;_vp=_tp;setQuality(sq==='ringan'?'ringan':'normal',false);}
 /* ===== gambar peta kota asli (render atas seluruh dunia) + hitbox bangunan; dipakai pemilih lokasi galeri ===== */
 const MAPB={x1:-148,x2:284,z1:-262,z2:62};let _snap=null;
 function mapSnapshot(W=2048){
@@ -742,7 +742,7 @@ function setTopView(on){on=!!on&&isInside;if(on===topView)return;topView=on;cons
  camera.updateProjectionMatrix();}
 function resetCamera(){if(topView)setTopView(false);cameraFollow=true;cameraZoom=1;if(player)cameraTarget?.set(player.position.x,0,player.position.z);$('#cameraFollow')?.classList.add('active');toast('Kamera mengikuti karakter');}
 function pointerDown(e){if(e.pointerType==='touch'&&e.isPrimary===false)return;dragState={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};canvas.setPointerCapture?.(e.pointerId);}
-function pointerMove(e){if(window.FTTRArt?.on)return;if(topView&&isInside){if(dragState&&dragState.id===e.pointerId&&Math.hypot(e.clientX-dragState.x,e.clientY-dragState.y)>5)dragState.moved=true;return;}if(!dragState||dragState.id!==e.pointerId)return;const dx=e.clientX-dragState.lastX,dy=e.clientY-dragState.lastY;if(Math.hypot(e.clientX-dragState.x,e.clientY-dragState.y)>5)dragState.moved=true;if(viewMode==='chase'&&!isInside){if(dragState.moved){_vy-=dx*.0065;_ty=_vy;_vp=Math.max(.1,Math.min(1.05,_vp+dy*.004));_tp=_vp;}dragState.lastX=e.clientX;dragState.lastY=e.clientY;return;}
+function pointerMove(e){if(window.FTTRArt?.on)return;if(topView&&isInside){if(dragState&&dragState.id===e.pointerId&&Math.hypot(e.clientX-dragState.x,e.clientY-dragState.y)>(e.pointerType==='touch'?12:5))dragState.moved=true;return;}if(!dragState||dragState.id!==e.pointerId)return;const dx=e.clientX-dragState.lastX,dy=e.clientY-dragState.lastY;const dragThreshold=e.pointerType==='touch'?12:5;if(Math.hypot(e.clientX-dragState.x,e.clientY-dragState.y)>dragThreshold)dragState.moved=true;if(viewMode==='chase'&&!isInside){if(dragState.moved){_vy-=dx*.0065;_ty=_vy;_vp=Math.max(.1,Math.min(1.05,_vp+dy*.004));_tp=_vp;}dragState.lastX=e.clientX;dragState.lastY=e.clientY;return;}
   if(dragState.moved){cameraFollow=false;$('#cameraFollow')?.classList.remove('active');const u=viewH/((innerHeight||1)*camera.zoom),k=.7071;cameraTarget ||= new THREE.Vector3(player?.position.x||0,0,player?.position.z||0);const nx=Math.max(-148,Math.min(284,cameraTarget.x-u*(Math.cos(_vy)*dx+Math.sin(_vy)*dy/Math.sin(_vp)))),nz=Math.max(-262,Math.min(62,cameraTarget.z+u*(Math.sin(_vy)*dx-Math.cos(_vy)*dy/Math.sin(_vp))));const panX=nx-cameraTarget.x,panZ=nz-cameraTarget.z;cameraTarget.x+=panX;cameraTarget.z+=panZ;camera.position.x+=panX;camera.position.z+=panZ;camera.lookAt(cameraTarget); }dragState.lastX=e.clientX;dragState.lastY=e.clientY;}
 function pointerUp(e){if(!dragState)return;const moved=dragState.moved;dragState=null;if(!moved)onPointer(e);}
 function touchPinch(e){if(e.touches?.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinchDistance)applyZoom(cameraZoom*(d/pinchDistance));pinchDistance=d;e.preventDefault();}else pinchDistance=0;}
