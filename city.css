@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{--paper:#f2efdf;--ink:#171914;--muted:#77796f;--acid:#d7ff3f;--line:rgba(23,25,20,.14);--glass:rgba(248,247,237,.93)}
+:root{--paper:#f2efdf;--ink:#111111;--muted:#77796f;--acid:#fffdf3;--line:rgba(23,25,20,.14);--glass:rgba(248,247,237,.93)}
 *{box-sizing:border-box}
 html, body{margin:0;width:100%;height:100%;overflow:hidden;background:#c7c8b8;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 button, a{-webkit-tap-highlight-color:transparent}
@@ -76,7 +76,7 @@ to{opacity:1;transform:translate(-50%,0)}
 /* FTTR football simulation UI */
 .fttr-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 15px}
 .fttr-tabs button{border:1px solid #d7d7ca;background:#eeeee5;color:#45483e;border-radius:9px;padding:9px 2px;font:800 10px/1 Arial,sans-serif;letter-spacing:.03em}
-.fttr-tabs button.active{background:#171914;color:#d7ff3f;border-color:#171914}
+.fttr-tabs button.active{background:#111111;color:#fffdf3;border-color:#111111}
 .fttr-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 .fttr-stat-grid>div{background:#f0f0e7;border:1px solid #deded1;border-radius:10px;padding:10px 8px;min-width:0}
 .fttr-stat-grid small{display:block;color:#77796f;font-size:9px;font-weight:800;letter-spacing:.06em}
@@ -102,7 +102,7 @@ to{opacity:1;transform:translate(-50%,0)}
 .fttr-demo p{font-size:12px;line-height:1.45;color:#5e6057}
 .fttr-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
 .fttr-actions button{border:1px solid #d2d3c8;background:#f2f1e8;border-radius:8px;padding:9px;font-size:10px;font-weight:900;letter-spacing:.04em}
-.fttr-actions button:active{background:#d7ff3f}
+.fttr-actions button:active{background:#fffdf3}
 .phone-body .solid-btn{margin-top:9px}
 .phone-body .phone-section-title{margin-top:18px}
 /* FTTR CITY online network panel */

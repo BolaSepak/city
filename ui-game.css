@@ -128,7 +128,7 @@ body:has(#interiorHud:not([hidden])) .hint{display:none}
 .place-card{position:absolute;z-index:7;left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 10px);top:auto;transform:none;width:auto;max-height:52dvh;
  display:grid;grid-template-columns:78px minmax(0,1fr);background:#fff;color:var(--ink);border:3px solid var(--navy);border-radius:22px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.4);animation:rise .2s ease-out}
 .place-card[hidden]{display:none}
-.place-art{position:relative;display:grid;place-items:center;align-content:center;gap:6px;min-height:100%;padding:8px 4px;background:#34382f;color:#d7ff3f;font-weight:700;font-size:20px;letter-spacing:-.04em;text-align:center;overflow:hidden}
+.place-art{position:relative;display:grid;place-items:center;align-content:center;gap:6px;min-height:100%;padding:8px 4px;background:#34382f;color:#fffdf3;font-weight:700;font-size:20px;letter-spacing:-.04em;text-align:center;overflow:hidden}
 .place-art>small{font-size:10px;letter-spacing:.06em;opacity:.85}
 .place-content{min-width:0;padding:12px 12px 12px 14px;overflow:auto}
 .place-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -351,3 +351,14 @@ body.on-mission .toast{top:calc(var(--sat) + 214px)}
 body.in-room .hint,body.in-room #artPrompt{display:none!important}
 body.street-art .hud-top,body.street-art .hud-stats,body.street-art .hud-dock,body.street-art .joy,body.street-art .hint,body.street-art .place-card,body.street-art .mission,body.street-art .m-arrow,body.street-art .interior-hud{visibility:hidden}
 
+
+/* v41: peta kota baru (canvas geser) */
+.map-modal{max-width:min(560px,100%)!important}
+.mm-wrap{overflow-x:auto;overflow-y:hidden;border:2px solid #111;border-radius:14px;background:#ece8d8;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.mm-cv{display:block;max-width:none}
+.mm-hint{margin:8px 2px 10px;font-size:10px;letter-spacing:.04em;color:#77796f}
+.mm-rows{display:grid;gap:8px}
+.map-row .pin{background:#111!important;color:#fffdf3;font-weight:800;font-size:15px}
+/* v41: dock 6 tombol muat di HP sempit */
+.quickbar{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}.quickbar::-webkit-scrollbar{display:none}
+.quickbar button{width:auto!important;min-width:56px;flex:1 0 56px}

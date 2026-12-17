@@ -14,7 +14,7 @@ const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const RND=seed=>{let s=(seed*7919+13)%2147483647;return()=>(s=(s*16807+11)%2147483647)/2147483647;};
 function tag(c,t,x,y,s,col,out,rot){c.save();c.translate(x,y);c.rotate(rot||0);c.font='italic 900 '+s+'px Impact,"Arial Black",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=s/7;c.strokeStyle=out;c.lineJoin='round';c.strokeText(t,0,0);c.fillStyle=col;c.fillText(t,0,0);c.restore();}
 function stickerArt(c,t,x,y,w,h,bg,fg,rot){c.save();c.translate(x,y);c.rotate(rot);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=3;c.fillStyle='#fff';c.fillRect(-w/2-3,-h/2-3,w+6,h+6);c.shadowBlur=0;c.fillStyle=bg;c.fillRect(-w/2,-h/2,w,h);c.fillStyle=fg;c.font='900 '+Math.round(h*.5)+'px Arial Black,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,1,w-6);c.restore();}
-const STK=[['FVCKTHERULES','#d7ff3f','#171914'],['LIVE WILD','#171914','#d7ff3f'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#171914'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#171914','#fff'],['⚽ LOVE','#fff','#171914'],['NO RULES','#e86ab0','#171914'],['AWAY DAY','#5875a6','#fff']];
+const STK=[['FVCKTHERULES','#fffdf3','#111111'],['LIVE WILD','#111111','#fffdf3'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#111111'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#111111','#fff'],['⚽ LOVE','#fff','#111111'],['NO RULES','#e86ab0','#111111'],['AWAY DAY','#5875a6','#fff']];
 
 function reg(s){s.works=[];s.v38Works=[];s.loaded=false;SURF.set(s.id,s);s.mesh.userData.artId=s.id;C.pickables.push(s.mesh);s.tex=new T.CanvasTexture(s.cv);s.tex.colorSpace=T.SRGBColorSpace;s.tex.anisotropy=4;s.mesh.material.map=s.tex;s.mesh.material.needsUpdate=true;paint(s);}
 function addPole(x,z,id,seed){const cv=mkCanvas(512,1024),base=mkCanvas(512,1024),b=base.getContext('2d'),r=RND(seed);
@@ -24,7 +24,7 @@ function addPole(x,z,id,seed){const cv=mkCanvas(512,1024),base=mkCanvas(512,1024
   const arm=new T.Mesh(new T.BoxGeometry(1.4,.12,.12),new T.MeshStandardMaterial({color:'#4a3a28'}));arm.position.set(x,3.95,z);C.cityGroup.add(mesh,arm);
   reg({id,kind:'sticker',name:'TIANG STIKER',x,z,nx:0,nz:1,cy:1.6,cv,ctx:cv.getContext('2d'),base,cw:512,ch:1024,region:[.3,.7,.4,.84],vw:.9,vh:3.4,mesh});}
 function addBoard(x,z,id){const cv=mkCanvas(640,380),base=mkCanvas(640,380),b=base.getContext('2d'),r=RND(9);b.fillStyle='#b98b5a';b.fillRect(0,0,640,380);for(let i=0;i<500;i++){b.fillStyle='rgba(80,50,20,'+r()*.25+')';b.fillRect(r()*640,r()*380,2,2);}
-  [['MATCHDAY','#fff','#171914'],['JOBS','#d7ff3f','#171914'],['LOST CAT','#f2efdf','#c4533f'],['BAND NIGHT','#171914','#d7ff3f'],['FREE KICKS','#2a5fa8','#fff']].forEach((p,i)=>stickerArt(b,p[0],90+i*115,90+(i%2)*150,100,70,p[1],p[2],(r()-.5)*.25));
+  [['MATCHDAY','#fff','#111111'],['JOBS','#fffdf3','#111111'],['LOST CAT','#f2efdf','#c4533f'],['BAND NIGHT','#111111','#fffdf3'],['FREE KICKS','#2a5fa8','#fff']].forEach((p,i)=>stickerArt(b,p[0],90+i*115,90+(i%2)*150,100,70,p[1],p[2],(r()-.5)*.25));
   const grp=new T.Group(),frame=new T.Mesh(new T.BoxGeometry(3.4,2.1,.12),new T.MeshStandardMaterial({color:'#3a3c36'}));frame.position.set(x,1.9,z);grp.add(frame);
   [-1.5,1.5].forEach(s=>{const p=new T.Mesh(new T.CylinderGeometry(.06,.06,2.4,6),new T.MeshStandardMaterial({color:'#3a3c36'}));p.position.set(x+s,1.2,z);grp.add(p);});
   const mesh=new T.Mesh(new T.PlaneGeometry(3.2,1.9),new T.MeshStandardMaterial({roughness:.9}));mesh.position.set(x,1.9,z+.07);C.cityGroup.add(grp,mesh);
@@ -60,6 +60,15 @@ function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42){
   reg({id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
   return {x:cx,z:cz,len};
 }
+function addLintel(p0,p1,seed,y0,y1,thick){
+  const dx=p1.x-p0.x,dz=p1.z-p0.z,len=Math.hypot(dx,dz);if(len<.5)return;
+  const nx=-dz/len,nz=dx/len,rot=Math.atan2(nx,nz),h=y1-y0,tile=brickTile(seed);
+  const tex=new T.CanvasTexture(tile);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(len/1.5,h/1.5);tex.colorSpace=T.SRGBColorSpace;
+  const g=new T.Group();g.position.set((p0.x+p1.x)/2,0,(p0.z+p1.z)/2);g.rotation.y=rot;
+  const b=new T.Mesh(new T.BoxGeometry(len+.46,h,thick),new T.MeshStandardMaterial({map:tex,roughness:1}));b.position.y=y0+h/2;b.castShadow=b.receiveShadow=true;g.add(b);
+  const cap=new T.Mesh(new T.BoxGeometry(len+.58,.14,thick+.16),new T.MeshStandardMaterial({color:'#77776f',roughness:1}));cap.position.set(0,y1+.01,0);g.add(cap);
+  C.cityGroup.add(g);
+}
 function addWall(x,z,id,seed){
   return addBrickSegment({x:x-4.1,z:z+.22},{x:x+4.1,z:z+.22},id,seed,4.6,.42);
 }
@@ -70,8 +79,12 @@ function addCourtyards(){
   const world=(lot,u,v)=>({x:lot.x+Math.cos(lot.rot||0)*u+Math.sin(lot.rot||0)*v,z:lot.z-Math.sin(lot.rot||0)*u+Math.cos(lot.rot||0)*v});
   const segmentsFor=lot=>{
     const hw=lot.w/2+1.45,hd=lot.d/2+1.45,gate=2.3,p=world.bind(null,lot);
-    return [[p(-hw,-hd),p(hw,-hd)],[p(hw,-hd),p(hw,hd)],[p(hw,hd),p(gate/2,hd)],[p(-gate/2,hd),p(-hw,hd)],[p(-hw,hd),p(-hw,-hd)]];
+    /* v41: tembok melingkar TERTUTUP & menyambung. Tiap ujung yang bertemu sudut diperpanjang setengah tebal tembok
+       (tidak ada celah/ujung menggantung di pojok). Celah gerbang dijembatani balok tembok (lintel) di atas pintu. */
+    const T2=.23,ext=(a,b,ea,eb)=>{const L=Math.hypot(b.x-a.x,b.z-a.z)||1,ux=(b.x-a.x)/L,uz=(b.z-a.z)/L;return [{x:a.x-ux*T2*ea,z:a.z-uz*T2*ea},{x:b.x+ux*T2*eb,z:b.z+uz*T2*eb}];};
+    return [ext(p(-hw,-hd),p(hw,-hd),1,1),ext(p(hw,-hd),p(hw,hd),0,1),ext(p(hw,hd),p(gate/2,hd),0,0),ext(p(-gate/2,hd),p(-hw,hd),0,1),ext(p(-hw,hd),p(-hw,-hd),0,0)];
   };
+  const gateOf=lot=>{const hd=lot.d/2+1.45,g=2.3,pp=(u,v)=>({x:lot.x+Math.cos(lot.rot||0)*u+Math.sin(lot.rot||0)*v,z:lot.z-Math.sin(lot.rot||0)*u+Math.cos(lot.rot||0)*v});return [pp(g/2,hd),pp(-g/2,hd)];};
   const valid=segments=>{
     for(const [a,b] of segments){
       const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.8);
@@ -90,6 +103,7 @@ function addCourtyards(){
     const segs=segmentsFor(lot);if(!valid(segs))continue;
     const base='courtyard-'+(made+1),seed=31+made*13;
     segs.forEach((q,i)=>addBrickSegment(q[0],q[1],base+'-'+['back','right','front-a','front-b','left'][i],seed+i,4.6,.46));
+    {const [ga,gb]=gateOf(lot);addLintel(ga,gb,seed+9,2.55,4.6,.46);}   // balok tembok di atas gerbang: keliling jadi satu bidang tembok yang nyambung
     chosen.push(lot);made++;
   }
   console.info('FVCKTHERULES brick graffiti courtyards:',made);
@@ -110,7 +124,7 @@ function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);c.drawImage(s.base,0,
     c.drawImage(s.v38Overlay,0,0);
   }
   if(s.liveCanvas)c.drawImage(s.liveCanvas,0,0);
-  if(pend&&pend.s===s&&sel&&sel.img.naturalWidth){c.save();c.globalAlpha=.85;c.translate(pend.u*s.cw,pend.v*s.ch);c.rotate(pend.rot);const h=pend.w*sel.img.naturalHeight/sel.img.naturalWidth;c.drawImage(sel.img,-pend.w/2,-h/2,pend.w,h);c.globalAlpha=1;c.strokeStyle='#d7ff3f';c.lineWidth=2;c.strokeRect(-pend.w/2,-h/2,pend.w,h);c.restore();}
+  if(pend&&pend.s===s&&sel&&sel.img.naturalWidth){c.save();c.globalAlpha=.85;c.translate(pend.u*s.cw,pend.v*s.ch);c.rotate(pend.rot);const h=pend.w*sel.img.naturalHeight/sel.img.naturalWidth;c.drawImage(sel.img,-pend.w/2,-h/2,pend.w,h);c.globalAlpha=1;c.strokeStyle='#fffdf3';c.lineWidth=2;c.strokeRect(-pend.w/2,-h/2,pend.w,h);c.restore();}
   s.tex.needsUpdate=true;}
 function addV38Work(s,w,src,imgs){
   if(!s.v38Works)s.v38Works=[];
@@ -149,7 +163,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;street.on=true;cur=s;
   try{
-    const m=await import('./city-graffiti-vr.js?v=1');
+    const m=await import('./city-graffiti-vr.js?v=2');
     vr=m.createGraffitiVR({...C,api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
@@ -210,8 +224,8 @@ function renderList(){const l=$('#artList');if(!cur||l.hidden)return;const ws=[.
   l.querySelectorAll('button').forEach(b=>b.onclick=()=>{const w=cur.works.find(x=>x.id===b.dataset.id);if(w)react(b.dataset.r,w);});}
 
 /* ---------- editor graffiti ---------- */
-function grInit(){const cv=$('#grCv');gr={cv,ctx:cv.getContext('2d'),color:'#d7ff3f',tool:'pen',undo:[],slot:0,down:false,last:null,raf:0};
-  cv.style.background='#8d8d85';$('#grCols').innerHTML=['#d7ff3f','#ffffff','#171914','#c4533f','#2a5fa8','#d9a441','#2f8f5b','#e86ab0'].map(c=>`<button class="art-col" data-c="${c}" style="background:${c}"></button>`).join('');
+function grInit(){const cv=$('#grCv');gr={cv,ctx:cv.getContext('2d'),color:'#fffdf3',tool:'pen',undo:[],slot:0,down:false,last:null,raf:0};
+  cv.style.background='#8d8d85';$('#grCols').innerHTML=['#fffdf3','#ffffff','#111111','#c4533f','#2a5fa8','#d9a441','#2f8f5b','#e86ab0'].map(c=>`<button class="art-col" data-c="${c}" style="background:${c}"></button>`).join('');
   $('#grCols').onclick=e=>{const c=e.target.dataset.c;if(c){gr.color=c;gr.tool=gr.tool==='eraser'?'pen':gr.tool;markGr();}};
   $('#grSlots').innerHTML=[0,1,2].map(i=>`<button class="solid-btn" data-s="${i}">SLOT ${i+1}</button>`).join('');$('#grSlots').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined)grafOpen(+s);};
   ui.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grTool(b.dataset.g));
@@ -221,12 +235,12 @@ function grInit(){const cv=$('#grCv');gr={cv,ctx:cv.getContext('2d'),color:'#d7f
   const up=()=>{gr.down=false;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   $('#grFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>6e6){C.toast('Gunakan PNG/JPG/WebP maks 6 MB');return;}const im=new Image();im.onload=()=>{snap();const k=Math.min(320/im.naturalWidth,300/im.naturalHeight);gr.ctx.drawImage(im,(320-im.naturalWidth*k)/2,(300-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);live();};im.src=URL.createObjectURL(f);};
   $('#grSave').onclick=grSave;markGr();}
-function markGr(){if(!ui||!gr)return;ui.querySelectorAll('#grCols .art-col').forEach(b=>{b.style.outline=b.dataset.c===gr.color?'3px solid #171914':'none';b.style.outlineOffset='2px';});ui.querySelectorAll('[data-g="pen"],[data-g="eraser"]').forEach(b=>b.classList.toggle('acid',b.dataset.g===gr.tool));}
+function markGr(){if(!ui||!gr)return;ui.querySelectorAll('#grCols .art-col').forEach(b=>{b.style.outline=b.dataset.c===gr.color?'3px solid #111111':'none';b.style.outlineOffset='2px';});ui.querySelectorAll('[data-g="pen"],[data-g="eraser"]').forEach(b=>b.classList.toggle('acid',b.dataset.g===gr.tool));}
 function snap(){gr.undo.push(gr.ctx.getImageData(0,0,320,300));if(gr.undo.length>12)gr.undo.shift();}
 function stroke(a,b){const c=gr.ctx;c.save();c.lineCap=c.lineJoin='round';c.lineWidth=+$('#grSize').value;c.globalCompositeOperation=gr.tool==='eraser'?'destination-out':'source-over';c.strokeStyle=gr.color;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+.01,b[1]);c.stroke();c.restore();live();}
 function live(){if(!cur||gr.raf)return;gr.raf=requestAnimationFrame(()=>{gr.raf=0;if(cur&&cur.live)paint(cur);});}
 function grTool(t){if(t==='undo'){const d=gr.undo.pop();if(d){gr.ctx.putImageData(d,0,0);live();}return;}if(t==='clear'){snap();gr.ctx.clearRect(0,0,320,300);live();return;}
-  if(t==='tag'){const txt=(prompt_('Tulis tag (maks 12 huruf)')||'').slice(0,12).toUpperCase();if(!txt)return;snap();tag(gr.ctx,txt,160,150,Math.min(90,300/txt.length*1.1),gr.color,'#171914',-.08);live();return;}gr.tool=t;markGr();}
+  if(t==='tag'){const txt=(prompt_('Tulis tag (maks 12 huruf)')||'').slice(0,12).toUpperCase();if(!txt)return;snap();tag(gr.ctx,txt,160,150,Math.min(90,300/txt.length*1.1),gr.color,'#111111',-.08);live();return;}gr.tool=t;markGr();}
 function prompt_(m){try{return window.prompt(m);}catch{return '';}}
 function grafOpen(slot){gr.slot=slot;gr.undo=[];const c=gr.ctx;c.clearRect(0,0,320,300);const w=cur.works.find(x=>x.kind==='graffiti'&&x.slot===slot),im=w&&IMG.get(w.id);if(im&&im.complete&&im.naturalWidth)c.drawImage(im,0,0,320,300);cur.live={slot,cv:gr.cv};paint(cur);}
 async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some((v,i)=>i%4===3&&v>0);if(empty){C.toast('Karya masih kosong');return;}const img=enc(gr.cv,true);if(img.length>300000){C.toast('Karya terlalu besar');return;}

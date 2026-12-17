@@ -136,9 +136,9 @@ export function createWorld(C){
  /* ---------- Sky Tower FTTR di plaza pantai ---------- */
  function skyTower(x,z){
   const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(.75);G().add(g);
-  cy(g,5.4,5.6,.14,'#efe6d2',0,.1,0,28);cy(g,3.4,3.6,.18,'#d7ff3f',0,.13,0,28);cy(g,3.0,3.2,.2,'#f4f1e6',0,.14,0,28);
+  cy(g,5.4,5.6,.14,'#efe6d2',0,.1,0,28);cy(g,3.4,3.6,.18,'#fffdf3',0,.13,0,28);cy(g,3.0,3.2,.2,'#f4f1e6',0,.14,0,28);
   cy(g,.55,.9,11,'#e9eef3',0,5.6,0,10);
-  cy(g,.95,.95,.35,'#d7ff3f',0,2.2,0,10);
+  cy(g,.95,.95,.35,'#fffdf3',0,2.2,0,10);
   const pod=new T.Mesh(new T.SphereGeometry(2.2,16,10),mat('sky-pod','#ffcf3f'));pod.scale.y=.5;pod.position.y=11.6;put(pod,g);
   cy(g,2.25,2.25,.55,'#3aa6e6',0,11.6,0,16);
   const top=new T.Mesh(new T.SphereGeometry(1.2,12,8,0,Math.PI*2,0,Math.PI/2),mat('sky-top','#ff6a3d'));top.position.y=12.1;put(top,g);
@@ -277,7 +277,7 @@ export function createWorld(C){
   if(h.v){W.splice(0,8,'#d9c9a3','#c2a77a','#e0d2b4','#a98b63','#d2bf95','#b79a6c','#e6dcc2','#9c8460');RC.splice(0,5,'#3b3b45','#4a3a33','#2f3a44','#5a4638','#3a2f2b');}
   const plaza=cy(G(),5.2,5.2,.1,'#e3d6b0',h.x,.06,h.z,18);
   // tiang papan nama kabupaten
-  cy(G(),.12,.14,3.2,'#6e4d2e',h.x,1.6,h.z,6);C.sign(G(),h.n,h.x,3.5,h.z+.2,5.4,.9,'#12304f','#d7ff3f');
+  cy(G(),.12,.14,3.2,'#6e4d2e',h.x,1.6,h.z,6);C.sign(G(),h.n,h.x,3.5,h.z+.2,5.4,.9,'#12304f','#fffdf3');
   C.solids.push({x:h.x,z:h.z,w:1,d:1});
   if(h.v)civic(h,HAM.indexOf(h),placed,r);
    /* jalan desa (v29): dua jalan lurus bercabang dari pusat desa (55 derajat dari jalur ke kota); rumah menghadap jalan */
@@ -416,7 +416,7 @@ export function createWorld(C){
    cy(g,Math.min(w,d)*.28,Math.min(w,d)*.28,.06,'#3a4a5a',-w*.14,top+.04,d*.12,16);cy(g,Math.min(w,d)*.2,Math.min(w,d)*.2,.07,'#f4f4ee',-w*.14,top+.045,d*.12,16);}
   else{const py=new T.Mesh(new T.ConeGeometry(Math.max(w,d)*.62,2.4,4),S.crown);py.rotation.y=Math.PI/4;py.position.y=top+1.2;put(py,g);}
   // papan nama lobi (sebagian menara)
-  if((o.seed||0)%3===0)bx(g,w*.7,.55,.1,label(NAMES[(o.seed||0)%NAMES.length],'#12304f','#d7ff3f'),0,pod+.62,d/2+.28);
+  if((o.seed||0)%3===0)bx(g,w*.7,.55,.1,label(NAMES[(o.seed||0)%NAMES.length],'#12304f','#fffdf3'),0,pod+.62,d/2+.28);
   return {g,z:o.z,H:top};
  }
 
@@ -496,7 +496,7 @@ export function createWorld(C){
    const gk=new T.Group();gk.position.set(0,0,3.9);ig.add(gk);C.sign(gk,'KOTA LAIN · UTARA',0,3.1,0,6.6,.8,'#12304f','#ffffff');
    [[-5,-9,5,7,5,'#7aa7d9'],[3,-10,6,10,5,'#e7c35c'],[11,-8,5,6,4,'#d97a6a'],[-9,9,6,5,5,'#8fc58a'],[2,11,5,9,5,'#b894d6'],[10,10,6,6,5,'#e8e1d0']].forEach(([dx,dz,w,h,d,c])=>{bx(ig,w,h,d,c,dx,h/2,dz);bx(ig,w+.4,.3,d+.4,'#4a4d46',dx,h+.15,dz);});}
   /* kereta 3 gerbong */
-  const cols=['#d7ff3f','#171914','#d7ff3f'],carsT=[];
+  const cols=['#fffdf3','#111111','#fffdf3'],carsT=[];
   cols.forEach((c,i)=>{const g=new T.Group();g.userData.noMerge=true;G().add(g);bx(g,2.6,1,.95,c,0,.8,0);bx(g,2.2,.3,.97,'#9fc4cf',0,1.05,0).castShadow=false;bx(g,2.4,.12,.8,'#2a2d28',0,1.35,0);carsT.push(g);});
   const stops=[{s:sAt(-211.5,RT.ZK),end:1,dw:6},{s:sAt(RT.XW,RT.ZV)},{s:sAt(sx,cityZ(sx,sx))},{s:sAt(RT.XN,-150)},{s:sAt(RT.XN,-305),end:1,dw:6}];
   Object.assign(railState,{L,sample,carsT,stops,done:stops.map(()=>0),cur:0,dw:4.5,s:stops[2].s-40,dir:1,speed:0,state:'run',t:0});

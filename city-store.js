@@ -19,7 +19,7 @@ export function createStore(C){
     // jendela celah di dinding belakang + papan logo
     [-5.2,-.4,4.6].forEach(x=>B(g,2.4,.3,.06,'#9fc4cf',x,2.05,-5.82,{shadow:false}));
     const logoImg=new Image();logoImg.src='logo.png?v=33';
-    const board=cv(768,240,(x,c)=>{const draw=()=>{x.fillStyle='#171914';x.fillRect(0,0,768,240);x.strokeStyle='#d7ff3f';x.lineWidth=8;x.strokeRect(10,10,748,220);x.fillStyle='#d7ff3f';x.font='900 74px Inter,Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('FVCKTHERULES',200,92);x.fillStyle='#f2efdf';x.font='700 34px Inter,Arial,sans-serif';x.fillText('STREETWEAR STORE · FOOTBALL CULTURE',200,172);if(logoImg.complete&&logoImg.naturalWidth){const h=190,w=logoImg.naturalWidth/logoImg.naturalHeight*h;x.drawImage(logoImg,40+(130-w)/2,25,w,h);}};draw();logoImg.onload=()=>{draw();bt.needsUpdate=true;};});
+    const board=cv(768,240,(x,c)=>{const draw=()=>{x.fillStyle='#111111';x.fillRect(0,0,768,240);x.strokeStyle='#fffdf3';x.lineWidth=8;x.strokeRect(10,10,748,220);x.fillStyle='#fffdf3';x.font='900 74px Inter,Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('FVCKTHERULES',200,92);x.fillStyle='#f2efdf';x.font='700 34px Inter,Arial,sans-serif';x.fillText('STREETWEAR STORE · FOOTBALL CULTURE',200,172);if(logoImg.complete&&logoImg.naturalWidth){const h=190,w=logoImg.naturalWidth/logoImg.naturalHeight*h;x.drawImage(logoImg,40+(130-w)/2,25,w,h);}};draw();logoImg.onload=()=>{draw();bt.needsUpdate=true;};});
     const bt=board;plane(g,4.2,1.31,board,0,2.15,-5.78);
     // teks TOKO di lantai, seperti ruang toko di AI Office
     plane(g,2.6,.9,cv(512,180,x=>{x.fillStyle='rgba(23,25,20,.0)';x.fillRect(0,0,512,180);x.fillStyle='rgba(30,32,28,.78)';x.font='900 120px Inter,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TOKO',256,92);}),-4.8,.045,3.1,-Math.PI/2,0).rotation.z=.12;
@@ -27,31 +27,31 @@ export function createStore(C){
     B(g,3.6,.95,1.0,'#15160f',5,.5,3.7);B(g,3.7,.1,1.1,'#ebe9e2',5,1.02,3.7);B(g,.7,.5,.14,'#2a2d28',4.2,1.35,3.55);B(g,.55,.34,.08,'#91b5a7',4.2,1.38,3.47,{shadow:false});
     B(g,2.8,1.7,.5,'#15160f',5,.85,5.1);
     const fold=['#1b1c1a','#efece0','#b8322f','#1f2f55','#dcb43a','#8d8f90'];for(let r=0;r<3;r++)for(let i=0;i<5;i++)B(g,.42,.3,.34,fold[(i+r*2)%6],3.9+i*.55,.35+r*.5,5.1,{shadow:false});
-    C.sign(g,'KASIR',5,1.95,5.34,1.8,.34,'#d7ff3f','#171914');
-    C.person(g,5.9,4.55,'#d7ff3f',Math.PI);
+    C.sign(g,'KASIR',5,1.95,5.34,1.8,.34,'#fffdf3','#111111');
+    C.person(g,5.9,4.55,'#fffdf3',Math.PI);
     // kardus, bangku, tanaman
     B(g,1.4,.8,1,'#c9a574',-6.9,.4,3.6);B(g,1.1,.6,.9,'#b8935f',-5.7,.3,4.4);B(g,2.2,.12,.8,'#8a6a4a',-2.2,.5,4.6);B(g,.1,.5,.7,'#5a4a3a',-3.1,.25,4.6);B(g,.1,.5,.7,'#5a4a3a',-1.3,.25,4.6);
-    C.plant(g,-6.2,-5.45);C.plant(g,6.2,-5.45);C.lamp(g,-3,3,'#171914');C.lamp(g,3,3,'#171914');
+    C.plant(g,-6.2,-5.45);C.plant(g,6.2,-5.45);C.lamp(g,-3,3,'#111111');C.lamp(g,3,3,'#111111');
     // papan KATALOG (semua produk) di dinding kiri depan, di atas kardus; meja AKSESORIS di sebelahnya
-    B(g,.1,1.3,1.3,'#15160f',-7.8,1.4,3.6);C.sign(g,'KATALOG',-7.7,2.0,3.6,1.15,.3,'#d7ff3f','#171914').rotation.y=Math.PI/2;
+    B(g,.1,1.3,1.3,'#15160f',-7.8,1.4,3.6);C.sign(g,'KATALOG',-7.7,2.0,3.6,1.15,.3,'#fffdf3','#111111').rotation.y=Math.PI/2;
     C.hit(R,.8,1.3,1.4,-7.6,1.3,3.6,'shop-catalog',{dz:0,dx:1.8});
     B(g,.7,.75,1.2,'#15160f',-7.45,.375,2.5);B(g,.76,.06,1.26,'#ebe9e2',-7.45,.78,2.5);
-    C.sign(g,'AKSESORIS',-7.7,1.55,2.5,1.15,.3,'#d7ff3f','#171914').rotation.y=Math.PI/2;
+    C.sign(g,'AKSESORIS',-7.7,1.55,2.5,1.15,.3,'#fffdf3','#111111').rotation.y=Math.PI/2;
     C.hit(R,.9,1.1,1.4,-7.45,.6,2.5,'shop-acc',{dz:0,dx:1.8});
     C.hit(R,3.9,1.5,1.5,5,.75,3.8,'shop-kasir',{dz:1.7});
     rackG=new T.Group();g.add(rackG);layout();
     // tombol tas (muncul hanya di dalam toko)
     bag=document.createElement('button');bag.id='storeBag';bag.hidden=true;bag.textContent='🛍 TAS · KASIR';
-    bag.style.cssText='position:fixed;left:50%;bottom:calc(var(--ihb,124px) + 66px);transform:translateX(-50%);z-index:60;background:#d7ff3f;color:#171914;border:2px solid #171914;border-radius:999px;padding:12px 20px;font:800 14px Inter,Arial,sans-serif;letter-spacing:.03em;box-shadow:0 6px 0 #171914;';
+    bag.style.cssText='position:fixed;left:50%;bottom:calc(var(--ihb,124px) + 66px);transform:translateX(-50%);z-index:60;background:#fffdf3;color:#111111;border:2px solid #111111;border-radius:999px;padding:12px 20px;font:800 14px Inter,Arial,sans-serif;letter-spacing:.03em;box-shadow:0 6px 0 #111111;';
     bag.addEventListener('click',()=>open('cart'));document.body.appendChild(bag);
     // tulisan kategori saat mendekat rak (ketuk = buka katalog kategori itu)
     if(pill)pill.remove();if(labels)labels.remove();
     pill=document.createElement('button');pill.id='storeZone';pill.style.display='none';
-    pill.style.cssText='display:none;position:fixed;left:50%;bottom:calc(var(--ihb,124px) + 126px);transform:translateX(-50%);z-index:61;background:#171914;color:#d7ff3f;border:2px solid #d7ff3f;border-radius:16px;padding:10px 20px;font:900 16px Inter,Arial,sans-serif;letter-spacing:.05em;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:pointer;';
+    pill.style.cssText='display:none;position:fixed;left:50%;bottom:calc(var(--ihb,124px) + 126px);transform:translateX(-50%);z-index:61;background:#111111;color:#fffdf3;border:2px solid #fffdf3;border-radius:16px;padding:10px 20px;font:900 16px Inter,Arial,sans-serif;letter-spacing:.05em;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:pointer;';
     pill.addEventListener('click',()=>{if(zoneNow)zoneAct(zoneNow);});document.body.appendChild(pill);
     // label kategori untuk tampilan ATAS
     labels=document.createElement('div');labels.id='storeTopLabels';labels.style.cssText='display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:55;pointer-events:none;';
-    ZONES.forEach(z=>{const b=document.createElement('button');b.textContent=z.name;b.style.cssText='position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#d7ff3f;color:#171914;border:2px solid #171914;border-radius:999px;padding:7px 12px;font:900 12px Inter,Arial,sans-serif;letter-spacing:.04em;box-shadow:0 3px 0 #171914;white-space:nowrap;cursor:pointer;';b.addEventListener('click',e=>{e.stopPropagation();zoneAct(z);});z.chip=b;labels.appendChild(b);});
+    ZONES.forEach(z=>{const b=document.createElement('button');b.textContent=z.name;b.style.cssText='position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#fffdf3;color:#111111;border:2px solid #111111;border-radius:999px;padding:7px 12px;font:900 12px Inter,Arial,sans-serif;letter-spacing:.04em;box-shadow:0 3px 0 #111111;white-space:nowrap;cursor:pointer;';b.addEventListener('click',e=>{e.stopPropagation();zoneAct(z);});z.chip=b;labels.appendChild(b);});
     document.body.appendChild(labels);
     return R;
   }
@@ -78,14 +78,14 @@ export function createStore(C){
     while(rackG.children.length)rackG.remove(rackG.children[0]);
     own.forEach(h=>{const i=R.hits.indexOf(h);if(i>=0)R.hits.splice(i,1);R.g.remove(h);});own=[];
     const B=C.box;let nThumb=0;
-    if(!prods.length){C.sign(rackG,shop&&shop.S.status==='error'?'KATALOG GAGAL DIMUAT':'MEMUAT KATALOG…',0,2.3,-1.2,4.2,.45,'#171914','#d7ff3f');}
+    if(!prods.length){C.sign(rackG,shop&&shop.S.status==='error'?'KATALOG GAGAL DIMUAT':'MEMUAT KATALOG…',0,2.3,-1.2,4.2,.45,'#111111','#fffdf3');}
     GROUPS.forEach(g=>{
       const rg=g.rg||ROW,list=prods.filter(p=>p.badge===g.k).slice(0,g.max*2);
       for(let row=0;row<2;row++){
         const part=list.slice(row*g.max,(row+1)*g.max);if(!part.length)continue;
         const ox=g.x+g.ix*row*rg,oz=g.z+g.iz*row*rg,span=(part.length-1)*SP,len=span+.95,cx=ox+g.dx*span/2,cz=oz+g.dz*span/2;
         const rod=new T.Mesh(new T.CylinderGeometry(.03,.03,len,8),mat('#2a2d28'));if(g.dx)rod.rotation.z=Math.PI/2;else rod.rotation.x=Math.PI/2;rod.position.set(cx,1.82,cz);rackG.add(rod);
-        [[cx-g.dx*len/2,cz-g.dz*len/2],[cx+g.dx*len/2,cz+g.dz*len/2]].forEach(([x,z])=>{const po=new T.Mesh(new T.CylinderGeometry(.035,.035,1.82,8),mat('#2a2d28'));po.position.set(x,.91,z);rackG.add(po);B(rackG,.5,.05,.5,'#171914',x,.03,z,{shadow:false});});
+        [[cx-g.dx*len/2,cz-g.dz*len/2],[cx+g.dx*len/2,cz+g.dz*len/2]].forEach(([x,z])=>{const po=new T.Mesh(new T.CylinderGeometry(.035,.035,1.82,8),mat('#2a2d28'));po.position.set(x,.91,z);rackG.add(po);B(rackG,.5,.05,.5,'#111111',x,.03,z,{shadow:false});});
         part.forEach((p,i)=>{
           const x=ox+g.dx*i*SP,z=oz+g.dz*i*SP,col=p.badge==='sold'?'#77797a':hexOf(p);
           const gp=new T.Group();gp.position.set(x,0,z);gp.rotation.y=g.ry;rackG.add(gp);
@@ -102,9 +102,9 @@ export function createStore(C){
       }
       // papan nama kategori di atas rak
       const span=(g.max-1)*SP,mx=g.x+g.dx*span/2,mz=g.z+g.dz*span/2;
-      if(g.dz&&g.ry>0){B(rackG,.08,.5,2.7,'#171914',-7.82,2.3,mz,{shadow:false});C.sign(rackG,g.name,-7.76,2.3,mz,2.6,.4,'#d7ff3f','#171914').rotation.y=Math.PI/2;}
-      else if(g.dz){B(rackG,.08,.5,2.7,'#171914',7.5,2.3,mz,{shadow:false});C.sign(rackG,g.name,7.44,2.3,mz,2.6,.4,'#d7ff3f','#171914').rotation.y=-Math.PI/2;C.sign(rackG,g.name,7.56,2.3,mz,2.6,.4,'#d7ff3f','#171914').rotation.y=Math.PI/2;[-1.3,1.3].forEach(d=>B(rackG,.06,2.3,.06,'#2a2d28',7.5,1.15,mz+d,{shadow:false}));}
-      else{B(rackG,2.7,.5,.08,'#171914',mx,2.3,-3.96,{shadow:false});C.sign(rackG,g.name,mx,2.3,-3.9,2.6,.4,'#d7ff3f','#171914');[-1.3,1.3].forEach(d=>B(rackG,.06,2.3,.06,'#2a2d28',mx+d,1.15,-3.96,{shadow:false}));}
+      if(g.dz&&g.ry>0){B(rackG,.08,.5,2.7,'#111111',-7.82,2.3,mz,{shadow:false});C.sign(rackG,g.name,-7.76,2.3,mz,2.6,.4,'#fffdf3','#111111').rotation.y=Math.PI/2;}
+      else if(g.dz){B(rackG,.08,.5,2.7,'#111111',7.5,2.3,mz,{shadow:false});C.sign(rackG,g.name,7.44,2.3,mz,2.6,.4,'#fffdf3','#111111').rotation.y=-Math.PI/2;C.sign(rackG,g.name,7.56,2.3,mz,2.6,.4,'#fffdf3','#111111').rotation.y=Math.PI/2;[-1.3,1.3].forEach(d=>B(rackG,.06,2.3,.06,'#2a2d28',7.5,1.15,mz+d,{shadow:false}));}
+      else{B(rackG,2.7,.5,.08,'#111111',mx,2.3,-3.96,{shadow:false});C.sign(rackG,g.name,mx,2.3,-3.9,2.6,.4,'#fffdf3','#111111');[-1.3,1.3].forEach(d=>B(rackG,.06,2.3,.06,'#2a2d28',mx+d,1.15,-3.96,{shadow:false}));}
     });
     if(C.inStore())C.refreshPickables();
     updateBag();
@@ -120,6 +120,7 @@ export function createStore(C){
     }).catch(e=>{console.error('toko gagal dimuat',e);failed=true;C.toast('Katalog toko belum bisa dimuat. Periksa koneksi lalu masuk lagi.');loading=null;return null;});
     return loading;
   }
+  window.FTTRShopEnsure=ensure;   /* v41: dipakai Coba Kaos di luar toko */
   function updateBag(){if(!bag)return;bagN=shop?shop.cartCount():bagN;bag.textContent='🛍 TAS ('+bagN+') · KASIR';}
   function open(what,arg){
     ensure().then(m=>{if(!m)return;

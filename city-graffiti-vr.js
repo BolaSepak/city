@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=1';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=2';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -144,7 +144,7 @@ export function createGraffitiVR(C,surfaces){
     yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;vx=vz=0;closeArmed=false;
     if(player)player.visible=false;
     setAim();document.body.classList.add('street-art');
-    ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink});
+    ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
     const options={closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
     ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;
@@ -162,6 +162,20 @@ export function createGraffitiVR(C,surfaces){
     options.guide=guide;
     ui.say('Arahkan kamera ke tembok. Geser di tembok untuk melukis; geser di luar untuk menoleh. Joystick untuk bergerak bebas.');
     return true;
+  }
+  /* v41: tembok-tembok satu halaman (courtyard-N-*) menyambung. Saat goresan melewati sudut, goresan di tembok lama
+     otomatis ditempel, lalu dilanjutkan seketika di tembok sebelahnya (tanpa jari diangkat). */
+  const courtOf=sf=>{const m=/^(courtyard-\d+)-/.exec(sf&&sf.id||'');return m?m[1]:null;};
+  const sameCourt=(a,b)=>!!a&&!!b&&courtOf(a)&&courtOf(a)===courtOf(b);
+  let hopping=false;
+  function hop(next){
+    if(hopping||!ctl)return;hopping=true;ctl.end();
+    Promise.resolve(ctl.dirty()?ctl.paste():null).catch(()=>{}).then(()=>{
+      if(!ctl||!pointer||!pointer.drawing)return;
+      if(ctl.dirty()){ui&&ui.say('Gagal menempel; goresan berhenti di sudut.');return;}
+      const h=pointer.ev?hitOn(pointer.ev,next):null;if(!h)return;
+      active=next;ctl.retarget(next);ctl.begin(h.px,h.py);ui&&ui.redraw&&ui.redraw();
+    }).finally(()=>{hopping=false;});
   }
   function pointerDown(e){
     if(!ctl)return false;
@@ -184,7 +198,10 @@ export function createGraffitiVR(C,surfaces){
       look.x=e.clientX;look.y=e.clientY;setAim();return true;
     }
     if(pointer&&pointer.id===e.pointerId&&pointer.drawing&&ctl.mode!=='hand'){
+      pointer.ev=e;
+      if(hopping)return true;
       const hit=closestHit(e);
+      if(hit&&hit.sf!==active&&sameCourt(active,hit.sf)){hop(hit.sf);return true;}   // v41: goresan terus melewati sudut tembok
       if(hit&&selectWall(hit.sf)){ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY);}
       return true;
     }

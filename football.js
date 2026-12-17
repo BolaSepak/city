@@ -5,7 +5,7 @@
 'use strict';
 const KEY='fttr.city.football.v1';
 const clubs=[
- {id:'northside-fc',name:'Northside FC',district:'NORTHSIDE',strength:72,budget:4200000,fan:76,manager:'Elliot Shaw',color:'#d7ff3f'},
+ {id:'northside-fc',name:'Northside FC',district:'NORTHSIDE',strength:72,budget:4200000,fan:76,manager:'Elliot Shaw',color:'#fffdf3'},
  {id:'northside-athletic',name:'Northside Athletic',district:'NORTHSIDE',strength:68,budget:3100000,fan:72,manager:'Marcus Reed',color:'#f0eee4'},
  {id:'eastbank-united',name:'Eastbank United',district:'EASTBANK',strength:70,budget:3600000,fan:74,manager:'Daniel Price',color:'#78a6dc'},
  {id:'eastbank-rovers',name:'Eastbank Rovers',district:'EASTBANK',strength:66,budget:2800000,fan:70,manager:'Jamie Cole',color:'#d9824b'}
