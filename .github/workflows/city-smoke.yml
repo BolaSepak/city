@@ -1,0 +1,17 @@
+name: City smoke tests
+
+on:
+  push:
+    branches: [city/game-link-2026-12]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/city-smoke.test.mjs

@@ -4,7 +4,7 @@
 // Goresan disimpan sebagai titik; tampilan layar, undo, dan PNG yang dikirim ke server dibuat dari titik yang sama.
 // Alat: Pilox (semprot lembut, menetes bila ditahan), Kuas, Pena, Penghapus. Ada pemilih warna (palet, roda, kode hex),
 // ukuran, opasitas, dan STABILIZER (penghalus goresan seperti ibisPaint).
-import { splitBox } from './city-v38-wall.js?v=1';
+import { splitBox } from './city-v38-wall.js?v=3';
 export const PPM = 4096 / 24;
 const MAXPX = 80 * PPM / 100;   // semua ukuran maksimal 80 cm
 export const TOOLS = {
@@ -319,18 +319,21 @@ export function sprayBar(S, o) {                         // o: {onPaste, onClose
   if (document.body.classList) document.body.classList.add('gxon', 'spraying');
   const el = document.createElement('div'); el.className = 'gx'; const top = document.createElement('div'), msg = document.createElement('div'), panel = document.createElement('div');
   top.className = 'gx-top'; msg.className = 'gx-msg'; panel.className = 'gx-panel'; panel.hidden = true; msg.style.display = 'none'; el.append(top, msg, panel);
-  let shown = false, open = null, tab = 'palet', hsv = rgb2hsv(...hex2rgb(S.color)), msgT = 0;
+  let shown = false, open = null, tab = 'palet', hsv = rgb2hsv(...hex2rgb(S.color)), msgT = 0, syncUR = () => {};
   const say = t => { msg.textContent = t; msg.style.display = t ? 'block' : 'none'; clearTimeout(msgT); if (t) msgT = setTimeout(() => { msg.style.display = 'none'; }, 3800); };
   const mk = (tag, cls, html, f) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (f) e.onclick = f; return e; };
   function drawTop() {
     top.textContent = '';
     const close = mk('button', 'gx-b' + (o.closeArmed ? ' warn' : ''), svg('x'), () => o.onClose && o.onClose()); close.title = o.closeArmed ? 'Buang & keluar' : 'Selesai';
+    const undoB = mk('button', 'gx-b', svg('undo'), () => { if (!S.undo()) say('Tidak ada yang di-undo.'); build(); drawTop(); }); undoB.title = 'Undo'; undoB.disabled = !S.strokes.length;
+    const redoB = mk('button', 'gx-b', svg('redo'), () => { S.redoIt(); build(); drawTop(); }); redoB.title = 'Redo'; redoB.disabled = !S.redo.length;
+    syncUR = () => { undoB.disabled = !S.strokes.length; redoB.disabled = !S.redo.length; };
     const hand = mk('button', 'gx-b' + (S.mode === 'hand' ? ' on' : ''), svg('hand'), () => { S.end(); S.mode = S.mode === 'hand' ? 'pen' : 'hand'; say(S.mode === 'hand' ? 'Mode tangan: geser jari untuk menoleh & naik-turun' : 'Mode gambar: geser jari untuk melukis'); drawTop(); }); hand.title = 'Tangan: geser kamera';
     const menu = mk('button', 'gx-b' + (open && open !== 'stab' ? ' on' : ''), svg('menu'), () => toggle('menu')); menu.title = 'Menu';
     const stb = mk('button', 'gx-b' + (open === 'stab' ? ' on' : ''), '<span>Stabilizer</span>', () => toggle('stab')); stb.title = 'Stabilizer';
     shown = S.dirty();
     const ok = mk('button', 'gx-b ok', S.busy ? '…' : svg('ok', 18) + '<span>' + (S.dirty() ? 'Simpan' : 'Selesai') + '</span>', async () => { if (S.busy) return; if (!S.dirty()) { if (o.onClose) o.onClose(); return; } say('Mengirim…'); drawTop(); say(await S.paste()); drawTop(); if (o.onPaste) o.onPaste(); });
-    top.append(close, menu, stb, hand, mk('span', 'gx-sp'), ok);
+    top.append(close, undoB, redoB, menu, stb, hand, mk('span', 'gx-sp'), ok);
     if (o.onChange) o.onChange();
   }
   function toggle(n) { open = open === n ? null : n; build(); drawTop(); }
@@ -405,7 +408,7 @@ export function sprayBar(S, o) {                         // o: {onPaste, onClose
     cv.addEventListener('pointermove', e => { if (mode) upd(e); }); const end = () => { mode = null; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     return { draw };
   }
-  S.onStroke = () => { if (!shown) drawTop(); };   // Undo muncul seketika saat goresan pertama dimulai
+  S.onStroke = () => { if (!shown) drawTop(); else syncUR(); };   // Undo aktif saat goresan dimulai; goresan baru mematikan Redo
   drawTop(); document.body.appendChild(el);
   return { el, say, redraw: drawTop, closePanel: () => { if (open) { open = null; build(); drawTop(); } }, destroy: () => { S.onStroke = null; el.remove(); if (document.body.classList) document.body.classList.remove('spraying'); if (document.body.classList) document.body.classList.remove('gxon'); clearTimeout(msgT); }, contains: t => el.contains(t) };
 }
