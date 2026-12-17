@@ -1,13 +1,13 @@
 {
-  "name": "F.RLS CITY",
-  "short_name": "F.RLS",
-  "description": "Kota virtual F.RLS: pantau pesananmu, jelajahi kota, lihat galeri.",
+  "name": "FVCKTHERULES CITY",
+  "short_name": "FVCKTHERULES",
+  "description": "Kota virtual FVCKTHERULES: pantau pesananmu, jelajahi kota, lihat galeri.",
   "start_url": "./city.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f2efdf",
-  "theme_color": "#171914",
+  "theme_color": "#f2efdf",
   "icons": [
-    {"src":"frls-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"favicon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
   ]
 }
