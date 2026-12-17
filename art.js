@@ -168,8 +168,9 @@ function update(dt){if(vr&&vr.on){vr.update(dt);if(prompt)prompt.hidden=true;ret
   for(const s of SURF.values()){const d=Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
+function stickerWidth(s,w,img){const iw=img&&img.naturalWidth||1,ih=img&&img.naturalHeight||1,h=w*ih/iw,cap=s.cw*s.ch*.5,a=w*h;if(a>cap)w*=Math.sqrt(cap/a)*.999;return Math.max(1,w);}
 function tap(e){if(vr&&vr.on)return;if(!cur||street.dir<0)return;if(cur.kind!=='sticker'||!sel)return;const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return;const r=cur.region;
-  pend={s:cur,u:Math.max(r[0],Math.min(r[1],h.uv.x)),v:Math.max(r[2],Math.min(r[3],1-h.uv.y)),w:+$('#artSize').value,rot:+$('#artRot').value*Math.PI/180};$('#artPlace').disabled=false;$('#artHint').textContent='Posisi dipilih. Atur ukuran/putar lalu tekan TEMPEL.';paint(cur);}
+  pend={s:cur,u:Math.max(r[0],Math.min(r[1],h.uv.x)),v:Math.max(r[2],Math.min(r[3],1-h.uv.y)),w:stickerWidth(cur,+$('#artSize').value,sel.img),rot:+$('#artRot').value*Math.PI/180};$('#artPlace').disabled=false;$('#artHint').textContent='Posisi dipilih. Atur ukuran/putar lalu tekan TEMPEL.';paint(cur);}
 
 /* ---------- penyimpanan ---------- */
 async function post(s,payload){if(Date.now()-lastPost<4000){C.toast('Tunggu beberapa detik');return null;}lastPost=Date.now();const a=api(),name=C.profile.name,body={guest,name,surface:s.id,...payload};
@@ -193,7 +194,7 @@ function buildUI(){if(ui)return;ui=document.createElement('div');ui.id='artUI';u
 <div class="art-row"><button class="solid-btn acid" data-g="pen">PEN</button><button class="solid-btn" data-g="eraser">HAPUS</button><button class="solid-btn" data-g="tag">TAG</button><label class="solid-btn">GAMBAR<input id="grFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button class="solid-btn" data-g="undo">UNDO</button><button class="solid-btn" data-g="clear">BERSIH</button></div><div class="art-row"><button class="solid-btn acid" id="grSave">SIMPAN KE TEMBOK</button><button class="solid-btn" id="artWorks2">KARYA</button></div></section>
 <div id="artList" class="art-list" hidden></div>`;document.body.appendChild(ui);
   $('#artClose').onclick=leave;$('#artWorks').onclick=$('#artWorks2').onclick=()=>{const l=$('#artList');l.hidden=!l.hidden;renderList();};
-  for(const id of ['artSize','artRot'])$('#'+id).oninput=()=>{if(pend&&pend.s===cur){pend.w=+$('#artSize').value;pend.rot=+$('#artRot').value*Math.PI/180;paint(cur);}};
+  for(const id of ['artSize','artRot'])$('#'+id).oninput=()=>{if(pend&&pend.s===cur){pend.w=stickerWidth(cur,+$('#artSize').value,sel&&sel.img);pend.rot=+$('#artRot').value*Math.PI/180;paint(cur);}};
   $('#artFile').onchange=e=>pickFile(e.target.files[0],e.target);$('#artPlace').onclick=placeSticker;
   for(const id of ['cropZ','cropX','cropY','cropR'])$('#'+id).oninput=drawCrop;$('#cropNo').onclick=()=>{$('#artCrop').hidden=true;$('#artSticker').hidden=false;};$('#cropOk').onclick=saveCrop;
   grInit();}
@@ -205,7 +206,7 @@ function drawCrop(){if(!crop)return;const cv=$('#cropCv');cv.style.background='r
 function enc(cv,pngOk){let d=pngOk?cv.toDataURL('image/png'):cv.toDataURL('image/webp',.85);if(d.length>200000)d=cv.toDataURL('image/webp',.7);return d;}
 function saveCrop(){if(!crop)return;const cv=mkCanvas(256,256);cropTo(cv,256/240);const data=enc(cv,crop.type==='image/png'),list=LS('fttr.city.stickers',[]);list.unshift({id:'S'+Date.now().toString(36),data});while(list.length>20)list.pop();if(!SV('fttr.city.stickers',list)){C.toast('Penyimpanan perangkat penuh');return;}
   $('#artCrop').hidden=true;$('#artSticker').hidden=false;crop=null;const im=new Image();im.onload=()=>{sel={id:list[0].id,img:im,data};pend=null;$('#artPlace').disabled=true;renderColl();$('#artHint').textContent='Stiker masuk koleksi. Ketuk permukaan untuk menempel.';};im.src=data;}
-async function placeSticker(){if(!pend||!sel||pend.s!==cur)return;const p=pend;$('#artPlace').disabled=true;const w=await post(cur,{kind:'sticker',u:+p.u.toFixed(4),v:+p.v.toFixed(4),w:Math.round(p.w),rot:+p.rot.toFixed(3),slot:0,img:sel.data});if(w){pend=null;paint(cur);C.toast('Stiker ditempel!');}else $('#artPlace').disabled=false;}
+async function placeSticker(){if(!pend||!sel||pend.s!==cur)return;const p={...pend,w:stickerWidth(cur,pend.w,sel.img)};$('#artPlace').disabled=true;const w=await post(cur,{kind:'sticker',u:+p.u.toFixed(4),v:+p.v.toFixed(4),w:Math.round(p.w),rot:+p.rot.toFixed(3),slot:0,img:sel.data});if(w){pend=null;paint(cur);C.toast('Stiker ditempel!');}else $('#artPlace').disabled=false;}
 function renderList(){const l=$('#artList');if(!cur||l.hidden)return;const ws=[...cur.works].reverse().slice(0,12);l.innerHTML=ws.length?ws.map(w=>`<div class="art-item"><span><b>${esc(w.owner||'?')}</b> · ${w.kind==='graffiti'?'slot '+(w.slot+1):'stiker'} · ♥${w.likes||0}</span><button data-r="like" data-id="${esc(w.id)}">♥</button><button data-r="report" data-id="${esc(w.id)}">⚑</button></div>`).join(''):'<p class="fineprint">Belum ada karya pemain di sini.</p>';
   l.querySelectorAll('button').forEach(b=>b.onclick=()=>{const w=cur.works.find(x=>x.id===b.dataset.id);if(w)react(b.dataset.r,w);});}
 
