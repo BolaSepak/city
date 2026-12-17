@@ -505,16 +505,20 @@ function buildThemeRooms(){
 }
 function houseNotice(p){const h=p&&p.house;if(!h){openPhone('housing');return;}
  const a=HOUSING.action(h);showNotice(h.kind==='apt'?'🏢':'🏠',h.name,h.addr+' · '+HOUSING.statusLong(h),h.owned?[{label:'TUTUP'}]:[{label:a.label,acid:true,run:()=>{HOUSING.buy(h,{money,setMoney,toast});}},{label:'TUTUP'}]);}
+function playInteractionPose(kind){
+ const u=player?.userData?.cz;if(!u||u.seated)return;
+ u.actionPose=kind;u.actionUntil=Date.now()+2200;u.actionBlend=0;
+}
 function themeAct(a,x,z){
  const p=enteredFrom,h=p&&p.house;
  if(STORE&&STORE.act(a))return true;
- if(a==='job-desk'){const j=p&&OFFICE_JOB2[p.id];if(j)jobNotice(p,j);else showNotice('🏢',(p&&p.name)||'Kantor',(p&&p.desc)||'Meja layanan.');return true;}
+ if(a==='job-desk'){playInteractionPose('work');const j=p&&OFFICE_JOB2[p.id];if(j)jobNotice(p,j);else showNotice('🏢',(p&&p.name)||'Kantor',(p&&p.desc)||'Meja layanan.');return true;}
  if(a==='home-info'){houseNotice(p);return true;}
- if(a==='home-bed'){if(h&&h.owned)HOUSING.rest(h,{toast,recoverNeed});else toast('Ini bukan rumahmu. Beli dulu agar bisa istirahat di tempat tidurnya.');return true;}
- if(a==='home-fridge'){if(h&&h.owned){const n=Date.now();if(n<seatCool){toast('Kulkas baru saja dibuka');return true;}seatCool=n+15000;recoverNeed('hunger',12);recoverNeed('thirst',10);toast('Makan dari kulkas · Lapar +12 · Haus +10');}else toast('Kulkas milik penghuni rumah ini');return true;}
- if(a==='office-desk'){const n=Date.now();if(n<seatCool){toast('Kamu baru saja bekerja');return true;}if(needs.energy<10){toast('Energi terlalu rendah');return true;}seatCool=n+30000;spend('energy',8);setMoney(money+40);toast('Lembur singkat di meja kantor · +₡40');return true;}
- if(a==='shop-shelf'){showNotice('🛒',(p&&p.name)||'Toko','Pilih barang untuk dibeli.',[{label:'AIR MINERAL · ₡35',acid:true,run:()=>handleAction('food:water')},{label:'SANDWICH · ₡95',run:()=>handleAction('food:sandwich')},{label:'TUTUP'}]);return true;}
- if(a==='shop-cashier'){const n=Date.now();if(n<seatCool){toast('Kasir sedang melayani');return true;}seatCool=n+20000;recoverNeed('mood',3);toast('Ngobrol dengan kasir · Mood +3');return true;}
+ if(a==='home-bed'){if(h&&h.owned){playInteractionPose('rest');HOUSING.rest(h,{toast,recoverNeed});}else toast('Ini bukan rumahmu. Beli dulu agar bisa istirahat di tempat tidurnya.');return true;}
+ if(a==='home-fridge'){if(h&&h.owned){playInteractionPose('use');const n=Date.now();if(n<seatCool){toast('Kulkas baru saja dibuka');return true;}seatCool=n+15000;recoverNeed('hunger',12);recoverNeed('thirst',10);toast('Makan dari kulkas · Lapar +12 · Haus +10');}else toast('Kulkas milik penghuni rumah ini');return true;}
+ if(a==='office-desk'){const n=Date.now();if(n<seatCool){toast('Kamu baru saja bekerja');return true;}if(needs.energy<10){toast('Energi terlalu rendah');return true;}seatCool=n+30000;playInteractionPose('work');spend('energy',8);setMoney(money+40);toast('Lembur singkat di meja kantor · +₡40');return true;}
+ if(a==='shop-shelf'){playInteractionPose('use');showNotice('🛒',(p&&p.name)||'Toko','Pilih barang untuk dibeli.',[{label:'AIR MINERAL · ₡35',acid:true,run:()=>handleAction('food:water')},{label:'SANDWICH · ₡95',run:()=>handleAction('food:sandwich')},{label:'TUTUP'}]);return true;}
+ if(a==='shop-cashier'){const n=Date.now();if(n<seatCool){toast('Kasir sedang melayani');return true;}seatCool=n+20000;playInteractionPose('talk');recoverNeed('mood',3);toast('Ngobrol dengan kasir · Mood +3');return true;}
  if(a==='stad-ticket'){showNotice('🎟',(p&&p.name)||'Stadion',`Tiket matchday ₡60. Tiketmu: ${tickets}.`,[{label:'BELI TIKET · ₡60',acid:true,run:()=>{if(money<60){toast('Saldo tidak cukup');return;}setMoney(money-60);tickets++;localStorage.setItem('fttr.city.tickets',tickets);recoverNeed('mood',8);toast('Tiket dibeli · Mood +8');}},{label:'LIHAT JADWAL',run:()=>openPhone('football')},{label:'TUTUP'}]);return true;}
  if(a==='room-info'){showNotice('ℹ️',(p&&p.name)||'Ruangan',(p&&p.desc)||'Tidak ada yang perlu dilakukan di sini.');return true;}
  return false;}
@@ -554,7 +558,7 @@ function makeCitizen(o){
   [armL,armR].forEach(a=>box(a,.15,.1,.17,skin,0,-.42,0,{shadow:false}));
   if(!BLOB)BLOB={geo:new THREE.CircleGeometry(.42,14),mat:new THREE.MeshBasicMaterial({color:'#10240a',transparent:true,opacity:.32,depthWrite:false})};
   const sh=new THREE.Mesh(BLOB.geo,BLOB.mat);sh.rotation.x=-Math.PI/2;sh.position.y=.16;sh.renderOrder=1;g.add(sh);
-  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10,seatBlend:0,seatBreath:Math.random()*6};
+  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10,seatBlend:0,seatBreath:Math.random()*6,actionBlend:0,actionPose:null,actionUntil:0};
   return g;
 }
 /* v = kecepatan nyata (unit/detik). v=0 → diam bernapas; makin cepat → ayunan & langkah makin cepat */
@@ -567,12 +571,21 @@ function animCitizen(g,dt,v,t){
   const a=u.amp,s=Math.sin(u.phase),sw=a*(.5+.3*Math.min(1,v/3)),sit=u.seatBlend;
   const legWalk=s*sw*1.15,armWalk=-s*sw*.9;
   const legSeat=-1.05,armSeat=-.75;
+  const actionActive=!!u.actionPose&&Date.now()<u.actionUntil&&!u.seated;
+  if(!actionActive&&u.actionPose)u.actionPose=null;
+  const actionTarget=actionActive?1:0;
+  u.actionBlend+=(actionTarget-u.actionBlend)*Math.min(1,dt*9);
+  if(u.actionBlend<.002&&!actionActive)u.actionBlend=0;
+  const pose=u.actionPose==='work'?[ -.95,-.95,.12 ]:u.actionPose==='talk'?[-.42,-.42,0]:u.actionPose==='rest'?[-.25,-.25,.16]:u.actionPose==='use'?[-.7,-.25,.05]:[0,0,0];
+  const act=u.actionBlend*(1-sit);
   u.legL.rotation.x=legWalk*(1-sit)+legSeat*sit;
   u.legR.rotation.x=-legWalk*(1-sit)+legSeat*sit;
-  u.armL.rotation.x=armWalk*(1-sit)+armSeat*sit;
-  u.armR.rotation.x=-armWalk*(1-sit)+armSeat*sit;
+  u.armL.rotation.x=armWalk*(1-sit)*(1-act)+pose[0]*act+armSeat*sit;
+  u.armR.rotation.x=-armWalk*(1-sit)*(1-act)+pose[1]*act+armSeat*sit;
+  u.armL.rotation.z=pose[2]*act;
+  u.armR.rotation.z=-pose[2]*act;
   u.rig.position.y=(.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit;
-  u.rig.rotation.x=.1*a*(1-sit)+.1*sit;
+  u.rig.rotation.x=.1*a*(1-sit)+.1*sit+(.08*act);
   u.rig.rotation.z=s*.04*a*(1-sit);
   u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit);
   u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
