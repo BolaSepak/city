@@ -1,6 +1,6 @@
 {
   "name": "FVCKTHERULES CITY",
-  "short_name": "FVCKTHERULES",
+  "short_name": "F.RLS",
   "description": "Kota virtual FVCKTHERULES: pantau pesananmu, jelajahi kota, lihat galeri.",
   "start_url": "./city.html",
   "scope": "./",
