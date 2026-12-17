@@ -1,4 +1,4 @@
-/* city-store.js (v34): interior toko FUCK THE RULES bergaya Game Store (lantai keramik, rak gantung kaos, meja kasir).
+/* city-store.js (v34): interior toko F.RLS bergaya Game Store (lantai keramik, rak gantung kaos, meja kasir).
    v34: rak dikelompokkan per kategori seperti Game Store (PRE ORDER di belakang tengah, READY STOCK di dinding kiri, SOLD OUT di dinding kanan),
    tulisan kategori muncul saat pemain mendekat rak (ketuk = buka katalog kategori itu), dan label tampak atas.
    Produk diambil dari katalog toko utama lewat fttr-shop.js (modul yang sama dengan Game Store): ketuk gantungan = lihat produk,
@@ -15,11 +15,11 @@ export function createStore(C){
   /* ---------- ruangan statis ---------- */
   function build(){
     if(C.ROOMS.store&&C.ROOMS.store.g)C.scene.remove(C.ROOMS.store.g);
-    R=C.shell('store',{name:'FUCK THE RULES STORE',f1:'#cfccc4',f2:'#c5c2ba',wall:'#d4d4d0',spawn:[0,4.6]});const g=R.g,B=C.box;
+    R=C.shell('store',{name:'F.RLS STORE',f1:'#cfccc4',f2:'#c5c2ba',wall:'#d4d4d0',spawn:[0,4.6]});const g=R.g,B=C.box;
     // jendela celah di dinding belakang + papan logo
     [-5.2,-.4,4.6].forEach(x=>B(g,2.4,.3,.06,'#9fc4cf',x,2.05,-5.82,{shadow:false}));
-    const logoImg=new Image();logoImg.src='logo.png?v=33';
-    const board=cv(768,240,(x,c)=>{const draw=()=>{x.fillStyle='#171914';x.fillRect(0,0,768,240);x.strokeStyle='#d7ff3f';x.lineWidth=8;x.strokeRect(10,10,748,220);x.fillStyle='#d7ff3f';x.font='900 74px Inter,Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('FUCK THE RULES',200,92);x.fillStyle='#f2efdf';x.font='700 34px Inter,Arial,sans-serif';x.fillText('STREETWEAR STORE · FOOTBALL CULTURE',200,172);if(logoImg.complete&&logoImg.naturalWidth){const h=190,w=logoImg.naturalWidth/logoImg.naturalHeight*h;x.drawImage(logoImg,40+(130-w)/2,25,w,h);}};draw();logoImg.onload=()=>{draw();bt.needsUpdate=true;};});
+    const logoImg=new Image();logoImg.src='frls-mark.svg?v=33';
+    const board=cv(768,240,(x,c)=>{const draw=()=>{x.fillStyle='#171914';x.fillRect(0,0,768,240);x.strokeStyle='#d7ff3f';x.lineWidth=8;x.strokeRect(10,10,748,220);x.fillStyle='#d7ff3f';x.font='900 74px Inter,Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('F.RLS',200,92);x.fillStyle='#f2efdf';x.font='700 34px Inter,Arial,sans-serif';x.fillText('STREETWEAR STORE · FOOTBALL CULTURE',200,172);if(logoImg.complete&&logoImg.naturalWidth){const h=190,w=logoImg.naturalWidth/logoImg.naturalHeight*h;x.drawImage(logoImg,40+(130-w)/2,25,w,h);}};draw();logoImg.onload=()=>{draw();bt.needsUpdate=true;};});
     const bt=board;plane(g,4.2,1.31,board,0,2.15,-5.78);
     // teks TOKO di lantai, seperti ruang toko di AI Office
     plane(g,2.6,.9,cv(512,180,x=>{x.fillStyle='rgba(23,25,20,.0)';x.fillRect(0,0,512,180);x.fillStyle='rgba(30,32,28,.78)';x.font='900 120px Inter,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('TOKO',256,92);}),-4.8,.045,3.1,-Math.PI/2,0).rotation.z=.12;
