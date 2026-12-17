@@ -149,7 +149,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;street.on=true;cur=s;
   try{
-    const m=await import('./city-graffiti-vr.js?v=1');
+    const m=await import('./city-graffiti-vr.js?v=2');
     vr=m.createGraffitiVR({...C,api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
