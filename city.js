@@ -734,6 +734,8 @@ function camBasis(){return {fx:-Math.sin(_vy),fz:-Math.cos(_vy),rx:Math.cos(_vy)
 function setViewMode(m,save=true){if(!VIEWS[m])return;const was=viewMode;viewMode=m;_ty=VIEWS[m].y;_tp=VIEWS[m].p;
   if(m!==was){cameraZoom=1;}
   if(m==='chase'){cameraFollow=true;$('#cameraFollow')?.classList.add('active');if(player)_ty=player.rotation.y+Math.PI;}
+  // In third-person 3D, hide the editor-style ground selection square and direction cone.
+  if(player){if(ring)ring.visible=m!=='chase';if(player.userData.arrow)player.userData.arrow.visible=m!=='chase';}
   if(Math.abs(_ty-_vy)>Math.PI)_vy+=Math.round((_ty-_vy)/(2*Math.PI))*2*Math.PI;
   try{if(save)localStorage.setItem('ftr.city.view',m);}catch{}document.querySelectorAll('.vw-b[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
 /* ===== mode karakter / non karakter: non karakter = hanya melihat-lihat kota (tanpa karakter, bar status, joystick, dan kerja) ===== */
