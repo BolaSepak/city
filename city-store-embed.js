@@ -1,17 +1,43 @@
-/* city-store-embed.js (v1): masuk toko = membuka game toko (game.fucktherules.my.id, 3D penuh) di lapisan layar penuh.
-   Kota berhenti menggambar selama toko terbuka (hemat baterai/GPU); ditutup = kembali ke kota. Tidak menduplikasi kode game. */
-const L=window.FTR_CITY_LINKS||{};let root=null;
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
-export function openGameStore({toast=()=>{}}={}){
-  const url=(L.game||'https://game.fucktherules.my.id/')+((L.game||'').includes('?')?'&':'?')+'embed=1';
-  if(root){root.remove();root=null;}
-  root=el('div','st-root');const bar=el('div','st-bar'),back=el('button','st-b','‹ Kota'),ttl=el('span','st-t','FVCKTHERULES STORE'),ext=el('button','st-b','↗');ext.setAttribute('aria-label','Buka di tab baru');back.setAttribute('aria-label','Kembali ke kota');
-  bar.append(back,ttl,ext);const wrap=el('div','st-wrap'),ld=el('div','st-ld','Memuat toko…'),hint=el('div','st-hint');hint.hidden=true;hint.append(el('span','','Toko tidak tampil? '),(()=>{const b=el('button','st-b','Buka di tab baru');b.onclick=()=>window.open(L.game||'https://game.fucktherules.my.id/','_blank','noopener');return b;})());
-  const fr=document.createElement('iframe');fr.title='Toko FVCKTHERULES';fr.allow='fullscreen; clipboard-write; payment; accelerometer; gyroscope';fr.referrerPolicy='strict-origin-when-cross-origin';
-  const close=()=>{window.__cityPaused=false;fr.src='about:blank';root&&root.remove();root=null;window.removeEventListener('message',onMsg);};
-  let gOrigin='';try{gOrigin=new URL(L.game||'https://game.fucktherules.my.id/').origin;}catch{}
-  const onMsg=e=>{if(e.origin===gOrigin&&e.data&&e.data.ftr==='exit')close();};window.addEventListener('message',onMsg);
-  back.onclick=close;ext.onclick=()=>window.open(L.game||'https://game.fucktherules.my.id/','_blank','noopener');
-  fr.onload=()=>{ld.hidden=true;hint.hidden=true;clearTimeout(t);};const t=setTimeout(()=>{hint.hidden=false;},10000);
-  wrap.append(fr,ld,hint);root.append(bar,wrap);document.body.append(root);window.__cityPaused=true;fr.src=url;
+/* City <-> Game bridge. City remains the parent; the game is never modified. */
+const GAME='https://game.fucktherules.my.id/';
+let root=null,frame=null,loaded=false,opening=false,timer=null;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+function ensure(){
+ if(root)return;
+ root=el('section','city-game-layer');root.setAttribute('aria-label','FVCKTHERULES Game Store');root.hidden=true;
+ const bar=el('header','city-game-bar'),back=el('button','city-game-back','← KOTA'),title=el('b','city-game-title','F.RLS STORE'),external=el('a','city-game-external','BUKA ↗');
+ back.type='button';external.href=GAME;external.target='_blank';external.rel='noopener';
+ bar.append(back,title,external);
+ const stage=el('div','city-game-stage'),loading=el('div','city-game-loading','MEMUAT GAME…');
+ frame=document.createElement('iframe');frame.title='FVCKTHERULES Game';frame.allow='fullscreen; clipboard-write; payment; accelerometer; gyroscope';frame.referrerPolicy='strict-origin-when-cross-origin';frame.src='about:blank';
+ frame.addEventListener('load',()=>{if(frame.src!=='about:blank'){loaded=true;loading.hidden=true;}});
+ stage.append(frame,loading);root.append(bar,stage);document.body.append(root);
+ back.addEventListener('click',()=>closeToCity());
+ window.addEventListener('message',onMessage);
+}
+function show(){
+ ensure();root.hidden=false;root.classList.remove('leaving');requestAnimationFrame(()=>root.classList.add('visible'));
+ document.body.classList.add('city-game-open');window.__cityPaused=true;
+ if(!loaded||frame.src==='about:blank'){const loading=root.querySelector('.city-game-loading');if(loading)loading.hidden=false;frame.src=GAME+'?embed=1';}
+}
+function closeToCity(){
+ if(!root||root.hidden)return;
+ root.classList.add('leaving');
+ window.FTTRCity?.returnFromGame?.();
+ window.setTimeout(()=>{
+   root.hidden=true;root.classList.remove('visible','leaving');document.body.classList.remove('city-game-open');
+   window.__cityPaused=false;
+   /* Game has no embed pause/audio API; unload it on exit to prevent duplicate audio/GPU work. */
+   frame.src='about:blank';loaded=false;
+ },180);
+}
+function onMessage(event){
+ let origin='';try{origin=new URL(GAME).origin;}catch{}
+ if(event.origin===origin&&event.data&&event.data.ftr==='exit')closeToCity();
+}
+export function openGameStore(){show();}
+export function initCityGameBridge(){
+ ensure();
+ const cameFromGame=(()=>{try{return new URLSearchParams(location.search).has('fromGame')||document.referrer.startsWith(new URL(GAME).origin);}catch{return false;}})();
+ if(cameFromGame)window.setTimeout(()=>window.FTTRCity?.returnFromGame?.(),250);
 }
