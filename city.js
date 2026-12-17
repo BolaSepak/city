@@ -47,7 +47,7 @@ const faceRot=f=>f==='N'?Math.PI:f==='E'?Math.PI/2:f==='W'?-Math.PI/2:0;
 const RND=seed=>{let s=(seed*7919+13)%2147483647;return()=>(s=(s*16807+11)%2147483647)/2147483647;};
 const TEXC=new Map();
 function facadeTex(w,h,o){
- const key=[w.toFixed(1),h.toFixed(1),o.wall,o.n,o.gf.toFixed(2),o.brick?1:0,o.glass?1:0,o.door===false?0:1,o.sign||'',o.sb||'',o.sf||'',(o.seed||0)%4].join('|');
+ const key=[w.toFixed(1),h.toFixed(1),o.wall,o.n,o.gf.toFixed(2),o.brick?1:0,o.glass?1:0,o.door===false?0:1,o.sign||'',o.sb||'',o.sf||'',o.doubleDoor?1:0,(o.seed||0)%4].join('|');
  if(TEXC.has(key))return TEXC.get(key);
  const cw=Math.max(64,Math.min(512,Math.round(w*56))),ch=Math.max(64,Math.min(512,Math.round(h*56)));
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),rnd=RND((o.seed||0)%4+3);
@@ -62,8 +62,8 @@ function facadeTex(w,h,o){
  const gy=ch-gh;x.fillStyle='rgba(0,0,0,.14)';x.fillRect(0,gy,cw,gh);
  if(o.sign){x.fillStyle=o.sb;x.fillRect(0,gy,cw,gh*.3);x.fillStyle=o.sf;x.font='900 '+Math.round(gh*.2)+'px Inter,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(o.sign,cw/2,gy+gh*.15,cw*.9);}
  const top=gy+(o.sign?gh*.34:gh*.12),hh=ch-top-gh*.06,dw=cw*.14;
- if(o.door!==false){x.fillStyle='#23261f';x.fillRect(cw/2-dw/2-3,top,dw+6,hh);x.fillStyle='#9dbbb8';x.fillRect(cw/2-dw/2,top+4,dw,hh*.55);x.fillStyle='#ffca1f';x.fillRect(cw/2-dw/2,top+hh*.62,dw,3);
-  for(const s of [-1,1]){const sw=(cw/2-dw/2-cw*.07)*.88,sx=s<0?cw*.045:cw/2+dw/2+cw*.03;x.fillStyle='#23261f';x.fillRect(sx-3,top,sw+6,hh*.8);const g=x.createLinearGradient(0,top,0,top+hh*.8);g.addColorStop(0,'#fff0b8');g.addColorStop(1,'#d9b062');x.fillStyle=g;x.fillRect(sx,top+3,sw,hh*.8-6);}
+ if(o.door!==false){if(o.doubleDoor){const leaf=dw*.49,gap=4;for(const side of [-1,1]){const dx=cw/2+side*(leaf/2+gap/2);x.fillStyle='#202522';x.fillRect(dx-leaf/2-3,top,leaf+6,hh);const g=x.createLinearGradient(dx-leaf/2,top,dx+leaf/2,top+hh*.72);g.addColorStop(0,'#bfe2df');g.addColorStop(.5,'#5f8990');g.addColorStop(1,'#243d46');x.fillStyle=g;x.fillRect(dx-leaf/2,top+4,leaf,hh*.72);x.fillStyle='#ffca1f';x.fillRect(dx+side*(leaf*.34),top+hh*.36,3,hh*.12);x.fillStyle='#202522';x.fillRect(dx-leaf/2,top+hh*.76,leaf,hh*.035);}}else{x.fillStyle='#23261f';x.fillRect(cw/2-dw/2-3,top,dw+6,hh);x.fillStyle='#9dbbb8';x.fillRect(cw/2-dw/2,top+4,dw,hh*.55);x.fillStyle='#ffca1f';x.fillRect(cw/2-dw/2,top+hh*.62,dw,3);}
+  for(const side of [-1,1]){const sw=(cw/2-dw/2-cw*.07)*.88,sx=side<0?cw*.045:cw/2+dw/2+cw*.03;x.fillStyle='#23261f';x.fillRect(sx-3,top,sw+6,hh*.8);const g=x.createLinearGradient(0,top,0,top+hh*.8);g.addColorStop(0,'#c7e2df');g.addColorStop(1,'#547b83');x.fillStyle=g;x.fillRect(sx,top+3,sw,hh*.8-6);}
  }else{for(let k=0;k<cols;k++){const ww=cw/cols,wx=k*ww+ww*.24;x.fillStyle='#2a2d28';x.fillRect(wx-3,top,ww*.52+6,hh*.7);x.fillStyle='#a9c4c4';x.fillRect(wx,top+3,ww*.52,hh*.7-6);}}
  x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,ch-6,cw,6);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;TEXC.set(key,t);return t;}
@@ -123,7 +123,7 @@ function mk(o){
   const base={wall:o.wall||'#cfc9b8',n:fl,gf:gfH/H,brick:o.brick,glass:o.glass,seed:(o.id||'x').length};
   const fm=(ww,ex)=>new THREE.MeshStandardMaterial({map:facadeTex(ww,H,{...base,...ex}),roughness:.88});
   const rm=new THREE.MeshStandardMaterial({color:o.roof||'#6b6e66',roughness:.9});
-  const front=fm(w,{sign:o.glyph?(o.sign||o.glyph):'',sb:o.sb||'#171914',sf:o.sf||'#d7ff3f'}),side=fm(d,{door:false,sign:'',seed:3});
+  const front=fm(w,{sign:o.glyph?(o.sign||o.glyph):'',sb:o.sb||'#171914',sf:o.sf||'#d7ff3f',doubleDoor:o.id==='fttr'}),side=fm(d,{door:false,sign:'',seed:3});
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),[side,side,rm,rm,front,side]);body.position.y=H/2+.1;body.castShadow=body.receiveShadow=true;g.add(body);
   box(g,w+.2,.2,d+.2,'#3a3c36',0,H+.2,0,{shadow:false});
   if(o.roofType==='gable')gable(g,w,d,o.rh||1.2,o.roof||'#8a4b3a',H+.3);else if(!o.lite){box(g,.9,.5,.8,'#8a8c82',w/4,H+.55,-d/4);box(g,.7,.4,.6,'#9a9c92',-w/4,H+.5,d/5,{shadow:false});}
