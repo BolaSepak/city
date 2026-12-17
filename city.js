@@ -665,7 +665,7 @@ async function loadGameV38Avatar(){
     if(!walk||!idle)throw new Error('Animasi Walk/Idle tidak ditemukan di player.glb');
     const mixer=new THREE.AnimationMixer(root),walkAction=mixer.clipAction(walk),idleAction=mixer.clipAction(idle);
     walkAction.play();idleAction.play();walkAction.setEffectiveWeight(0);idleAction.setEffectiveWeight(1);
-    p.userData.frlsAvatar={root,mixer,walkAction,idleAction,walkDuration:walk.duration,blend:0,clock:0};
+    p.userData.frlsAvatar={root,mixer,walkAction,idleAction,walkDuration:walk.duration,idleDuration:idle.duration,blend:0,clock:0};
     p.userData.frlsAvatar.root.userData.tee=root.getObjectByName('Tee')||null;
     toast('Karakter Game v38 berhasil dimuat');
   }catch(e){console.warn('F.RLS Game v38 avatar gagal dimuat; memakai karakter cadangan City.',e);}
@@ -674,7 +674,8 @@ function updateGameV38Avatar(dt,speed){
   const a=player?.userData?.frlsAvatar;if(!a)return;
   a.blend+=(Math.min(1,speed/1.2)-a.blend)*Math.min(1,dt*9);
   a.clock+=dt;
-  a.walkAction.time=(a.clock*a.walkDuration*1.35)%a.walkDuration;
+  a.walkAction.time=(a.clock*1.35)%a.walkDuration;
+  a.idleAction.time=a.clock%a.idleDuration;
   a.walkAction.setEffectiveWeight(a.blend);
   a.idleAction.setEffectiveWeight(1-a.blend);
   a.mixer.update(0);
