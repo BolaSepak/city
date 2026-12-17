@@ -1,4 +1,4 @@
-/* FUCKTHERULES CITY Football Simulation — local prototype engine.
+/* F.RLS CITY Football Simulation — local prototype engine.
  * Local persistence is for single-browser testing only. Online multiplayer requires a trusted backend.
  */
 (()=>{
