@@ -514,7 +514,7 @@ function themeAct(a,x,z){
  if(STORE&&STORE.act(a))return true;
  if(a==='job-desk'){playInteractionPose('work');const j=p&&OFFICE_JOB2[p.id];if(j)jobNotice(p,j);else showNotice('🏢',(p&&p.name)||'Kantor',(p&&p.desc)||'Meja layanan.');return true;}
  if(a==='home-info'){houseNotice(p);return true;}
- if(a==='home-bed'){if(h&&h.owned){playInteractionPose('rest');HOUSING.rest(h,{toast,recoverNeed});}else toast('Ini bukan rumahmu. Beli dulu agar bisa istirahat di tempat tidurnya.');return true;}
+ if(a==='home-bed'){if(h&&h.owned){const u=player?.userData?.cz;if(u){u.seated=false;u.resting=true;u.restUntil=Date.now()+6500;u.restBlend=0;destination=null;pendingAct=null;player.position.set(x,0,z);player.rotation.y=0;}HOUSING.rest(h,{toast,recoverNeed});}else toast('Ini bukan rumahmu. Beli dulu agar bisa istirahat di tempat tidurnya.');return true;}
  if(a==='home-fridge'){if(h&&h.owned){playInteractionPose('use');const n=Date.now();if(n<seatCool){toast('Kulkas baru saja dibuka');return true;}seatCool=n+15000;recoverNeed('hunger',12);recoverNeed('thirst',10);toast('Makan dari kulkas · Lapar +12 · Haus +10');}else toast('Kulkas milik penghuni rumah ini');return true;}
  if(a==='office-desk'){const n=Date.now();if(n<seatCool){toast('Kamu baru saja bekerja');return true;}if(needs.energy<10){toast('Energi terlalu rendah');return true;}seatCool=n+30000;playInteractionPose('work');spend('energy',8);setMoney(money+40);toast('Lembur singkat di meja kantor · +₡40');return true;}
  if(a==='shop-shelf'){playInteractionPose('use');showNotice('🛒',(p&&p.name)||'Toko','Pilih barang untuk dibeli.',[{label:'AIR MINERAL · ₡35',acid:true,run:()=>handleAction('food:water')},{label:'SANDWICH · ₡95',run:()=>handleAction('food:sandwich')},{label:'TUTUP'}]);return true;}
@@ -558,13 +558,13 @@ function makeCitizen(o){
   [armL,armR].forEach(a=>box(a,.15,.1,.17,skin,0,-.42,0,{shadow:false}));
   if(!BLOB)BLOB={geo:new THREE.CircleGeometry(.42,14),mat:new THREE.MeshBasicMaterial({color:'#10240a',transparent:true,opacity:.32,depthWrite:false})};
   const sh=new THREE.Mesh(BLOB.geo,BLOB.mat);sh.rotation.x=-Math.PI/2;sh.position.y=.16;sh.renderOrder=1;g.add(sh);
-  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10,seatBlend:0,seatBreath:Math.random()*6,actionBlend:0,actionPose:null,actionUntil:0};
+  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10,seatBlend:0,restBlend:0,restUntil:0,seatBreath:Math.random()*6,actionBlend:0,actionPose:null,actionUntil:0};
   return g;
 }
 /* v = kecepatan nyata (unit/detik). v=0 → diam bernapas; makin cepat → ayunan & langkah makin cepat */
 function animCitizen(g,dt,v,t){
   const u=g.userData.cz;if(!u||!(dt>=0))return;
-  const k=Math.min(1,dt*7.5),target=u.seated?1:0;
+  const k=Math.min(1,dt*7.5);if(u.restUntil&&Date.now()>=u.restUntil){u.restUntil=0;u.resting=false;}const resting=!!u.resting&&!u.seated;const restTarget=resting?1:0;u.restBlend+=(restTarget-u.restBlend)*Math.min(1,dt*3.8);if(Math.abs(restTarget-u.restBlend)<.002)u.restBlend=restTarget;const target=u.seated?1:0;
   u.seatBlend+=(target-u.seatBlend)*k;
   if(Math.abs(target-u.seatBlend)<.002)u.seatBlend=target;
   u.amp+=(Math.min(1,v/1)-u.amp)*Math.min(1,dt*12);u.phase+=dt*(5+Math.min(v,4)*2.2);
@@ -588,11 +588,11 @@ function animCitizen(g,dt,v,t){
   u.armR.rotation.x=-armWalk*(1-sit)*(1-act)+pose.r*act+armSeat*sit;
   u.armL.rotation.z=pose.lz*act;
   u.armR.rotation.z=pose.rz*act;
-  u.rig.position.y=(.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit;
-  u.rig.rotation.x=.1*a*(1-sit)+.1*sit+(pose.lean*act);
+  const rest=u.restBlend;u.rig.position.y=((.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit)*(1-rest)+.52*rest;
+  u.rig.rotation.x=(.1*a*(1-sit)+.1*sit+(pose.lean*act))*(1-rest);u.rig.rotation.z=s*.04*a*(1-sit)*(1-rest)+Math.PI*.5*rest;
   u.rig.rotation.z=s*.04*a*(1-sit);
   u.head.rotation.x=(sit>0?Math.sin(t*1.3+u.seatBreath)*.018*sit:0)+pose.head*act;
-  u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit);
+  u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit)*(1-rest);
   u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
   if(sit>0){const breath=Math.sin(t*1.7+u.seatBreath)*.008*sit;u.rig.position.y+=breath;u.head.rotation.x=Math.sin(t*1.3+u.seatBreath)*.018*sit+pose.head*act;}
 
