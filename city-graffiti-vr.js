@@ -165,8 +165,8 @@ export function createGraffitiVR(C,surfaces){
   }
   function pointerDown(e){
     if(!ctl)return false;
-    if(guide&&guide.down(e)){pointer={id:e.pointerId,guide:true};return true;}
     canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
+    if(guide&&guide.down(e)){pointer={id:e.pointerId,guide:true};return true;}
     if(ctl.mode!=='hand'){
       const hit=closestHit(e);
       if(hit&&selectWall(hit.sf)){
