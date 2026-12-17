@@ -168,3 +168,12 @@ body.hud-hide-quick .hud-dock{display:none!important}
 body.hud-hide-joy #joy{display:none!important}
 body.hud-hide-hint #hint{display:none!important}
 @media(min-width:900px){.hud-settings-trigger{width:42px;height:42px}.hud-settings-panel{top:78px;right:18px}}
+
+
+/* Contextual building entry — third-person game prompt */
+.nearby-entry-prompt{position:fixed;z-index:90;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translateX(-50%);display:flex;align-items:center;gap:11px;min-width:164px;padding:10px 15px;border:2px solid #111;border-radius:13px;background:#ffd51e;color:#111;box-shadow:0 3px 0 #111,0 8px 22px #0005;font:900 13px Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;touch-action:manipulation}
+.nearby-entry-prompt[hidden]{display:none}
+.nearby-entry-prompt .nearby-entry-kicker{font:800 8px Inter,system-ui,sans-serif;letter-spacing:.12em;color:#514400}
+.nearby-entry-prompt strong{font-size:15px}
+.nearby-entry-prompt .nearby-entry-arrow{margin-left:auto;font-size:18px}
+@media(min-width:800px){.nearby-entry-prompt{bottom:34px}}
