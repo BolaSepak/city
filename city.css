@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{--paper:#f2efdf;--ink:#171914;--muted:#77796f;--acid:#ffca1f;--line:rgba(23,25,20,.14);--glass:rgba(248,247,237,.93)}
+:root{--paper:#fffdf3;--ink:#111;--muted:#77796f;--acid:#ffca1f;--line:rgba(23,25,20,.14);--glass:rgba(248,247,237,.93)}
 *{box-sizing:border-box}
 html, body{margin:0;width:100%;height:100%;overflow:hidden;background:#c7c8b8;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 button, a{-webkit-tap-highlight-color:transparent}
@@ -204,3 +204,6 @@ to{opacity:1;transform:translate(-50%,0)}
 .city-game-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}
 .city-game-loading{position:absolute;inset:0;display:grid;place-items:center;background:#111;color:#fffdf3;font:800 12px Inter,sans-serif;letter-spacing:.12em;pointer-events:none}
 body.city-game-open #cityApp{visibility:hidden}
+
+/* Shared FTTR game language */
+.hbtn,.hbtn-gold,.primary-btn,.light-btn,.fab,.tool,.round-close,.solid-btn,.subtle-btn{border-radius:999px}
