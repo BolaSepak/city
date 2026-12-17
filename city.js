@@ -801,7 +801,34 @@ const segDistW=(arr,x,z)=>{let d=99;for(let i=0;i<arr.length-1;i++){const a=arr[
 let destAge=0,destRef=null,detSign=0,detFree=0,HOUSING=null,STORE=null,PROG=null,GAL=null;
 const blocked=(x,z,m=.35)=>{if(isInside)return false;if(z>WLD.coastLimit(x)||!WLD.inLand(x,z))return true;if(CANALW.length&&segDistW(CANALW,x,z)<RIVER_HW-.4&&segDistW(ROADW,x,z)>3.2)return true;if(LAYC.lakeIn(x,z,-.4))return true;const f=p=>inRect(p,x,z,m);return places.some(f)||solids.some(f);};
 const wallNormal=(x,z,m)=>{let ax=0,az=0;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(blocked(x+Math.cos(a)*.7,z+Math.sin(a)*.7,m)){ax+=Math.cos(a);az+=Math.sin(a);}}const l=Math.hypot(ax,az);return l>.01?[ax/l,az/l]:null;};
-function update(dt){if(!charMode){if(destination)destination=null;cameraFollow=false;if(player&&player.visible)player.visible=false;if(!cameraTarget&&camera){cameraTarget=new THREE.Vector3(player?player.position.x:0,0,player?player.position.z:0);camera.position.set(cameraTarget.x+CAM_OFF[0],CAM_OFF[1],cameraTarget.z+CAM_OFF[2]);camera.lookAt(cameraTarget);}}else if(player&&!player.visible)player.visible=true;if(window.FTTRArt)window.FTTRArt.update(dt);const px0=player.position.x,pz0=player.position.z;moveInput(dt);if(destination){const dx=destination.x-player.position.x,dz=destination.z-player.position.z,dist=Math.hypot(dx,dz);if(dist<.12)destination=null;else{const speed=moveBase()*(needs.energy<20?.6:1);const step=Math.min(dist,speed*dt);player.position.x+=dx/dist*step;player.position.z+=dz/dist*step;player.rotation.y=Math.atan2(dx,dz);}}
+
+/* ===== 3D proximity entry prompt ===== */
+let nearbyEntry=null,nearbyEntryEl=null;
+function mountNearbyEntry(){
+ if(nearbyEntryEl)return;
+ nearbyEntryEl=document.createElement('button');
+ nearbyEntryEl.type='button';nearbyEntryEl.id='nearbyEntryPrompt';nearbyEntryEl.className='nearby-entry-prompt';
+ nearbyEntryEl.innerHTML='<span class="nearby-entry-kicker">LOKASI TERDEKAT</span><strong>MASUK</strong><span class="nearby-entry-arrow">↗</span>';
+ nearbyEntryEl.hidden=true;
+ nearbyEntryEl.addEventListener('click',()=>{if(!nearbyEntry)return;selectedPlace=nearbyEntry;nearbyEntryEl.hidden=true;enterPlace();});
+ document.body.appendChild(nearbyEntryEl);
+}
+function updateNearbyEntry(){
+ mountNearbyEntry();
+ if(viewMode!=='chase'||isInside||!charMode||ride){nearbyEntry=null;nearbyEntryEl.hidden=true;return;}
+ let best=null,dist=Infinity;
+ for(const p of places){
+  if(!p||p.kind!=='building'||['billboard','busstop'].includes(p.id))continue;
+  const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);
+  const reach=Math.max(3.8,Math.min(6.2,Math.max(p.w||0,p.d||0)*.42));
+  if(d<reach&&d<dist){best=p;dist=d;}
+ }
+ if(!best){nearbyEntry=null;nearbyEntryEl.hidden=true;return;}
+ if(nearbyEntry?.id!==best.id){nearbyEntry=best;nearbyEntryEl.querySelector('strong').textContent=best.name||'MASUK';}
+ nearbyEntryEl.hidden=false;
+}
+
+function update(dt){if(player)updateNearbyEntry();if(!charMode){if(destination)destination=null;cameraFollow=false;if(player&&player.visible)player.visible=false;if(!cameraTarget&&camera){cameraTarget=new THREE.Vector3(player?player.position.x:0,0,player?player.position.z:0);camera.position.set(cameraTarget.x+CAM_OFF[0],CAM_OFF[1],cameraTarget.z+CAM_OFF[2]);camera.lookAt(cameraTarget);}}else if(player&&!player.visible)player.visible=true;if(window.FTTRArt)window.FTTRArt.update(dt);const px0=player.position.x,pz0=player.position.z;moveInput(dt);if(destination){const dx=destination.x-player.position.x,dz=destination.z-player.position.z,dist=Math.hypot(dx,dz);if(dist<.12)destination=null;else{const speed=moveBase()*(needs.energy<20?.6:1);const step=Math.min(dist,speed*dt);player.position.x+=dx/dist*step;player.position.z+=dz/dist*step;player.rotation.y=Math.atan2(dx,dz);}}
   const bm=ride?ride.margin:.35;if(blocked(player.position.x,player.position.z,bm)){const nx=player.position.x,nz=player.position.z;detFree=0;if(detSign){player.position.x=px0;player.position.z=pz0;}else if(!blocked(nx,pz0,bm))player.position.z=pz0;else if(!blocked(px0,nz,bm))player.position.x=px0;else{player.position.x=px0;player.position.z=pz0;}const want=Math.hypot(nx-px0,nz-pz0),adv=Math.hypot(player.position.x-px0,player.position.z-pz0);if(destination&&(detSign||adv<want*.35)&&Math.hypot(destination.x-px0,destination.z-pz0)>.5){let ok=false;const st=Math.max(.04,want),nn=wallNormal(px0,pz0,bm);if(nn){if(!detSign)detSign=(-nn[1]*(destination.x-px0)+nn[0]*(destination.z-pz0))>=0?1:-1;for(const [s,k] of [[1,.35],[1,0],[1,-.3],[-1,.35],[-1,0],[-1,-.3]]){const sg=detSign*s,tx=-nn[1]*sg-nn[0]*k,tz=nn[0]*sg-nn[1]*k,m=Math.hypot(tx,tz)||1,cx=px0+tx/m*st,cz=pz0+tz/m*st;if(!blocked(cx,cz,bm)){player.position.x=cx;player.position.z=cz;player.rotation.y=Math.atan2(tx/m,tz/m);if(s<0)detSign=-detSign;ok=true;break;}}}else{const base=Math.atan2(destination.z-pz0,destination.x-px0);for(const da of [.7,-.7,1.2,-1.2]){const cx=px0+Math.cos(base+da)*st,cz=pz0+Math.sin(base+da)*st;if(!blocked(cx,cz,bm)){player.position.x=cx;player.position.z=cz;player.rotation.y=Math.atan2(Math.cos(base+da),Math.sin(base+da));ok=true;break;}}}if(!ok&&adv<1e-6)destination=null;}}else if(detSign){detFree+=dt;if(detFree>.6){detSign=0;detFree=0;}}
   const tt=performance.now()/1000;{const ps=isInside?1:CITIZEN_S;if(player.scale.x!==ps)player.scale.setScalar(ps);}const mv=dt>0?Math.hypot(player.position.x-px0,player.position.z-pz0)/dt:0;animCitizen(player,dt,mv,tt);updateGameV38Avatar(dt,mv);if(destination!==destRef){destRef=destination;destAge=0;detSign=0;}if(destination){destAge+=dt;if(destAge>25){destination=null;destAge=0;}stuckT=mv<.2?stuckT+dt:0;if(stuckT>.45){destination=null;stuckT=0;}}else stuckT=0;updateTapMarker(dt);if(ride){ride.g.position.set(player.position.x,0,player.position.z);ride.g.rotation.y=player.rotation.y;ride.wheels.forEach(w=>{w.rotation.x+=mv*dt/.32;});}JOBSYS?.update(dt);
   if(pendingAct){if(destination!==pendingAct.dest&&destination!==null){pendingAct=null;}else{const dd=Math.hypot(player.position.x-pendingAct.x,player.position.z-pendingAct.z);if(dd<2.5){const pa=pendingAct;pendingAct=null;destination=null;roomAction(pa.act,pa.x,pa.z);}else if(!destination)pendingAct=null;}}
