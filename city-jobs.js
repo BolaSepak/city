@@ -1,4 +1,4 @@
-/* FUCKTHERULES CITY — sistem pekerjaan berbasis misi (v15).
+/* F.RLS CITY — sistem pekerjaan berbasis misi (v15).
    Setiap warga boleh mengambil pekerjaan apa pun kapan pun (tidak ada kuota/slot): semua dihitung di sisi pemain.
    Alur: ambil kendaraan/alat → ikuti penanda misi → selesaikan semua langkah → terima gaji + naik level. */
 export function createJobs(C){
