@@ -594,8 +594,8 @@ function animCitizen(g,dt,v,t){
   u.head.rotation.x=(sit>0?Math.sin(t*1.3+u.seatBreath)*.018*sit:0)+pose.head*act;
   u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit);
   u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
-  if(sit>0){const breath=Math.sin(t*1.7+u.seatBreath)*.008*sit;u.rig.position.y+=breath;u.head.rotation.x=Math.sin(t*1.3+u.seatBreath)*.018*sit;}
-  else u.head.rotation.x=0;
+  if(sit>0){const breath=Math.sin(t*1.7+u.seatBreath)*.008*sit;u.rig.position.y+=breath;u.head.rotation.x=Math.sin(t*1.3+u.seatBreath)*.018*sit+pose.head*act;}
+
 }
 /* ===== PENANDA TAP: cincin berdenyut + panah di titik tujuan, dan riak saat layar disentuh ===== */
 function createTapMarker(){
