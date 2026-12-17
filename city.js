@@ -384,20 +384,20 @@ function createInterior(){
   // roof-free store floor and perimeter walls: deliberately top-down 2.5D
   box(interiorGroup,16,.18,12,'#d8d2c2',0,-.1,0,{shadow:false});
   box(interiorGroup,16,2.6,.28,'#b7b2a3',0,1.2,-6);box(interiorGroup,.28,2.6,12,'#b7b2a3',-8,1.2,0);box(interiorGroup,.28,2.6,12,'#b7b2a3',8,1.2,0);
-  box(interiorGroup,16,.14,.22,'#171914',0,2.5,-6);box(interiorGroup,.14,.14,12,'#171914',-8,2.5,0);box(interiorGroup,.14,.14,12,'#171914',8,2.5,0);
+  box(interiorGroup,16,.14,.22,'#111111',0,2.5,-6);box(interiorGroup,.14,.14,12,'#111111',-8,2.5,0);box(interiorGroup,.14,.14,12,'#111111',8,2.5,0);
   // FTTR wall and sign
-  box(interiorGroup,5,.05,1.4,'#171914',0,2.42,-5.82);sign(interiorGroup,'FVCKTHERULES',0,2.47,-5.72,4.7,.8,'#171914','#d7ff3f');
+  box(interiorGroup,5,.05,1.4,'#111111',0,2.42,-5.82);sign(interiorGroup,'FVCKTHERULES',0,2.47,-5.72,4.7,.8,'#111111','#ffca1f');
   // tiled zones and rug
-  box(interiorGroup,7,.035,4.2,'#c5c0b0',0,.02,-1.5,{shadow:false});box(interiorGroup,4,.04,2.6,'#d7ff3f',0,.03,2.6,{shadow:false});
+  box(interiorGroup,7,.035,4.2,'#c5c0b0',0,.02,-1.5,{shadow:false});box(interiorGroup,4,.04,2.6,'#ffca1f',0,.03,2.6,{shadow:false});
   // wall racks and hanging shirts
-  for(const x of [-5.6,-2.7,2.7,5.6]){box(interiorGroup,1.5,.15,.55,'#292c25',x,1.45,-3.8);box(interiorGroup,1.45,.08,.08,'#d7ff3f',x,1.8,-3.8);for(let j=0;j<3;j++)shirt(interiorGroup,x-.48+j*.48,-3.8,['#171914','#f2efdf','#4a648b'][j],.55);}
+  for(const x of [-5.6,-2.7,2.7,5.6]){box(interiorGroup,1.5,.15,.55,'#292c25',x,1.45,-3.8);box(interiorGroup,1.45,.08,.08,'#ffca1f',x,1.8,-3.8);for(let j=0;j<3;j++)shirt(interiorGroup,x-.48+j*.48,-3.8,['#111111','#fffdf3','#4a648b'][j],.55);}
   // central display islands
-  for(const [x,z] of [[-3,-.2],[0,-.2],[3,-.2]]){box(interiorGroup,1.9,.45,1.2,'#b5ad9c',x,.25,z);box(interiorGroup,1.92,.08,1.22,'#171914',x,.51,z);shirt(interiorGroup,x,z,['#171914','#f2efdf','#7583a0'][Math.round(x+3)/3],.7);}
+  for(const [x,z] of [[-3,-.2],[0,-.2],[3,-.2]]){box(interiorGroup,1.9,.45,1.2,'#b5ad9c',x,.25,z);box(interiorGroup,1.92,.08,1.22,'#111111',x,.51,z);shirt(interiorGroup,x,z,['#111111','#fffdf3','#7583a0'][Math.round(x+3)/3],.7);}
   // cashier counter and screen
-  box(interiorGroup,3,.95,.8,'#171914',0,.5,4.1);box(interiorGroup,3.05,.1,.85,'#d7ff3f',0,1.02,4.1);box(interiorGroup,.55,.5,.12,'#353830',0,1.32,3.82);box(interiorGroup,.45,.3,.08,'#91b5a7',0,1.35,3.73);
-  sign(interiorGroup,'SHOP FLOOR',0,.15,5.9,3,.45,'#f2efdf','#171914');
+  box(interiorGroup,3,.95,.8,'#111111',0,.5,4.1);box(interiorGroup,3.05,.1,.85,'#ffca1f',0,1.02,4.1);box(interiorGroup,.55,.5,.12,'#353830',0,1.32,3.82);box(interiorGroup,.45,.3,.08,'#91b5a7',0,1.35,3.73);
+  sign(interiorGroup,'SHOP FLOOR',0,.15,5.9,3,.45,'#fffdf3','#111111');
   // door threshold
-  box(interiorGroup,2,.12,.3,'#d7ff3f',0,.02,5.7,{shadow:false});
+  box(interiorGroup,2,.12,.3,'#ffca1f',0,.02,5.7,{shadow:false});
   const floorHit=new THREE.Mesh(new THREE.PlaneGeometry(15,10),new THREE.MeshBasicMaterial({transparent:true,opacity:0.001,side:THREE.DoubleSide}));floorHit.rotation.x=-Math.PI/2;floorHit.position.set(0,.025,0);floorHit.userData.floor=true;interiorGroup.add(floorHit);groundInterior=floorHit;
   // merchandise rack hit targets
   const rackHit=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,1),new THREE.MeshBasicMaterial({transparent:true,opacity:0.001}));rackHit.position.set(0,1,0);rackHit.userData.action='merch';interiorGroup.add(rackHit);
