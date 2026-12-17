@@ -177,3 +177,6 @@ body.hud-hide-hint #hint{display:none!important}
 .nearby-entry-prompt strong{font-size:15px}
 .nearby-entry-prompt .nearby-entry-arrow{margin-left:auto;font-size:18px}
 @media(min-width:800px){.nearby-entry-prompt{bottom:34px}}
+
+/* 3D chase: tap-to-walk hint is exclusive to 2.5D; movement uses joystick/keys only. */
+body.view-chase #hint{display:none!important}
