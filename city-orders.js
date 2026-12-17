@@ -13,7 +13,7 @@ function sheet(){if(root)return root;root=el('div','pg-root');root.hidden=true;r
   const close=()=>{root.hidden=true;};root.querySelector('.pg-back').onclick=root.querySelector('.pg-x').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close();});body=root.querySelector('.pg-body');return root;}
 export function openOrderLookup(mode,{toast=()=>{}}={}){
   const resiMode=mode==='resi';sheet();body.innerHTML='';
-  const h=el('div','pg-head');h.append(el('small','pg-tag',resiMode?'KANTOR J&T':'OFFICE FUCKTHERULES'),el('h2','pg-title',resiMode?'Cek Resi':'Cek Pesanan'));body.append(h);
+  const h=el('div','pg-head');h.append(el('small','pg-tag',resiMode?'KANTOR J&T':'OFFICE F.RLS'),el('h2','pg-title',resiMode?'Cek Resi':'Cek Pesanan'));body.append(h);
   body.append(el('p','pg-line',resiMode?'Cari pesananmu dulu dengan ID order, email, atau no. HP yang dipakai saat checkout. Resi muncul di sini.':'Cari pesananmu dengan ID order, email, atau no. HP yang dipakai saat checkout.'));
   const f=el('div','od-form'),inp=el('input','od-in');inp.placeholder='ID order / email / no. HP';inp.autocomplete='off';inp.autocapitalize='off';inp.inputMode='text';const go=el('button','pg-btn ink','Cari');f.append(inp,go);
   const err=el('p','od-err'),out=el('div','od-out');body.append(f,err,out);root.hidden=false;setTimeout(()=>inp.focus(),50);
