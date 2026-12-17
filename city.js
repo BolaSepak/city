@@ -586,11 +586,10 @@ function animCitizen(g,dt,v,t){
   u.legR.rotation.x=-legWalk*(1-sit)*(1-act)+pose.rl*act+legSeat*sit;
   u.armL.rotation.x=armWalk*(1-sit)*(1-act)+pose.l*act+armSeat*sit;
   u.armR.rotation.x=-armWalk*(1-sit)*(1-act)+pose.r*act+armSeat*sit;
-  u.armL.rotation.z=pose.lz*act;
-  u.armR.rotation.z=pose.rz*act;
+  u.armL.rotation.z=pose.lz*act*(1-rest)+.14*rest;
+  u.armR.rotation.z=pose.rz*act*(1-rest)-.14*rest;
   const rest=u.restBlend;u.rig.position.y=((.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit)*(1-rest)+.52*rest;
-  u.rig.rotation.x=(.1*a*(1-sit)+.1*sit+(pose.lean*act))*(1-rest);u.rig.rotation.z=s*.04*a*(1-sit)*(1-rest)+Math.PI*.5*rest;
-  u.rig.rotation.z=s*.04*a*(1-sit);
+  u.rig.rotation.x=(.1*a*(1-sit)+.1*sit+(pose.lean*act))*(1-rest);u.rig.rotation.z=(s*.04*a*(1-sit))*(1-rest)+Math.PI*.5*rest;
   u.head.rotation.x=(sit>0?Math.sin(t*1.3+u.seatBreath)*.018*sit:0)+pose.head*act;
   u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit)*(1-rest);
   u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
