@@ -12,6 +12,13 @@ Outdoor city companion for F.RLS. Brand identity updated; gameplay systems and i
 - [x] Tahap 6: mode 2D / 2.5D / 3D + kualitas ringan
 - [x] Tahap 7: pengujian dan deploy (lihat `PANDUAN-PASANG.md`)
 
+## Mode outdoor & grafiti (Game v38)
+- Karakter outdoor memakai model GLB dan animasi `Idle` / `Walk` dari Game v38.
+- Area grafiti memakai tembok bata 3D dengan beberapa courtyard rumah berpagar/berdinding menyambung dan bukaan masuk.
+- Mode grafiti memakai editor asli `spray.js`, `wall.js`, dan `guide.js` dari Game v38: pilox, kuas, pena, penghapus, palet/roda warna, ukuran, opasitas, stabilizer, undo/redo, dan panduan.
+- Saat menggambar, kamera masuk sudut pandang orang pertama; geser di permukaan untuk melukis, geser di luar tembok untuk melihat, dan joystick/WASD untuk bergerak sambil menyemprot.
+- Data grafiti disimpan sebagai beberapa lapisan pada `/api/art`; konfigurasi server juga harus ikut dideploy saat PR digabung.
+
 ## Pasang (GitHub Pages)
 1. Aktifkan GitHub Pages pada repository `BolaSepak/city`, branch `main` / root.
 2. `CNAME` berisi `city.fucktherules.my.id`; DNS: CNAME `city` -> `<username>.github.io`.
