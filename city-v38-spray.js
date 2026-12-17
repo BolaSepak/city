@@ -4,7 +4,7 @@
 // Goresan disimpan sebagai titik; tampilan layar, undo, dan PNG yang dikirim ke server dibuat dari titik yang sama.
 // Alat: Pilox (semprot lembut, menetes bila ditahan), Kuas, Pena, Penghapus. Ada pemilih warna (palet, roda, kode hex),
 // ukuran, opasitas, dan STABILIZER (penghalus goresan seperti ibisPaint).
-import { splitBox } from './city-v38-wall.js?v=2';
+import { splitBox } from './city-v38-wall.js?v=3';
 export const PPM = 4096 / 24;
 const MAXPX = 80 * PPM / 100;   // semua ukuran maksimal 80 cm
 export const TOOLS = {
