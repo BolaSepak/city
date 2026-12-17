@@ -761,7 +761,7 @@ function buildViewUI(){if(document.querySelector('.vw-seg'))return;
   document.body.append(dock);dock.querySelector('[data-act=quality]').onclick=()=>setQuality(quality==='normal'?'ringan':'normal');
   dock.querySelector('[data-act=char]').onclick=()=>setCharMode(!charMode);
   try{if(localStorage.getItem('ftr.city.char')==='0')setCharMode(falocalStorage.getItem('ftr.city.view')||'chase';sq=localStorage.getItem('ftr.city.q');}catch{}
-  if(sm==='free')sm='chase';
+  if(sm==='free')sm='chase';if(sm==='top')sm='iso';
   if(!sq&&matchMedia('(pointer:coarse)').matches&&(navigator.deviceMemory||8)<=4)sq='ringan';
   setViewMode(VIEWS[sm]?sm:'chase',false);_vy=_ty;_vp=_tp;setQuality(sq==='ringan'?'ringan':'normal',false);}
 /* ===== gambar peta kota asli (render atas seluruh dunia) + hitbox bangunan; dipakai pemilih lokasi galeri ===== */
