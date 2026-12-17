@@ -1,4 +1,4 @@
-/* F.RLS CITY street art: Sticker Zone (tiang + papan komunitas) dan Graffiti Zone (tembok khusus).
+/* FVCKTHERULES CITY street art: Sticker Zone (tiang + papan komunitas) dan Graffiti Zone (tembok khusus).
    Karya disimpan di server kota (/api/art) bila FTTR_CITY_API di config.js terisi; jika tidak, tersimpan lokal di perangkat. */
 (()=>{
 'use strict';
@@ -14,7 +14,7 @@ const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const RND=seed=>{let s=(seed*7919+13)%2147483647;return()=>(s=(s*16807+11)%2147483647)/2147483647;};
 function tag(c,t,x,y,s,col,out,rot){c.save();c.translate(x,y);c.rotate(rot||0);c.font='italic 900 '+s+'px Impact,"Arial Black",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=s/7;c.strokeStyle=out;c.lineJoin='round';c.strokeText(t,0,0);c.fillStyle=col;c.fillText(t,0,0);c.restore();}
 function stickerArt(c,t,x,y,w,h,bg,fg,rot){c.save();c.translate(x,y);c.rotate(rot);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=3;c.fillStyle='#fff';c.fillRect(-w/2-3,-h/2-3,w+6,h+6);c.shadowBlur=0;c.fillStyle=bg;c.fillRect(-w/2,-h/2,w,h);c.fillStyle=fg;c.font='900 '+Math.round(h*.5)+'px Arial Black,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,1,w-6);c.restore();}
-const STK=[['F.RLS','#d7ff3f','#171914'],['LIVE WILD','#171914','#d7ff3f'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#171914'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#171914','#fff'],['⚽ LOVE','#fff','#171914'],['NO RULES','#e86ab0','#171914'],['AWAY DAY','#5875a6','#fff']];
+const STK=[['FVCKTHERULES','#d7ff3f','#171914'],['LIVE WILD','#171914','#d7ff3f'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#171914'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#171914','#fff'],['⚽ LOVE','#fff','#171914'],['NO RULES','#e86ab0','#171914'],['AWAY DAY','#5875a6','#fff']];
 
 function reg(s){s.works=[];s.v38Works=[];s.loaded=false;SURF.set(s.id,s);s.mesh.userData.artId=s.id;C.pickables.push(s.mesh);s.tex=new T.CanvasTexture(s.cv);s.tex.colorSpace=T.SRGBColorSpace;s.tex.anisotropy=4;s.mesh.material.map=s.tex;s.mesh.material.needsUpdate=true;paint(s);}
 function addPole(x,z,id,seed){const cv=mkCanvas(512,1024),base=mkCanvas(512,1024),b=base.getContext('2d'),r=RND(seed);
@@ -92,7 +92,7 @@ function addCourtyards(){
     segs.forEach((q,i)=>addBrickSegment(q[0],q[1],base+'-'+['back','right','front-a','front-b','left'][i],seed+i,4.6,.46));
     chosen.push(lot);made++;
   }
-  console.info('F.RLS brick graffiti courtyards:',made);
+  console.info('FVCKTHERULES brick graffiti courtyards:',made);
 }
 
 function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);c.drawImage(s.base,0,0);
