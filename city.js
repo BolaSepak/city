@@ -752,7 +752,7 @@ function setQuality(q,save=true){quality=q;if(q==='ringan'){gfxScale=.65;perfLvl
   try{if(save)localStorage.setItem('ftr.city.q',q);}catch{}const b=document.querySelector('[data-act=quality]');if(b){b.classList.toggle('on',q==='ringan');b.title=q==='ringan'?'Kualitas ringan (aktif)':'Kualitas normal';}resize();}
 function buildViewUI(){if(document.querySelector('.vw-seg'))return;
   const seg=document.createElement('div');seg.className='vw-seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Mode tampilan');
-  seg.innerHTML='<button class="vw-b" data-m="iso">2.5D</button><button class="vw-b" data-m="chase">3D</button>';
+  seg.innerHTML='<button class="vw-b" <button class="vw-b" data-m="iso">2.5D</button><button class="vw-b" data-m="chase">3D</button>';
   const top=document.querySelector('.hud-top'),act=document.querySelector('.hud-actions');(top&&act?top.insertBefore(seg,act):document.body.append(seg));
   seg.querySelectorAll('.vw-b').forEach(b=>b.onclick=()=>setViewMode(b.dataset.m));
   try{if(!localStorage.getItem('ftr.city.phoneSeen'))document.querySelector('.hud-actions .hbtn-gold')?.classList.add('pulse');}catch{}
@@ -760,8 +760,9 @@ function buildViewUI(){if(document.querySelector('.vw-seg'))return;
   dock.innerHTML='<button class="dk" data-act="upload" hidden aria-label="Upload fotomu"><i>📷</i><span>Upload</span></button><button class="dk" data-act="realmap" hidden aria-label="Peta nyata"><i>🗺️</i><span>Peta Nyata</span></button><button class="dk" data-act="quality" aria-label="Kualitas ringan"><i>⚡</i><span>Ringan</span></button><button class="dk" data-act="char" aria-label="Mode karakter" aria-pressed="true"><i>🧍</i><span>Karakter</span></button>';
   document.body.append(dock);dock.querySelector('[data-act=quality]').onclick=()=>setQuality(quality==='normal'?'ringan':'normal');
   dock.querySelector('[data-act=char]').onclick=()=>setCharMode(!charMode);
-  try{if(localStorage.getItem('ftr.city.char')==='0')setCharMode(falocalStorage.getItem('ftr.city.view')||'chase';sq=localStorage.getItem('ftr.city.q');}catch{}
-  if(sm==='free')sm='chase';if(sm==='top')sm='iso';
+  try{if(localStorage.getItem('ftr.city.char')==='0')setCharMode(false,false);}catch{}
+  let sm='iso',sq=null;try{sm=localStorage.getItem('ftr.city.view')||'chase';sq=localStorage.getItem('ftr.city.q');}catch{}
+  if(sm==='free')sm='chase';
   if(!sq&&matchMedia('(pointer:coarse)').matches&&(navigator.deviceMemory||8)<=4)sq='ringan';
   setViewMode(VIEWS[sm]?sm:'chase',false);_vy=_ty;_vp=_tp;setQuality(sq==='ringan'?'ringan':'normal',false);}
 /* ===== gambar peta kota asli (render atas seluruh dunia) + hitbox bangunan; dipakai pemilih lokasi galeri ===== */
