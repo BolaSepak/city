@@ -1,4 +1,4 @@
-/* Konfigurasi tunggal FUCKTHERULES CITY. Tidak ada rahasia di sini (semua nilai publik). */
+/* Konfigurasi tunggal F.RLS CITY. Tidak ada rahasia di sini (semua nilai publik). */
 window.FTTR_CITY_API = '';   /* opsional: backend chat/online (server.js). Kosong = mode solo */
 
 /* Firebase "city" (project baru, terpisah dari toko). Isi dari Firebase Console > Project settings > Web app. */

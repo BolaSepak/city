@@ -1,7 +1,7 @@
-# FUCKTHERULES CITY (repo `fucktherules-city`)
+# F.RLS CITY (`BolaSepak/city`)
 
-Kota virtual FucktheRules: pantau progres pesanan, jelajahi kota, dan lihat galeri teman-teman.
-Salinan dari FTTR-CITY-V36 dengan branding FucktheRules. Semua file di root (tanpa folder).
+Kota virtual F.RLS: pantau progres pesanan, jelajahi kota, dan lihat galeri teman-teman.
+Outdoor city companion for F.RLS. Brand identity updated; gameplay systems and internal integration identifiers are preserved. Semua file di root (tanpa folder).
 
 ## Status pengerjaan (v3: progres per artikel, pemilih bangunan, kamera 3D belakang, UI baru)
 - [x] Tahap 1: fondasi, branding, `config.js` baru
@@ -13,7 +13,7 @@ Salinan dari FTTR-CITY-V36 dengan branding FucktheRules. Semua file di root (tan
 - [x] Tahap 7: pengujian dan deploy (lihat `PANDUAN-PASANG.md`)
 
 ## Pasang (GitHub Pages)
-1. Buat repo baru `fucktherules-city`, upload seluruh isi, Pages -> branch `main` / root.
+1. Aktifkan GitHub Pages pada repository `BolaSepak/city`, branch `main` / root.
 2. `CNAME` berisi `city.fucktherules.my.id`; DNS: CNAME `city` -> `<username>.github.io`.
 3. Isi `window.FTR_CITY_FIREBASE` di `config.js` setelah project Firebase "city" dibuat.
 
