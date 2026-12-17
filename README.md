@@ -1,7 +1,7 @@
-# FUCKTHERULES CITY (repo `fucktherules-city`)
+# F.RLS CITY (repo `fucktherules-city`)
 
-Kota virtual FucktheRules: pantau progres pesanan, jelajahi kota, dan lihat galeri teman-teman.
-Salinan dari FTTR-CITY-V36 dengan branding FucktheRules. Semua file di root (tanpa folder).
+Kota virtual F.RLS: pantau progres pesanan, jelajahi kota, dan lihat galeri teman-teman.
+Outdoor city companion for F.RLS. Brand identity updated; gameplay systems and internal integration identifiers are preserved. Semua file di root (tanpa folder).
 
 ## Status pengerjaan (v3: progres per artikel, pemilih bangunan, kamera 3D belakang, UI baru)
 - [x] Tahap 1: fondasi, branding, `config.js` baru
