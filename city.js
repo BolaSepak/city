@@ -576,17 +576,22 @@ function animCitizen(g,dt,v,t){
   const actionTarget=actionActive?1:0;
   u.actionBlend+=(actionTarget-u.actionBlend)*Math.min(1,dt*9);
   if(u.actionBlend<.002&&!actionActive)u.actionBlend=0;
-  const pose=u.actionPose==='work'?[ -.95,-.95,.12 ]:u.actionPose==='talk'?[-.42,-.42,0]:u.actionPose==='rest'?[-.25,-.25,.16]:u.actionPose==='use'?[-.7,-.25,.05]:[0,0,0];
+  const pose=u.actionPose==='work'?{l:-.78,r:-.92,lz:.08,rz:-.08,ll:-.08,rl:-.08,lean:.1,head:.04}
+    :u.actionPose==='talk'?{l:-.35,r:-.72,lz:-.04,rz:-.28,ll:0,rl:0,lean:.02,head:-.08}
+    :u.actionPose==='rest'?{l:-.18,r:-.12,lz:.18,rz:-.18,ll:-.12,rl:-.12,lean:.16,head:.12}
+    :u.actionPose==='use'?{l:-.18,r:-.9,lz:0,rz:-.04,ll:0,rl:0,lean:.04,head:-.04}
+    :{l:0,r:0,lz:0,rz:0,ll:0,rl:0,lean:0,head:0};
   const act=u.actionBlend*(1-sit);
-  u.legL.rotation.x=legWalk*(1-sit)+legSeat*sit;
-  u.legR.rotation.x=-legWalk*(1-sit)+legSeat*sit;
-  u.armL.rotation.x=armWalk*(1-sit)*(1-act)+pose[0]*act+armSeat*sit;
-  u.armR.rotation.x=-armWalk*(1-sit)*(1-act)+pose[1]*act+armSeat*sit;
-  u.armL.rotation.z=pose[2]*act;
-  u.armR.rotation.z=-pose[2]*act;
+  u.legL.rotation.x=legWalk*(1-sit)*(1-act)+pose.ll*act+legSeat*sit;
+  u.legR.rotation.x=-legWalk*(1-sit)*(1-act)+pose.rl*act+legSeat*sit;
+  u.armL.rotation.x=armWalk*(1-sit)*(1-act)+pose.l*act+armSeat*sit;
+  u.armR.rotation.x=-armWalk*(1-sit)*(1-act)+pose.r*act+armSeat*sit;
+  u.armL.rotation.z=pose.lz*act;
+  u.armR.rotation.z=pose.rz*act;
   u.rig.position.y=(.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit;
-  u.rig.rotation.x=.1*a*(1-sit)+.1*sit+(.08*act);
+  u.rig.rotation.x=.1*a*(1-sit)+.1*sit+(pose.lean*act);
   u.rig.rotation.z=s*.04*a*(1-sit);
+  u.head.rotation.x=(sit>0?Math.sin(t*1.3+u.seatBreath)*.018*sit:0)+pose.head*act;
   u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit);
   u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
   if(sit>0){const breath=Math.sin(t*1.7+u.seatBreath)*.008*sit;u.rig.position.y+=breath;u.head.rotation.x=Math.sin(t*1.3+u.seatBreath)*.018*sit;}
