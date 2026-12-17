@@ -1,4 +1,4 @@
-/* ftr-ui.css (v1) — tema FucktheRules (mengikuti web utama): kertas #faf9f7, tinta #111, Inter, aksen kuning / lavender / mint / oranye.
+/* ftr-ui.css (v1) — tema F.RLS (mengikuti web utama): kertas #faf9f7, tinta #111, Inter, aksen kuning / lavender / mint / oranye.
    Dimuat SETELAH ui-game.css; mengganti variabel warna dan merapikan HUD (bersih, kecil di HP, melebar di desktop). */
 :root{
  --navy:#111;--navy-glass:rgba(17,17,17,.86);--ink:#111;--paper:#faf9f7;--muted:#7a766f;
@@ -123,7 +123,7 @@ body.no-char .hud-stats,body.no-char .joy,body.no-char #joy,body.no-char .hint-b
 
 .notice-card p{white-space:pre-line}
 
-/* ===== HP kota: FucktheRules App paling menonjol ===== */
+/* ===== HP kota: F.RLS App paling menonjol ===== */
 .hud-actions .hbtn-gold{width:46px!important;height:46px!important;border-width:3px!important;box-shadow:0 3px 0 #111!important}
 .hud-actions .hbtn-gold svg{width:23px;height:23px}
 .hud-actions .hbtn-gold.pulse{animation:phpulse 1.3s ease-in-out infinite}
