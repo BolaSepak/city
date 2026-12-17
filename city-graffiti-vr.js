@@ -165,7 +165,7 @@ export function createGraffitiVR(C,surfaces){
   }
   /* v41: tembok-tembok satu halaman (courtyard-N-*) menyambung. Saat goresan melewati sudut, goresan di tembok lama
      otomatis ditempel, lalu dilanjutkan seketika di tembok sebelahnya (tanpa jari diangkat). */
-  const courtOf=sf=>{const m=/^(courtyard-\d+)-/.exec(sf&&sf.id||'');return m?m[1]:null;};
+  const courtOf=sf=>{const m=/^(courtyard-\d+|f(?=-))-/.exec(sf&&sf.id||'');return m?m[1]:null;};
   const sameCourt=(a,b)=>!!a&&!!b&&courtOf(a)&&courtOf(a)===courtOf(b);
   let hopping=false;
   function hop(next){

@@ -40,24 +40,25 @@ function brickTile(seed=1){
   }
   return cv;
 }
-function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42){
+function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42,faceOnly=false){
   const dx=p1.x-p0.x,dz=p1.z-p0.z,len=Math.hypot(dx,dz);
   if(len<1)return null;
   const ux=dx/len,uz=dz/len,nx=-uz,nz=ux,rot=Math.atan2(nx,nz);
   const cx=(p0.x+p1.x)/2,cz=(p0.z+p1.z)/2,W=Math.max(2,Math.ceil(len*170.6667)),H=Math.max(2,Math.ceil(h*170.6667));
   const cv=mkCanvas(W,H),base=mkCanvas(W,H),tile=brickTile(seed),g=base.getContext('2d');
   g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);
-  const tex=new T.CanvasTexture(tile);tex.wrapS=T.RepeatWrapping;tex.wrapT=T.RepeatWrapping;tex.repeat.set(len/1.5,h/1.5);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  const mat=new T.MeshStandardMaterial({map:tex,roughness:1});
   const group=new T.Group();group.position.set(cx,0,cz);group.rotation.y=rot;
-  const body=new T.Mesh(new T.BoxGeometry(len,h,thick),mat);body.position.y=h/2;body.castShadow=body.receiveShadow=true;group.add(body);
+  if(!faceOnly){
+  const tex=new T.CanvasTexture(tile);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(len/1.5,h/1.5);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const body=new T.Mesh(new T.BoxGeometry(len,h,thick),new T.MeshStandardMaterial({map:tex,roughness:1}));body.position.y=h/2;body.castShadow=body.receiveShadow=true;group.add(body);
   const cap=new T.Mesh(new T.BoxGeometry(len+.12,.14,thick+.16),new T.MeshStandardMaterial({color:'#77776f',roughness:1}));
   cap.position.set(0,h+.01,0);cap.castShadow=true;group.add(cap);
-  const mesh=new T.Mesh(new T.PlaneGeometry(len-.04,h-.04),new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide}));
+  }
+  const mesh=new T.Mesh(new T.PlaneGeometry(len-.04,h-.04),new T.MeshStandardMaterial({roughness:.94,side:faceOnly?T.FrontSide:T.DoubleSide}));
   mesh.position.set(0,h/2,thick/2+.014);group.add(mesh);C.cityGroup.add(group);
   const sx=cx+nx*(thick/2+.014),sz=cz+nz*(thick/2+.014);
-  C.solids.push({x:cx,z:cz,w:len,d:thick,rot});
-  reg({id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
+  if(!faceOnly)C.solids.push({x:cx,z:cz,w:len,d:thick,rot});
+  reg({group,id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
   return {x:cx,z:cz,len};
 }
 function addLintel(p0,p1,seed,y0,y1,thick){
@@ -74,17 +75,23 @@ function addWall(x,z,id,seed){
 }
 /* v42: pagar bata rendah melingkari bangunan & menyambung ke tetangga. InstancedMesh (ringan, tidak bisa dicoret). */
 function addFences(){
-  const H=1.7,TH=.3,M=1.3;
+  const H=2.8,TH=.3,M=1.3;
   const list=[...(C.lots||[]),...(C.places||[]).filter(p=>!['billboard','busstop'].includes(p.id))].filter(b=>Number.isFinite(b.x)&&b.w>2);
   const P=(b,u,v)=>{const r=b.rot||0;return {x:b.x+Math.cos(r)*u+Math.sin(r)*v,z:b.z-Math.sin(r)*u+Math.cos(r)*v};};
   const local=(b,q)=>{const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z;return [dx*Math.cos(r)-dz*Math.sin(r),dx*Math.sin(r)+dz*Math.cos(r)];};
   const free=q=>!(C.roadDist&&C.roadDist(q.x,q.z)<3)&&!list.some(b=>Math.abs(b.x-q.x)<25&&Math.abs(b.z-q.z)<25&&(([u,v])=>Math.abs(u)<b.w/2-.12&&Math.abs(v)<b.d/2-.12)(local(b,q)));
   const pieces=[],done=new Set();
+  let run=[];
+  const flush=()=>{if(run.length){const a=run[0],b=run[run.length-1],ux=Math.cos(a.ry),uz=-Math.sin(a.ry);
+      const p0={x:a.x-ux*(a.len-TH)/2,z:a.z-uz*(a.len-TH)/2},p1={x:b.x+ux*(b.len-TH)/2,z:b.z+uz*(b.len-TH)/2};
+      C.solids.push({x:(p0.x+p1.x)/2,z:(p0.z+p1.z)/2,w:Math.hypot(p1.x-p0.x,p1.z-p0.z)+TH,d:TH,rot:Math.atan2(-(p1.z-p0.z),p1.x-p0.x)});
+      if(Math.hypot(p1.x-p0.x,p1.z-p0.z)>=1.2)addPanel(p0,p1,H,TH);run=[];}};
   const line=(a,b)=>{const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.2)return;const n=Math.ceil(L/2),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,s=L/n,ry=Math.atan2(-uz,ux);
     for(let i=0;i<n;i++){const t=(i+.5)*s,q={x:a.x+ux*t,z:a.z+uz*t};
-      if(![-.5,0,.5].every(k=>free({x:q.x+ux*s*k,z:q.z+uz*s*k})))continue;
-      const key=Math.round(q.x)+','+Math.round(q.z)+','+Math.round(ry*2);if(done.has(key))continue;done.add(key);
-      pieces.push({x:q.x,z:q.z,len:s+TH,ry});C.solids.push({x:q.x,z:q.z,w:s+TH,d:TH,rot:ry});}};
+      if(![-.5,0,.5].every(k=>free({x:q.x+ux*s*k,z:q.z+uz*s*k}))){flush();continue;}
+      const key=Math.round(q.x)+','+Math.round(q.z)+','+Math.round(ry*2);if(done.has(key)){flush();continue;}done.add(key);
+      pieces.push({x:q.x,z:q.z,len:s+TH,ry});
+      run.push(pieces[pieces.length-1]);if(run.length>=3)flush();}flush();};
   const near=(a,side)=>{let best=null,bg=9;for(const b of list){if(b===a||Math.cos((a.rot||0)-(b.rot||0))<.98)continue;const [u,v]=local(a,b),gap=u*side-(a.w+b.w)/2;if(u*side>0&&Math.abs(v)<3&&gap>-.3&&gap<bg){best=b;bg=gap;}}return best;};
   for(const a of list){
     if(a._court)continue;
@@ -96,12 +103,59 @@ function addFences(){
       else{const o=side*(hw+M);line(P(a,e,hd-.2),P(a,o,hd-.2));line(P(a,o,hd-.2),P(a,o,back));}
     }
   }
-  const tex=new T.CanvasTexture(brickTile(7));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1.5,1.2);tex.colorSpace=T.SRGBColorSpace;
+  addStreetWalls(line,list);
+  const tex=new T.CanvasTexture(brickTile(7));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1.5,2);tex.colorSpace=T.SRGBColorSpace;
   const d=new T.Object3D();
   for(const [geo,mat,y] of [[new T.BoxGeometry(1,H,TH),new T.MeshStandardMaterial({map:tex,roughness:1}),H/2],[new T.BoxGeometry(1,.14,TH+.14),new T.MeshStandardMaterial({color:'#77776f',roughness:1}),H+.05]]){
     const m=new T.InstancedMesh(geo,mat,Math.max(1,pieces.length));m.count=pieces.length;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
     pieces.forEach((p,i)=>{d.position.set(p.x,y,p.z);d.rotation.set(0,p.ry,0);d.scale.set(p.len,1,1);d.updateMatrix();m.setMatrixAt(i,d.matrix);});C.cityGroup.add(m);}
   console.info('FVCKTHERULES fences:',pieces.length);
+}
+/* v43: tembok di tepi trotoar menutup lahan kosong antar bangunan. Muka bangunan, situs, air, rel,
+   tiang/papan stiker dibiarkan terbuka; tiap ~16 m ada celah masuk supaya lahan di belakang tetap bisa didatangi. */
+function addStreetWalls(line,list){
+  const P=C.surfaces.poles.concat(C.surfaces.boards),rects=C.keepOut||[];
+  const nearBuilding=q=>list.some(b=>{if(Math.abs(b.x-q.x)>25||Math.abs(b.z-q.z)>25)return false;const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z,u=dx*Math.cos(r)-dz*Math.sin(r),v=dx*Math.sin(r)+dz*Math.cos(r),m=b._court?1.9:0;
+    return Math.abs(u)<b.w/2+m&&v>-b.d/2-m&&v<b.d/2+Math.max(m,3.2);});
+  const open=q=>!nearBuilding(q)&&!rects.some(r=>q.x>r[0]-1&&q.x<r[1]+1&&q.z>r[2]-1&&q.z<r[3]+1)&&!(C.water&&C.water(q.x,q.z))&&!P.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<1.8);
+  for(const e of C.edges||[]){
+    if(e.bridge||!e.pts||e.pts.length<2)continue;
+    const off=(e.hw||3)+1.35;
+    for(const side of [-1,1]){
+      const o=e.pts.map((p,i)=>{const a=e.pts[Math.max(0,i-1)],b=e.pts[Math.min(e.pts.length-1,i+1)],L=Math.hypot(b.x-a.x,b.z-a.z)||1;return {x:p.x-(b.z-a.z)/L*off*side,z:p.z+(b.x-a.x)/L*off*side};});
+      const pts=[o[0]];for(let i=1;i<o.length;i++){const last=pts[pts.length-1];if(Math.hypot(o[i].x-last.x,o[i].z-last.z)>=4||i===o.length-1)pts.push(o[i]);}
+      let since=0;
+      for(let i=1;i<pts.length;i++){
+        const a=pts[i-1],b=pts[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.6)continue;
+        const n=Math.ceil(L/1.4);
+        for(let k=0;k<n;k++){
+          const at=t=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}),p=at(k/n),q=at((k+1)/n),m=at((k+.5)/n);
+          if(!open(p)||!open(m)||!open(q)||(C.roadDist(m.x,m.z)<off-.25)){since=0;continue;}
+          if(since>=16){since+=L/n;if(since>=18.8)since=0;continue;}
+          since+=L/n;line(p,q);
+        }
+      }
+    }
+  }
+}
+/* v43: muka tembok yang bisa dimural. Kanvas baru dibuat saat pemain mendekat (hemat memori HP). */
+const PANELS=[];
+function addPanel(p0,p1,h,thick){
+  for(const [a,b,f] of [[p0,p1,'a'],[p1,p0,'b']]){
+    const x=(a.x+b.x)/2,z=(a.z+b.z)/2,L=Math.hypot(b.x-a.x,b.z-a.z);
+    PANELS.push({a,b,h,thick,x,z,nx:-(b.z-a.z)/L,nz:(b.x-a.x)/L,id:'f-'+Math.round(x*10)+'_'+Math.round(z*10)+'-'+f});
+  }
+}
+function streamPanels(p){
+  const px=p.position.x,pz=p.position.z;
+  const near=PANELS.map(q=>({q,d:Math.hypot(px-q.x,pz-q.z),front:(px-q.x)*q.nx+(pz-q.z)*q.nz})).filter(o=>o.front>0&&o.d<14).sort((i,j)=>i.d-j.d).slice(0,10);
+  const want=new Set(near.map(o=>o.q.id));
+  for(const q of PANELS){
+    const s=SURF.get(q.id);
+    if(s&&!want.has(q.id)&&s!==cur){SURF.delete(q.id);const i=C.pickables.indexOf(s.mesh);if(i>=0)C.pickables.splice(i,1);
+      C.cityGroup.remove(s.group);s.tex.dispose();s.mesh.geometry.dispose();s.mesh.material.dispose();}
+  }
+  for(const o of near)if(!SURF.has(o.q.id))addBrickSegment(o.q.a,o.q.b,o.q.id,7,o.q.h,o.q.thick,true);
 }
 function addCourtyards(){
   const lots=(C.lots||[]).filter(l=>l.kind==='house'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.w>3.8&&l.d>3.4);
@@ -166,7 +220,7 @@ function addV38Work(s,w,src,imgs){
   IMG.set(item.id,im);if(imgs)imgs.set(item.id,im);
   if(src&&src.startsWith('data:image/')){
     const all=LS('fttr.city.art.v38.local',[]).filter(x=>x.id!==item.id);
-    all.push({...item,img:src});while(all.length>8)all.shift();SV('fttr.city.art.v38.local',all);
+    all.push({...item,img:src});while(all.length>80)all.shift();while(!SV('fttr.city.art.v38.local',all)&&all.length>1)all.shift();
   }
 }
 function addWork(s,w){
@@ -194,7 +248,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;street.on=true;cur=s;
   try{
-    const m=await import('./city-graffiti-vr.js?v=2');
+    const m=await import('./city-graffiti-vr.js?v=3');
     vr=m.createGraffitiVR({...C,api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
@@ -209,7 +263,7 @@ function tick(dt){if(!street.on||vr&&vr.on)return;const cam=C.camera;street.p=Ma
   cam.position.lerpVectors(street.from.p,street.to.p,e);cam.quaternion.copy(street.from.q).slerp(street.to.q,e);cam.zoom=street.from.z+(street.to.z-street.from.z)*e;cam.updateProjectionMatrix();
   if(street.dir<0&&street.p<=0){street.on=false;document.body.classList.remove('street-art');C.getPlayer().visible=true;C.setFollow(true);cur=null;}}
 
-function update(dt){if(vr&&vr.on){vr.update(dt);if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;let best=null,bd=1e9;
+function update(dt){if(vr&&vr.on){vr.update(dt);if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
   for(const s of SURF.values()){const d=Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
