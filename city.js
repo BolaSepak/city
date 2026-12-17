@@ -532,7 +532,7 @@ function roomAction(a,x,z){
  if(themeAct(a,x,z))return;
  if(a==='hosp-check'){handleAction('health:check');return;}if(a==='hosp-ward'){handleAction('health:ward');return;}if(a==='hosp-er'){handleAction('health:emergency');return;}if(a==='hosp-kit'){handleAction('health:kit');return;}
  if(a.startsWith('menu:')){showMenu(a.slice(5));return;}
- if(a==='sit'){const u=player?.userData?.cz;if(!u)return;if(u.seated){u.seated=false;u.rig.position.y=0;u.rig.rotation.set(0,0,0);player.position.set(x,0,z+1.15);toast('Berdiri');return;}const n=Date.now();if(n<seatCool){toast('Kamu baru saja duduk santai');return;}seatCool=n+20000;destination=null;pendingAct=null;player.position.set(x,0,z+1.0);player.rotation.y=Math.PI;u.seated=true;u.seatY=0;u.amp=0;u.legL.rotation.x=-1.05;u.legR.rotation.x=-1.05;u.armL.rotation.x=-.75;u.armR.rotation.x=-.75;recoverNeed('mood',5);recoverNeed('energy',6);toast('Duduk santai · Mood +5 · Energy +6');return;}
+ if(a==='sit'){const u=player?.userData?.cz;if(!u)return;if(u.seated){u.seated=false;player.position.set(x,0,z+1.15);toast('Berdiri');return;}const n=Date.now();if(n<seatCool){toast('Kamu baru saja duduk santai');return;}seatCool=n+20000;destination=null;pendingAct=null;player.position.set(x,0,z+1.0);player.rotation.y=Math.PI;u.seated=true;u.seatY=0;u.amp=0;u.legL.rotation.x=-1.05;u.legR.rotation.x=-1.05;u.armL.rotation.x=-.75;u.armR.rotation.x=-.75;recoverNeed('mood',5);recoverNeed('energy',6);toast('Duduk santai · Mood +5 · Energy +6');return;}
  if(a==='tv'){openPhone('football');return;}
  if(a==='balai-info'){showNotice('📌','PENGUMUMAN DESA','Kerja bakti tiap hari di balai. Warung desa buka sepanjang hari. Jalan tanah menghubungkan semua desa di utara.');return;}if(a==='balai-work'){villageWork();return;}
  if(a==='train'||a==='ticket'){showNotice('🚆','PLATFORM 1','Kereta siap berangkat. Tarif dibayar dengan uang virtual saat naik.',[{label:'NORTHSIDE · ₡100',acid:true,run:()=>rideTo('north')},{label:'EASTBANK · ₡100',acid:true,run:()=>rideTo('east')}]);return;}
@@ -554,18 +554,30 @@ function makeCitizen(o){
   [armL,armR].forEach(a=>box(a,.15,.1,.17,skin,0,-.42,0,{shadow:false}));
   if(!BLOB)BLOB={geo:new THREE.CircleGeometry(.42,14),mat:new THREE.MeshBasicMaterial({color:'#10240a',transparent:true,opacity:.32,depthWrite:false})};
   const sh=new THREE.Mesh(BLOB.geo,BLOB.mat);sh.rotation.x=-Math.PI/2;sh.position.y=.16;sh.renderOrder=1;g.add(sh);
-  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10};
+  g.userData.cz={rig,body,head,armL,armR,legL,legR,blob:sh,phase:Math.random()*6,amp:0,seed:Math.random()*10,seatBlend:0,seatBreath:Math.random()*6};
   return g;
 }
 /* v = kecepatan nyata (unit/detik). v=0 → diam bernapas; makin cepat → ayunan & langkah makin cepat */
 function animCitizen(g,dt,v,t){
   const u=g.userData.cz;if(!u||!(dt>=0))return;
-  if(u.seated){u.legL.rotation.x=-1.05;u.legR.rotation.x=-1.05;u.armL.rotation.x=-.75;u.armR.rotation.x=-.75;u.rig.position.y=u.seatY;u.rig.rotation.x=.1;u.rig.rotation.z=0;u.amp=0;return;}
+  const k=Math.min(1,dt*7.5),target=u.seated?1:0;
+  u.seatBlend+=(target-u.seatBlend)*k;
+  if(Math.abs(target-u.seatBlend)<.002)u.seatBlend=target;
   u.amp+=(Math.min(1,v/1)-u.amp)*Math.min(1,dt*12);u.phase+=dt*(5+Math.min(v,4)*2.2);
-  const a=u.amp,s=Math.sin(u.phase),sw=a*(.5+.3*Math.min(1,v/3));
-  u.legL.rotation.x=s*sw*1.15;u.legR.rotation.x=-s*sw*1.15;u.armL.rotation.x=-s*sw*.9;u.armR.rotation.x=s*sw*.9;
-  u.rig.position.y=.08+Math.abs(Math.cos(u.phase))*.05*a;u.rig.rotation.x=.1*a;u.rig.rotation.z=s*.04*a;
-  u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a);u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a);
+  const a=u.amp,s=Math.sin(u.phase),sw=a*(.5+.3*Math.min(1,v/3)),sit=u.seatBlend;
+  const legWalk=s*sw*1.15,armWalk=-s*sw*.9;
+  const legSeat=-1.05,armSeat=-.75;
+  u.legL.rotation.x=legWalk*(1-sit)+legSeat*sit;
+  u.legR.rotation.x=-legWalk*(1-sit)+legSeat*sit;
+  u.armL.rotation.x=armWalk*(1-sit)+armSeat*sit;
+  u.armR.rotation.x=-armWalk*(1-sit)+armSeat*sit;
+  u.rig.position.y=(.08+Math.abs(Math.cos(u.phase))*.05*a)*(1-sit)+(u.seatY||0)*sit;
+  u.rig.rotation.x=.1*a*(1-sit)+.1*sit;
+  u.rig.rotation.z=s*.04*a*(1-sit);
+  u.rig.scale.y=1+Math.sin(t*2.2+u.seed)*.012*(1-a)*(1-sit);
+  u.head.rotation.y=Math.sin(t*.7+u.seed)*.25*(1-a)*(1-sit);
+  if(sit>0){const breath=Math.sin(t*1.7+u.seatBreath)*.008*sit;u.rig.position.y+=breath;u.head.rotation.x=Math.sin(t*1.3+u.seatBreath)*.018*sit;}
+  else u.head.rotation.x=0;
 }
 /* ===== PENANDA TAP: cincin berdenyut + panah di titik tujuan, dan riak saat layar disentuh ===== */
 function createTapMarker(){
@@ -829,7 +841,7 @@ function updateNearbyEntry(){
  nearbyEntryEl.hidden=false;
 }
 
-function update(dt){if(player)updateNearbyEntry();if(!charMode){if(destination)destination=null;cameraFollow=false;if(player&&player.visible)player.visible=false;if(!cameraTarget&&camera){cameraTarget=new THREE.Vector3(player?player.position.x:0,0,player?player.position.z:0);camera.position.set(cameraTarget.x+CAM_OFF[0],CAM_OFF[1],cameraTarget.z+CAM_OFF[2]);camera.lookAt(cameraTarget);}}else if(player)player.visible=charMode&&viewMode!=='fpv';if(window.FTTRArt)window.FTTRArt.update(dt);const px0=player.position.x,pz0=player.position.z;moveInput(dt);if(player?.userData?.cz?.seated&&(destination||Math.hypot(player.position.x-px0,player.position.z-pz0)>.025)){const u=player.userData.cz;u.seated=false;u.rig.position.y=0;u.rig.rotation.set(0,0,0);}if(destination){const dx=destination.x-player.position.x,dz=destination.z-player.position.z,dist=Math.hypot(dx,dz);if(dist<.12)destination=null;else{const speed=moveBase()*(needs.energy<20?.6:1);const step=Math.min(dist,speed*dt);player.position.x+=dx/dist*step;player.position.z+=dz/dist*step;player.rotation.y=Math.atan2(dx,dz);}}
+function update(dt){if(player)updateNearbyEntry();if(!charMode){if(destination)destination=null;cameraFollow=false;if(player&&player.visible)player.visible=false;if(!cameraTarget&&camera){cameraTarget=new THREE.Vector3(player?player.position.x:0,0,player?player.position.z:0);camera.position.set(cameraTarget.x+CAM_OFF[0],CAM_OFF[1],cameraTarget.z+CAM_OFF[2]);camera.lookAt(cameraTarget);}}else if(player)player.visible=charMode&&viewMode!=='fpv';if(window.FTTRArt)window.FTTRArt.update(dt);const px0=player.position.x,pz0=player.position.z;moveInput(dt);if(player?.userData?.cz?.seated&&(destination||Math.hypot(player.position.x-px0,player.position.z-pz0)>.025))player.userData.cz.seated=false;if(destination){const dx=destination.x-player.position.x,dz=destination.z-player.position.z,dist=Math.hypot(dx,dz);if(dist<.12)destination=null;else{const speed=moveBase()*(needs.energy<20?.6:1);const step=Math.min(dist,speed*dt);player.position.x+=dx/dist*step;player.position.z+=dz/dist*step;player.rotation.y=Math.atan2(dx,dz);}}
   const bm=ride?ride.margin:.35;if(blocked(player.position.x,player.position.z,bm)){const nx=player.position.x,nz=player.position.z;detFree=0;if(detSign){player.position.x=px0;player.position.z=pz0;}else if(!blocked(nx,pz0,bm))player.position.z=pz0;else if(!blocked(px0,nz,bm))player.position.x=px0;else{player.position.x=px0;player.position.z=pz0;}const want=Math.hypot(nx-px0,nz-pz0),adv=Math.hypot(player.position.x-px0,player.position.z-pz0);if(destination&&(detSign||adv<want*.35)&&Math.hypot(destination.x-px0,destination.z-pz0)>.5){let ok=false;const st=Math.max(.04,want),nn=wallNormal(px0,pz0,bm);if(nn){if(!detSign)detSign=(-nn[1]*(destination.x-px0)+nn[0]*(destination.z-pz0))>=0?1:-1;for(const [s,k] of [[1,.35],[1,0],[1,-.3],[-1,.35],[-1,0],[-1,-.3]]){const sg=detSign*s,tx=-nn[1]*sg-nn[0]*k,tz=nn[0]*sg-nn[1]*k,m=Math.hypot(tx,tz)||1,cx=px0+tx/m*st,cz=pz0+tz/m*st;if(!blocked(cx,cz,bm)){player.position.x=cx;player.position.z=cz;player.rotation.y=Math.atan2(tx/m,tz/m);if(s<0)detSign=-detSign;ok=true;break;}}}else{const base=Math.atan2(destination.z-pz0,destination.x-px0);for(const da of [.7,-.7,1.2,-1.2]){const cx=px0+Math.cos(base+da)*st,cz=pz0+Math.sin(base+da)*st;if(!blocked(cx,cz,bm)){player.position.x=cx;player.position.z=cz;player.rotation.y=Math.atan2(Math.cos(base+da),Math.sin(base+da));ok=true;break;}}}if(!ok&&adv<1e-6)destination=null;}}else if(detSign){detFree+=dt;if(detFree>.6){detSign=0;detFree=0;}}
   const tt=performance.now()/1000;{const ps=isInside?1:CITIZEN_S;if(player.scale.x!==ps)player.scale.setScalar(ps);}const mv=dt>0?Math.hypot(player.position.x-px0,player.position.z-pz0)/dt:0;animCitizen(player,dt,mv,tt);updateGameV38Avatar(dt,mv);if(destination!==destRef){destRef=destination;destAge=0;detSign=0;}if(destination){destAge+=dt;if(destAge>25){destination=null;destAge=0;}stuckT=mv<.2?stuckT+dt:0;if(stuckT>.45){destination=null;stuckT=0;}}else stuckT=0;updateTapMarker(dt);if(ride){ride.g.position.set(player.position.x,0,player.position.z);ride.g.rotation.y=player.rotation.y;ride.wheels.forEach(w=>{w.rotation.x+=mv*dt/.32;});}JOBSYS?.update(dt);
   if(pendingAct){if(destination!==pendingAct.dest&&destination!==null){pendingAct=null;}else{const dd=Math.hypot(player.position.x-pendingAct.x,player.position.z-pendingAct.z);if(dd<2.5){const pa=pendingAct;pendingAct=null;destination=null;roomAction(pa.act,pa.x,pa.z);}else if(!destination)pendingAct=null;}}
