@@ -169,7 +169,14 @@ function update(dt){if(vr&&vr.on){vr.update(dt);if(prompt)prompt.hidden=true;ret
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
 function stickerWidth(s,w,img){const iw=img&&img.naturalWidth||1,ih=img&&img.naturalHeight||1,h=w*ih/iw,cap=s.cw*s.ch*.5,a=w*h;if(a>cap)w*=Math.sqrt(cap/a)*.999;return Math.max(1,w);}
-function tap(e){if(vr&&vr.on)return;if(!cur||street.dir<0)return;if(cur.kind!=='sticker'||!sel)return;const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return;const r=cur.region;
+
+let stickerPointers=new Map(),stickerGesture=null;
+function stickerPoint(e){const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return null;const r=cur.region;return {u:Math.max(r[0],Math.min(r[1],h.uv.x)),v:Math.max(r[2],Math.min(r[3],1-h.uv.y))};}
+function gestureBase(){const a=[...stickerPointers.values()];if(!a.length){stickerGesture=null;return;}const p=a.length>1?a.slice(0,2):a;const dx=p.length>1?p[1].x-p[0].x:0,dy=p.length>1?p[1].y-p[0].y:0;stickerGesture={ids:p.map(x=>x.id),distance:Math.max(1,Math.hypot(dx,dy)),angle:Math.atan2(dy,dx),u:pend.u,v:pend.v,w:pend.w,rot:pend.rot};}
+function stickerPointerDown(e){if(vr&&vr.on||!cur||cur.kind!=='sticker'||!sel||!pend||pend.s!==cur)return false;stickerPointers.set(e.pointerId,{id:e.pointerId,x:e.clientX,y:e.clientY});gestureBase();try{C.canvas.setPointerCapture(e.pointerId);}catch{}return true;}
+function stickerPointerMove(e){if(!stickerPointers.has(e.pointerId)||!stickerGesture)return false;stickerPointers.set(e.pointerId,{id:e.pointerId,x:e.clientX,y:e.clientY});const pts=stickerGesture.ids.map(id=>stickerPointers.get(id)).filter(Boolean);if(!pts.length)return true;const center=pts.length>1?{clientX:(pts[0].x+pts[1].x)/2,clientY:(pts[0].y+pts[1].y)/2}:pts[0];const uv=stickerPoint(center);if(uv){pend.u=uv.u;pend.v=uv.v;}if(pts.length>1){const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y,d=Math.max(1,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);pend.w=stickerWidth(cur,stickerGesture.w*d/stickerGesture.distance,sel.img);pend.rot=stickerGesture.rot+(a-stickerGesture.angle);}paint(cur);return true;}
+function stickerPointerUp(e){if(!stickerPointers.has(e.pointerId))return false;stickerPointers.delete(e.pointerId);if(stickerPointers.size&&pend&&pend.s===cur)gestureBase();else stickerGesture=null;return true;}
+\nfunction tap(e){if(vr&&vr.on)return;if(!cur||street.dir<0)return;if(cur.kind!=='sticker'||!sel)return;const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return;const r=cur.region;
   pend={s:cur,u:Math.max(r[0],Math.min(r[1],h.uv.x)),v:Math.max(r[2],Math.min(r[3],1-h.uv.y)),w:stickerWidth(cur,+$('#artSize').value,sel.img),rot:+$('#artRot').value*Math.PI/180};$('#artPlace').disabled=false;$('#artHint').textContent='Posisi dipilih. Atur ukuran/putar lalu tekan TEMPEL.';paint(cur);}
 
 /* ---------- penyimpanan ---------- */
@@ -233,6 +240,6 @@ function grafOpen(slot){gr.slot=slot;gr.undo=[];const c=gr.ctx;c.clearRect(0,0,3
 async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some((v,i)=>i%4===3&&v>0);if(empty){C.toast('Karya masih kosong');return;}const img=enc(gr.cv,true);if(img.length>300000){C.toast('Karya terlalu besar');return;}
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
-window.FTTRArt={get on(){return street.on;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
+window.FTTRArt={get on(){return street.on;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e))||stickerPointerDown(e);},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e))||stickerPointerMove(e);},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e))||stickerPointerUp(e);},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
   init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));S.walls.forEach((p,i)=>addWall(p[0],p[1],p[2],i+2));addCourtyards();}};
 })();
