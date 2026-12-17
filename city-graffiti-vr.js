@@ -7,7 +7,7 @@ const toDataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.
 
 export function createGraffitiVR(C,surfaces){
   let active=null,ctl=null,ui=null,guide=null,camera=null,oldCamera=null,oldFollow=true,oldVisible=true;
-  let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,vx=0,vz=0,liveSnapshot=null;
+  let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null;
   const canvas=C.canvas,player=C.getPlayer();
   const walls=surfaces.filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h);
 
@@ -116,7 +116,7 @@ export function createGraffitiVR(C,surfaces){
   function requestClose(){
     if(!ctl||!ui)return;
     if(ctl.busy){ui.say('Tunggu proses simpan selesai.');return;}
-    if(ctl.dirty()&&!closeArmed){closeArmed=true;ui.say('Ada gambar belum disimpan. Tekan ✕ sekali lagi untuk membuang.');ui.redraw();return;}
+    if(ctl.dirty()&&!closeArmed){closeArmed=true;if(uiOptions)uiOptions.closeArmed=true;ui.say('Ada gambar belum disimpan. Tekan ✕ sekali lagi untuk membuang.');ui.redraw();return;}
     finish();
   }
   function finish(){
@@ -129,7 +129,7 @@ export function createGraffitiVR(C,surfaces){
       C.setCamera(oldCamera);
     }
     C.setFollow(oldFollow);
-    active=null;ctl=null;ui=null;guide=null;camera=null;pointer=null;look=null;vx=vz=0;
+    active=null;ctl=null;ui=null;guide=null;camera=null;uiOptions=null;pointer=null;look=null;vx=vz=0;
     document.body.classList.remove('street-art');
     C.onClosed&&C.onClosed();
   }
@@ -145,7 +145,7 @@ export function createGraffitiVR(C,surfaces){
     if(player)player.visible=false;
     setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink});
-    const options={closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};
+    const options={closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
     ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;
     guide=createGuide({
