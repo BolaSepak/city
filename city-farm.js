@@ -1,4 +1,4 @@
-/* FUCKTHERULES CITY — Wilayah Tani & Ternak (utara kota, z -70 sampai -190).
+/* F.RLS CITY — Wilayah Tani & Ternak (utara kota, z -70 sampai -190).
    Ladang gandum/jagung/padi/sayur, kebun apel, lumbung, silo, kandang sapi/domba/ayam, kincir angin,
    hewan yang berkeliaran, dan traktor yang bekerja. Dipanggil dari city.js lewat createFarm(ctx). */
 export function createFarm(C){
