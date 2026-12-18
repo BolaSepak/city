@@ -2,7 +2,9 @@
    analog krem, toast kuning. Isi HUD kota lama (bar pemain, menu kotak-kotak, chat, peta, kamera, mode ringan, karakter, zoom)
    pindah ke menu ☰ kiri atas. Tombol tpv berganti tpv -> fpv -> 2.5d. Teleport: ketuk peta, lalu TELEPORT KE SINI.
    Tidak mengubah logika kota: tombol lama disembunyikan dan dipanggil (click) dari sini. */
-import { createMusic } from './city-music.js?v=1';
+import { createMusic } from './city-music.js?v=2';
+import { createChat } from './city-chat.js?v=2';
+const ICON_MC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H11l-5 4v-4H4z"/><path d="M13.2 7v5.3"/><circle cx="11.5" cy="12.4" r="1.8"/><path d="M13.2 7l2.8 1"/></svg>';   // musik + chat
 
 const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -13,7 +15,7 @@ const trk = (k, d) => { try { window.ftrEvent && window.ftrEvent(k, d || ''); } 
 function boot() {
   if (document.getElementById('ghud')) return;
   document.body.classList.add('ghud'); if (touch) document.body.classList.add('g-touch');
-  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=2'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=3'; document.head.appendChild(l); }
 
   // ---------- bilah atas + prompt + E + musik ----------
   const hud = el('div'); hud.id = 'ghud';
@@ -24,25 +26,28 @@ function boot() {
     <span class="grow"></span>
     <button class="hb" id="gPhone" aria-label="Buka HP">📱</button>
     <button class="hb" id="gView" aria-label="Ganti sudut pandang">tpv</button>
-    <button class="hb" id="bMute" aria-label="Suara dan musik" aria-expanded="false">🔊</button>
+    <button class="hb" id="bMute" aria-label="Musik dan chat" aria-expanded="false">${ICON_MC}</button>
     <button class="hb" id="gCart" aria-label="Tas belanja">${BAG}<b id="gCartN" hidden>0</b></button>
   </div>
   <div id="gPrompt" hidden></div>
   <button id="gAct" aria-label="Aksi">E</button>`;
   document.body.appendChild(hud);
-  const snd = el('div'); snd.id = 'snd'; snd.className = 'off'; snd.setAttribute('role', 'dialog'); snd.setAttribute('aria-label', 'Pemutar musik');
-  snd.innerHTML = `<div class="snd-head"><b>Musik &amp; suara</b><button id="sndX" aria-label="Tutup">✕</button></div>
+  const snd = el('div'); snd.id = 'snd'; snd.className = 'off'; snd.setAttribute('role', 'dialog'); snd.setAttribute('aria-label', 'Musik dan chat');
+  snd.innerHTML = `<div class="snd-head"><b>musik &amp; chat</b><button id="sndX" aria-label="Tutup">✕</button></div>
     <div id="ytBox"><div id="ytP"></div></div><p id="sndInfo">Belum ada musik yang dipilih admin.</p>
-    <button id="sndMute">🔊  Suara nyala — ketuk untuk mematikan</button>
-    <label class="snd-vol">Volume <input id="sndVol" type="range" min="0" max="100" step="5" value="100"></label>`;
+    <div class="snd-row"><button id="sndMute" aria-label="Matikan suara">🔊</button><input id="sndVol" type="range" min="0" max="100" step="5" value="100" aria-label="Volume"></div>
+    <div id="chatBox"></div>`;
   document.body.appendChild(snd);
 
   // ---------- musik (sama dengan game) ----------
   let muted = false; try { muted = localStorage.getItem('ftr.city.mute') === '1'; } catch (e) { }
   let music = null;
-  const setMute = m => { muted = m; window.FTTRMuted = m; try { localStorage.setItem('ftr.city.mute', m ? '1' : '0'); } catch (e) { } $('#bMute').textContent = m ? '🔇' : '🔊'; music && music.apply(); };
+  const setMute = m => { muted = m; window.FTTRMuted = m; try { localStorage.setItem('ftr.city.mute', m ? '1' : '0'); } catch (e) { } $('#bMute').classList.toggle('muted', m); music && music.apply(); };
   try { music = createMusic({ $, isMuted: () => muted, setMuted: setMute }); } catch (e) { console.warn('musik', e); }
   setMute(muted);
+  // ---------- chat bersama game & city (Worker fvck-chat) ----------
+  let chat = null; try { chat = createChat({ el: $('#chatBox'), src: 'city', badge: $('#bMute'), getName: () => (window.FTTRCity && window.FTTRCity.name && window.FTTRCity.name()) || '' }); } catch (e) { console.warn('chat', e); }
+  new MutationObserver(() => { chat && chat.open(!snd.classList.contains('off')); }).observe(snd, { attributes: true, attributeFilter: ['class'] });
   const unlock = () => { removeEventListener('pointerdown', unlock, true); try { music && music.start(); } catch (e) { } };
   addEventListener('pointerdown', unlock, true);                     // sentuhan pertama = izin suara (game: tombol PLAY)
 
