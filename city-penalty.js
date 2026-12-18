@@ -68,6 +68,6 @@ export function createPenalty(c) {
   P.stop = function () { pen.active = false; cancelAnimationFrame(raf); ov.style.display = 'none'; reset(); lean.rotation.z = 0; lean.position.x = cx; };
   ov.querySelector('.pn-x').onclick = () => P.stop(); btn.onclick = () => P.start();
   setInterval(() => { if (pen.active) return; const p = c.getPlayer(); const near = p && Math.hypot(p.position.x - cx, p.position.z - C.z) < 9 && !(window.__cityPaused); btn.style.display = near ? 'block' : 'none'; }, 500);
-  P.update = update; P.state = pen;
+  P.update = update; P.state = pen; P.spot = { x: cx, z: SPOT };   // v48: tombol PINALTI diganti prompt E (city-gamehud.js), hanya muncul dekat titik penalti
   return P;
 }

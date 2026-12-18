@@ -1,0 +1,84 @@
+/* city-gamehud.css (v48): HUD city = HUD game (style.css game: tombol pill krem bergaris tinta, Inter + Gaegu, analog krem, tombol E, prompt pill, toast kuning).
+   HUD kota lama tidak dihapus: disembunyikan, fiturnya dipanggil dari menu ☰ (kiri atas). */
+:root{--g-ink:#111;--g-ink2:#3b3a37;--g-cream:#fffdf3;--g-sky:#c3effd;--g-sun:#ffca1f;--g-line:rgba(14,17,22,.16);--g-soft:rgba(14,17,22,.05);--g-muted:#7a766f;
+  --g-ui:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--g-fun:'Gaegu','Patrick Hand','Comic Sans MS',cursive}
+/* ---- HUD kota lama: disembunyikan (fungsi tetap lewat menu ☰) ---- */
+body.ghud .hud-top,body.ghud #hudSettingsBtn,body.ghud .hud-settings-panel,body.ghud .hud-dock,body.ghud .dock,body.ghud .vw-seg,
+body.ghud .hint,body.ghud .pn-btn,body.ghud #artPrompt,body.ghud .nearby-entry-prompt{display:none!important}
+body.ghud .hud-stats:not(.g-in){display:none!important}
+/* ---- tombol (sama dengan game) ---- */
+#ghud button,#gDrawer button,#gTele button,#snd button{font-family:var(--g-ui);font-size:14px;font-weight:600;letter-spacing:0;text-transform:lowercase;color:var(--g-ink);background:#fff;border:1.5px solid var(--g-ink);border-radius:999px;padding:12px 22px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ghud{position:fixed;inset:0;z-index:12;pointer-events:none;font-family:var(--g-ui);color:var(--g-ink)}
+#ghud>*{pointer-events:auto}
+.g-top{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;gap:6px;padding:8px;align-items:center;pointer-events:none}
+.g-top>*{pointer-events:auto}.g-top .grow{flex:1;pointer-events:none}
+#ghud .hb{position:relative;flex-shrink:0;padding:6px 12px;min-height:40px;font-size:12px;background:rgba(255,253,243,.94);box-shadow:0 2px 0 var(--g-ink)}
+#ghud .hb.on{background:var(--g-sun)}
+#gCartN{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;background:var(--g-sun);color:var(--g-ink);border:1.5px solid var(--g-ink);border-radius:999px;font-size:11px;line-height:16px;text-align:center}
+@media(max-width:430px){.g-top{gap:4px;padding:8px 10px 8px 6px}#ghud .hb{padding:6px 9px;font-size:11px}#gCart{min-width:40px}}
+/* ---- prompt + tombol E + analog (sama dengan game) ---- */
+#gPrompt{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);padding:10px 18px;font-weight:600;border-radius:999px;letter-spacing:.01em;font-size:13px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#gPrompt[hidden]{display:none}
+#ghud #gAct{position:absolute;right:22px;bottom:calc(36px + env(safe-area-inset-bottom,0px));width:84px;height:84px;padding:0;border-radius:50%;font-size:26px;text-transform:uppercase;background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);box-shadow:0 4px 0 var(--g-ink);display:none}
+body.g-touch #ghud #gAct{display:block}
+body.ghud #joy.joy{left:18px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;width:130px!important;height:130px!important;border-radius:50%!important;background:rgba(255,253,243,.14)!important;border:2px solid rgba(255,253,243,.65)!important;box-shadow:none!important}
+body.ghud #joy.joy i{width:54px!important;height:54px!important;border-radius:50%!important;background:rgba(255,253,243,.85)!important;border:0!important;box-shadow:none!important}
+body.ghud.spraying #joy.joy{transform:scale(.6);transform-origin:left bottom}
+/* ---- toast kuning (game) ---- */
+body.ghud #toast.toast{top:calc(env(safe-area-inset-top,0px) + 64px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;background:var(--g-sun)!important;color:var(--g-ink)!important;border:2px solid var(--g-ink)!important;padding:9px 18px!important;font:600 13px var(--g-ui)!important;border-radius:999px!important;max-width:92vw!important;text-align:center!important;box-shadow:none!important}
+/* ---- misi tetap tampil, di bawah bilah atas ---- */
+body.ghud .mission{top:calc(env(safe-area-inset-top,0px) + 60px)!important}
+/* ---- menu ☰ (kiri atas) ---- */
+#gDrawer{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 56px);left:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 120px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);border-radius:18px;box-shadow:0 4px 0 var(--g-ink);padding:12px;font-family:var(--g-ui);box-sizing:border-box}
+#gDrawer[hidden]{display:none}
+#gDrawer .g-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#gDrawer .g-head img{width:34px;height:34px;object-fit:contain}
+#gDrawer .g-head b{display:block;font-family:var(--g-fun);font-size:24px;line-height:1;text-transform:lowercase}
+#gDrawer .g-head small{font-size:11px;letter-spacing:.12em;color:var(--g-ink2);text-transform:uppercase;font-weight:700}
+#gDrawer .g-head .x{margin-left:auto;min-height:36px;width:36px;padding:0;font-size:16px}
+#gDrawer h3{margin:14px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+#gDrawer .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gDrawer .g-grid button{min-height:64px;padding:8px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:1.1}
+#gDrawer .g-grid button i{font-style:normal;font-size:20px;line-height:1}
+#gDrawer .g-grid button.on{background:var(--g-sun)}
+/* bar pemain (hudStats kota dipindah ke sini; ID tetap, jadi nilainya tetap diperbarui city.js) */
+#gDrawer .hud-stats.g-in{position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#gDrawer .hud-stats.g-in .stat-row,#gDrawer .hud-stats.g-in .stat-extra{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;max-height:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;padding:0!important;margin:0 0 7px!important;background:none!important;border:0!important;box-shadow:none!important;position:static!important;transform:none!important}
+#gDrawer .hud-stats.g-in .stat-who,#gDrawer .hud-stats.g-in #statsMore{display:none!important}
+#gDrawer .hud-stats.g-in .wallet-pill{display:flex!important;align-self:flex-start!important;align-items:center;gap:6px;background:var(--g-sun)!important;color:var(--g-ink)!important;border:1.5px solid var(--g-ink)!important;border-radius:999px!important;padding:4px 12px!important;font-weight:700!important;box-shadow:none!important;position:static!important}
+#gDrawer .hud-stats.g-in .need{display:grid!important;grid-template-columns:22px 64px 1fr 30px!important;align-items:center!important;gap:8px!important;width:auto!important;position:static!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#gDrawer .hud-stats.g-in .n-lbl{display:block!important;font-size:12px!important;font-weight:600!important;color:var(--g-ink)!important;text-transform:lowercase!important}
+#gDrawer .hud-stats.g-in .n-ic svg,#gDrawer .hud-stats.g-in .coin svg{width:18px;height:18px}
+#gDrawer .hud-stats.g-in .n-bar{height:10px!important;border-radius:999px!important;background:var(--g-soft)!important;border:1.5px solid var(--g-ink)!important;overflow:hidden!important;width:auto!important}
+#gDrawer .hud-stats.g-in .n-bar i{display:block!important;height:100%!important;background:var(--g-ink)!important;border-radius:999px!important}
+#gDrawer .hud-stats.g-in .need b{font-size:12px!important;text-align:right!important;color:var(--g-ink)!important}
+#gDrawer .hud-stats.g-in #needsAction{display:block!important;align-self:flex-start!important;min-height:40px!important;width:auto!important;height:auto!important;padding:8px 16px!important;border-radius:999px!important;background:#fff!important;border:1.5px solid var(--g-ink)!important;box-shadow:none!important;font-size:12px!important}
+#gDrawer .hud-stats.g-in #needsAction::after{content:'makan · minum · obat'}
+#gDrawer .hud-stats.g-in #needsAction svg{display:none}
+/* ---- musik (sama dengan #snd game) ---- */
+#snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:8px;width:min(300px,calc(100vw - 16px));background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);border-radius:18px;box-shadow:0 4px 0 var(--g-ink);padding:10px;z-index:31;pointer-events:auto;font-family:var(--g-ui);box-sizing:border-box;transition:transform .2s}
+#snd.off{transform:translateX(120vw);pointer-events:none}
+.snd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px}
+#snd .snd-head button{min-height:32px;min-width:32px;padding:0}
+#ytBox{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+#ytBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#sndInfo{margin:8px 0;font-size:12px;line-height:1.4}
+#snd #sndMute{width:100%;min-height:42px;font-size:12px}
+.snd-vol{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;font-weight:600}.snd-vol input{flex:1;accent-color:var(--g-ink)}
+/* ---- teleport (peta) ---- */
+#gTele{position:fixed;inset:0;z-index:40;background:rgba(14,17,22,.45);display:flex;align-items:center;justify-content:center;padding:10px;font-family:var(--g-ui)}
+#gTele[hidden]{display:none}
+#gTele .t-sheet{width:min(560px,100%);height:min(760px,100%);background:var(--g-cream);color:var(--g-ink);border-radius:24px;box-shadow:0 24px 60px rgba(14,17,22,.3);display:flex;flex-direction:column;overflow:hidden}
+#gTele .t-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1.5px solid var(--g-line)}
+#gTele .t-bar span{flex:1;font-family:var(--g-fun);font-weight:700;font-size:26px;line-height:1;text-transform:lowercase}
+#gTele .t-bar button{min-height:38px;padding:6px 12px;font-size:13px}
+#gTele .t-map{position:relative;flex:1;overflow:hidden;background:var(--g-sky);touch-action:none}
+#gTele canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#gTele .t-foot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1.5px solid var(--g-line)}
+#gTele .t-foot small{flex:1;font-size:12px;color:var(--g-ink2)}
+#gTele .t-go{background:var(--g-ink)!important;color:var(--g-cream)!important}
+#gTele .t-go[disabled]{opacity:.35}
+/* ---- disembunyikan saat mode khusus (lukis, stiker, kamera, coba kaos, penalti) ---- */
+body.street-art #ghud,body.incam #ghud,body.gxon #ghud,body.tryon #ghud,body.g-pen #ghud,body.street-art #gDrawer,body.gxon #gDrawer{display:none!important}
+body.street-art #ghud,body.gxon #ghud{display:none!important}
