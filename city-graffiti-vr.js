@@ -146,10 +146,12 @@ export function createGraffitiVR(C,surfaces){
     }
   };
 
+  /* v51: pindah ke tembok lain/samping SELALU bisa. Bila masih ada goresan di tembok lama, goresan itu ditempel otomatis dulu
+     (dulu ditolak: "Tempel dulu sebelum pindah tembok"). */
   function selectWall(sf){
     if(!sf||sf===active)return true;
-    if(ctl&&(ctl.dirty()||ctl.busy)){ui&&ui.say('Tempel dulu sebelum pindah tembok.');return false;}
-    active=sf;ctl.retarget(sf);ui&&ui.say('Sekarang: '+sf.name);return true;
+    if(ctl&&(ctl.dirty()||ctl.busy))return false;
+    active=sf;ctl.retarget(sf);ui&&ui.redraw&&ui.redraw();return true;
   }
   function requestClose(){
     if(!ctl||!ui)return;
@@ -204,16 +206,16 @@ export function createGraffitiVR(C,surfaces){
   }
   /* v41: tembok-tembok satu halaman (courtyard-N-*) menyambung. Saat goresan melewati sudut, goresan di tembok lama
      otomatis ditempel, lalu dilanjutkan seketika di tembok sebelahnya (tanpa jari diangkat). */
-  const courtOf=sf=>{const m=/^(courtyard-\d+|f(?=-))-/.exec(sf&&sf.id||'');return m?m[1]:null;};
-  const sameCourt=(a,b)=>!!a&&!!b&&courtOf(a)&&courtOf(a)===courtOf(b);
   let hopping=false;
+  const idle=()=>new Promise(r=>{const f=()=>ctl&&ctl.busy?setTimeout(f,60):r();f();});
   function hop(next){
     if(hopping||!ctl)return;hopping=true;ctl.end();
-    Promise.resolve(ctl.dirty()?ctl.paste():null).catch(()=>{}).then(()=>{
-      if(!ctl||!pointer||!pointer.drawing)return;
-      if(ctl.dirty()){ui&&ui.say('Gagal menempel; goresan berhenti di sudut.');return;}
-      const h=pointer.ev?hitOn(pointer.ev,next):null;if(!h)return;
-      active=next;ctl.retarget(next);ctl.begin(h.px,h.py);pointer.hit=h;ui&&ui.redraw&&ui.redraw();
+    idle().then(()=>ctl&&ctl.dirty()?ctl.paste():null).catch(()=>{}).then(()=>{
+      if(!ctl)return;
+      if(ctl.dirty()){ui&&ui.say('Gagal menempel; tetap di tembok ini.');return;}
+      if(!ctl)return;active=next;ctl.retarget(next);ui&&ui.redraw&&ui.redraw();
+      const h=pointer&&pointer.drawing&&pointer.ev?hitOn(pointer.ev,next):null;if(!h)return;
+      ctl.begin(h.px,h.py);pointer.hit=h;
     }).finally(()=>{hopping=false;});
   }
   /* v45: sama dengan game. Jari mulai DI tembok = melukis; di luar tembok (atau mode tangan) = menoleh. */
@@ -224,6 +226,7 @@ export function createGraffitiVR(C,surfaces){
     if(!pointer){
       if(ui&&ui.closePanel)ui.closePanel();
       const hit=ctl.mode==='hand'?null:closestHit(e);
+      if(hit&&hit.sf!==active&&(ctl.dirty()||ctl.busy||hopping)){pointer={id:e.pointerId,drawing:true,ev:e,hit:hit.h};hop(hit.sf);return true;}
       if(hit&&selectWall(hit.sf)){
         ctl.begin(hit.h.px,hit.h.py);pointer={id:e.pointerId,drawing:true,ev:e,hit:hit.h};return true;
       }
@@ -242,7 +245,7 @@ export function createGraffitiVR(C,surfaces){
       pointer.ev=e;
       if(hopping)return true;
       const hit=closestHit(e);
-      if(hit&&hit.sf!==active&&sameCourt(active,hit.sf)){hop(hit.sf);return true;}   // goresan terus melewati sudut tembok
+      if(hit&&hit.sf!==active){hop(hit.sf);return true;}   // goresan terus ke tembok sebelah (sudut/panel lain)
       if(hit&&selectWall(hit.sf)){pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY);}
     }
     return true;
@@ -278,7 +281,8 @@ export function createGraffitiVR(C,surfaces){
     setAim();
     if(Math.hypot(vx,vz)>.1&&pointer&&pointer.drawing&&pointer.ev){          // jalan sambil menyemprot
       const hit=closestHit(pointer.ev);
-      if(hit){selectWall(hit.sf);pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,pointer.ev.clientX,pointer.ev.clientY);}
+      if(hit&&hit.sf!==active){if(!hopping)hop(hit.sf);}
+      else if(hit&&!hopping){pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,pointer.ev.clientX,pointer.ev.clientY);}
     }
   }
   function update(){if(ctl){setAim();updateFx();}}

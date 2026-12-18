@@ -29,6 +29,7 @@ function addBoard(x,z,id){const cv=mkCanvas(640,380),base=mkCanvas(640,380),b=ba
   [-1.5,1.5].forEach(s=>{const p=new T.Mesh(new T.CylinderGeometry(.06,.06,2.4,6),new T.MeshStandardMaterial({color:'#3a3c36'}));p.position.set(x+s,1.2,z);grp.add(p);});
   const mesh=new T.Mesh(new T.PlaneGeometry(3.2,1.9),new T.MeshStandardMaterial({roughness:.9}));mesh.position.set(x,1.9,z+.07);C.cityGroup.add(grp,mesh);
   reg({id,kind:'sticker',name:'PAPAN KOMUNITAS',x,z,nx:0,nz:1,cy:1.9,cv,ctx:cv.getContext('2d'),base,cw:640,ch:380,region:[.04,.96,.06,.94],vw:3.8,vh:2.4,mesh});}
+const TILES={};
 function brickTile(seed=1){
   const cv=mkCanvas(256,256),g=cv.getContext('2d'),r=RND(seed);
   g.fillStyle='#b7aa9b';g.fillRect(0,0,256,256);
@@ -45,8 +46,7 @@ function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42,faceOnly=false){
   if(len<1)return null;
   const ux=dx/len,uz=dz/len,nx=-uz,nz=ux,rot=Math.atan2(nx,nz);
   const cx=(p0.x+p1.x)/2,cz=(p0.z+p1.z)/2,W=Math.max(2,Math.ceil(len*170.6667)),H=Math.max(2,Math.ceil(h*170.6667));
-  const cv=mkCanvas(W,H),base=mkCanvas(W,H),tile=brickTile(seed),g=base.getContext('2d');
-  g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);
+  const cv=mkCanvas(W,H),tile=TILES[seed]||(TILES[seed]=brickTile(seed)),ctx=cv.getContext('2d'),base={pat:ctx.createPattern(tile,'repeat')};
   const group=new T.Group();group.position.set(cx,0,cz);group.rotation.y=rot;
   if(!faceOnly){
   const tex=new T.CanvasTexture(tile);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(len/1.5,h/1.5);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
@@ -58,7 +58,7 @@ function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42,faceOnly=false){
   mesh.position.set(0,h/2,thick/2+.014);group.add(mesh);C.cityGroup.add(group);
   const sx=cx+nx*(thick/2+.014),sz=cz+nz*(thick/2+.014);
   if(!faceOnly)C.solids.push({x:cx,z:cz,w:len,d:thick,rot});
-  reg({group,id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,ox:p0.x+nx*(thick/2+.014),oz:p0.z+nz*(thick/2+.014),ux,uz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
+  reg({group,id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,ox:p0.x+nx*(thick/2+.014),oz:p0.z+nz*(thick/2+.014),ux,uz,cy:h/2,cv,ctx,base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
   return {x:cx,z:cz,len};
 }
 function addLintel(p0,p1,seed,y0,y1,thick){
@@ -80,20 +80,25 @@ function addFences(){
   const P=(b,u,v)=>{const r=b.rot||0;return {x:b.x+Math.cos(r)*u+Math.sin(r)*v,z:b.z-Math.sin(r)*u+Math.cos(r)*v};};
   const local=(b,q)=>{const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z;return [dx*Math.cos(r)-dz*Math.sin(r),dx*Math.sin(r)+dz*Math.cos(r)];};
   const free=q=>!(C.roadDist&&C.roadDist(q.x,q.z)<3)&&!list.some(b=>Math.abs(b.x-q.x)<25&&Math.abs(b.z-q.z)<25&&(([u,v])=>Math.abs(u)<b.w/2-.12&&Math.abs(v)<b.d/2-.12)(local(b,q)));
-  const pieces=[],done=new Set();
-  let run=[];
-  const flush=()=>{if(run.length){const a=run[0],b=run[run.length-1],ux=Math.cos(a.ry),uz=-Math.sin(a.ry);
-      const p0={x:a.x-ux*(a.len-TH)/2,z:a.z-uz*(a.len-TH)/2},p1={x:b.x+ux*(b.len-TH)/2,z:b.z+uz*(b.len-TH)/2};
-      C.solids.push({x:(p0.x+p1.x)/2,z:(p0.z+p1.z)/2,w:Math.hypot(p1.x-p0.x,p1.z-p0.z)+TH,d:TH,rot:Math.atan2(-(p1.z-p0.z),p1.x-p0.x)});
-      if(Math.hypot(p1.x-p0.x,p1.z-p0.z)>=1.2)addPanel(p0,p1,H,TH);run=[];}};
-  const line=(a,b)=>{const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.2)return;const n=Math.ceil(L/2),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,s=L/n,ry=Math.atan2(-uz,ux);
-    for(let i=0;i<n;i++){const t=(i+.5)*s,q={x:a.x+ux*t,z:a.z+uz*t};
-      if(![-.5,0,.5].every(k=>free({x:q.x+ux*s*k,z:q.z+uz*s*k}))){flush();continue;}
-      const key=Math.round(q.x)+','+Math.round(q.z)+','+Math.round(ry*2);if(done.has(key)){flush();continue;}done.add(key);
-      pieces.push({x:q.x,z:q.z,len:s+TH,ry});
-      run.push(pieces[pieces.length-1]);if(run.length>=3)flush();}flush();};
-  const near=(a,side)=>{let best=null,bg=9;for(const b of list){if(b===a||Math.cos((a.rot||0)-(b.rot||0))<.98)continue;const [u,v]=local(a,b),gap=u*side-(a.w+b.w)/2;if(u*side>0&&Math.abs(v)<3&&gap>-.3&&gap<bg){best=b;bg=gap;}}return best;};
+  const pieces=[];
+  /* v51: satu ruas lurus menerus = SATU panel/kanvas (dulu dipotong tiap 3 balok ±6 m -> tembok tampak terpotong-potong dan
+     pindah tembok tertahan). Panjang panel dibatasi MAXP m (= 4096 px kanvas, batas tekstur HP). */
+  const makeLine=(sink,maxPieces)=>{let run=[];const done=new Set();
+    const flush=()=>{if(run.length){const a=run[0],b=run[run.length-1],ux=Math.cos(a.ry),uz=-Math.sin(a.ry);
+      sink({x:a.x-ux*(a.len-TH)/2,z:a.z-uz*(a.len-TH)/2},{x:b.x+ux*(b.len-TH)/2,z:b.z+uz*(b.len-TH)/2},run);run=[];}};
+    return (a,b)=>{const L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.2)return;const n=Math.ceil(L/2),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,s=L/n,ry=Math.atan2(-uz,ux);
+      for(let i=0;i<n;i++){const t=(i+.5)*s,q={x:a.x+ux*t,z:a.z+uz*t};
+        if(![-.5,0,.5].every(k=>free({x:q.x+ux*s*k,z:q.z+uz*s*k}))){flush();continue;}
+        const key=Math.round(q.x)+','+Math.round(q.z)+','+Math.round(ry*2);if(done.has(key)){flush();continue;}done.add(key);
+        if(maxPieces?run.length>=maxPieces:(run.length+1)*s>MAXP)flush();
+        run.push({x:q.x,z:q.z,len:s+TH,ry});}flush();};};
+  const line=makeLine((p0,p1,run)=>{run.forEach(o=>pieces.push(o));
+    C.solids.push({x:(p0.x+p1.x)/2,z:(p0.z+p1.z)/2,w:Math.hypot(p1.x-p0.x,p1.z-p0.z)+TH,d:TH,rot:Math.atan2(-(p1.z-p0.z),p1.x-p0.x)});
+    if(Math.hypot(p1.x-p0.x,p1.z-p0.z)>=1.2)addPanel(p0,p1,H,TH);},0);
+  /* tata letak v47-v50 (dihitung saja, tanpa geometri) agar grafiti yang sudah tersimpan di panel lama ikut tampil di panel baru */
+  const old=[];addStreetWalls(makeLine((p0,p1)=>{if(Math.hypot(p1.x-p0.x,p1.z-p0.z)>=1.2)old.push([p0,p1]);},3),list,true);
   addStreetWalls(line,list);
+  linkLegacy(old);
   const tex=new T.CanvasTexture(brickTile(7));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1.5,2);tex.colorSpace=T.SRGBColorSpace;
   const d=new T.Object3D();
   for(const [geo,mat,y] of [[new T.BoxGeometry(1,H,TH),new T.MeshStandardMaterial({map:tex,roughness:1}),H/2],[new T.BoxGeometry(1,.14,TH+.14),new T.MeshStandardMaterial({color:'#77776f',roughness:1}),H+.05]]){
@@ -105,13 +110,13 @@ function addFences(){
    tiang/papan stiker dibiarkan terbuka; tiap ~16 m ada celah masuk supaya lahan di belakang tetap bisa didatangi. */
 /* v47: pagar panjang di tepi trotoar, menyusuri setiap jalan. Berhenti di persimpangan (jalan lain terlalu dekat), di depan muka
    bangunan (+ lorong pintu), di air, rel/situs khusus, tiang/papan stiker. Celah gerbang 3 m tiap ~36 m pagar menerus. */
-function addStreetWalls(line,list){
+function addStreetWalls(line,list,legacy){
   const P=C.surfaces.poles.concat(C.surfaces.boards),rects=C.keepOut||[];
   const doors=(C.places||[]).filter(q=>Number.isFinite(q.fx)&&Number.isFinite(q.fz));
   const nearBuilding=q=>list.some(b=>{if(Math.abs(b.x-q.x)>25||Math.abs(b.z-q.z)>25)return false;const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z,u=dx*Math.cos(r)-dz*Math.sin(r),v=dx*Math.sin(r)+dz*Math.cos(r);
     return Math.abs(u)<b.w/2+.45&&v>-b.d/2-.45&&v<b.d/2+3.4;})||doors.some(d=>Math.hypot(d.fx-q.x,d.fz-q.z)<2.4);
   const open=q=>!nearBuilding(q)&&!rects.some(r=>q.x>r[0]-1&&q.x<r[1]+1&&q.z>r[2]-1&&q.z<r[3]+1)&&!(C.water&&C.water(q.x,q.z))&&!P.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<1.8);
-  const RUN=36,GATE=3,MIN=6;
+  const RUN=legacy?36:22.5,GATE=3,MIN=6;
   for(const e of C.edges||[]){
     if(e.bridge||!e.pts||e.pts.length<2)continue;
     const off=(e.hw||3)+1.35;
@@ -130,7 +135,12 @@ function addStreetWalls(line,list){
           if(gap>0){gap-=st;continue;}
           if(run>=RUN){out();run=0;gap=GATE-st;continue;}
           run+=st;tot+=st;
-          if(segI===i&&segs.length)segs[segs.length-1][1]=q;else{segs.push([p,q]);segI=i;}
+          if(legacy){if(segI===i&&segs.length)segs[segs.length-1][1]=q;else{segs.push([p,q]);segI=i;}continue;}
+          /* v51: langkah yang hampir segaris (simpangan <= 6 cm dari tali busur) digabung jadi satu ruas lurus, juga lintas titik jalan */
+          const g=segs[segs.length-1];
+          if(g&&Math.hypot(g.last.x-p.x,g.last.z-p.z)<1e-3){const pts=g.pts.concat([q]),a0=g[0],L2=Math.hypot(q.x-a0.x,q.z-a0.z)||1,ok=pts.every(o=>Math.abs((o.x-a0.x)*(q.z-a0.z)-(o.z-a0.z)*(q.x-a0.x))/L2<=.06);
+            if(ok){g[1]=q;g.pts=pts;g.last=q;continue;}}
+          const ns=[p,q];ns.pts=[q];ns.last=q;segs.push(ns);
         }
       }
       out();
@@ -138,23 +148,39 @@ function addStreetWalls(line,list){
   }
 }
 /* v43: muka tembok yang bisa dimural. Kanvas baru dibuat saat pemain mendekat (hemat memori HP). */
-const PANELS=[];
+const PANELS=[],MAXP=23.9,PXM=4096/24;
+const segD=(px,pz,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((px-a.x)*dx+(pz-a.z)*dz)/L2));return Math.hypot(px-a.x-dx*t,pz-a.z-dz*t);};
+/* v51: panel lama (v47-v50, ±4-6 m) yang segaris dengan panel baru: grafiti tersimpan di id lama digambar ulang di panel baru pada posisinya */
+function linkLegacy(old){
+  const L=[];
+  for(const [p0,p1] of old)for(const [a,b,f] of [[p0,p1,'a'],[p1,p0,'b']]){const len=Math.hypot(b.x-a.x,b.z-a.z),x=(a.x+b.x)/2,z=(a.z+b.z)/2;
+    L.push({a,len,x,z,nx:-(b.z-a.z)/len,nz:(b.x-a.x)/len,id:'f-'+Math.round(x*10)+'_'+Math.round(z*10)+'-'+f});}
+  for(const q of PANELS){
+    const len=Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z),ux=(q.b.x-q.a.x)/len,uz=(q.b.z-q.a.z)/len;q.legacy=[];
+    for(const o of L){
+      if(Math.abs(o.x-q.x)>len/2+o.len||Math.abs(o.z-q.z)>len/2+o.len||q.nx*o.nx+q.nz*o.nz<.998||o.id===q.id)continue;
+      const dx=o.a.x-q.a.x,dz=o.a.z-q.a.z;if(Math.abs(dx*q.nx+dz*q.nz)>.12)continue;
+      const off=dx*ux+dz*uz;if(off>len-.3||off+o.len<.3)continue;
+      q.legacy.push({id:o.id,off,W:Math.max(2,Math.ceil(o.len*170.6667))});
+    }
+  }
+}
 function addPanel(p0,p1,h,thick){
   for(const [a,b,f] of [[p0,p1,'a'],[p1,p0,'b']]){
     const x=(a.x+b.x)/2,z=(a.z+b.z)/2,L=Math.hypot(b.x-a.x,b.z-a.z);
     PANELS.push({a,b,h,thick,x,z,nx:-(b.z-a.z)/L,nz:(b.x-a.x)/L,id:'f-'+Math.round(x*10)+'_'+Math.round(z*10)+'-'+f});
   }
 }
-function streamPanels(p,R=14,cap=10,keep=null){
+function streamPanels(p,R=14,cap=8,keep=null){
   const px=p.position.x,pz=p.position.z;
-  const near=PANELS.map(q=>({q,d:Math.hypot(px-q.x,pz-q.z),front:(px-q.x)*q.nx+(pz-q.z)*q.nz})).filter(o=>o.front>0&&o.d<R).sort((i,j)=>i.d-j.d).slice(0,cap);
+  const near=PANELS.map(q=>({q,d:segD(px,pz,q.a,q.b),front:(px-q.x)*q.nx+(pz-q.z)*q.nz})).filter(o=>o.front>0&&o.d<R).sort((i,j)=>i.d-j.d).slice(0,cap);
   const want=new Set(near.map(o=>o.q.id));
   for(const q of PANELS){
     const s=SURF.get(q.id);
     if(s&&!want.has(q.id)&&s!==cur&&s!==keep){SURF.delete(q.id);const i=C.pickables.indexOf(s.mesh);if(i>=0)C.pickables.splice(i,1);
       C.cityGroup.remove(s.group);s.tex.dispose();s.mesh.geometry.dispose();s.mesh.material.dispose();}
   }
-  for(const o of near)if(!SURF.has(o.q.id)){addBrickSegment(o.q.a,o.q.b,o.q.id,7,o.q.h,o.q.thick,true);const s=SURF.get(o.q.id);if(s&&!s.loaded)loadSurf(s);}
+  for(const o of near)if(!SURF.has(o.q.id)){addBrickSegment(o.q.a,o.q.b,o.q.id,7,o.q.h,o.q.thick,true);const s=SURF.get(o.q.id);if(s){s.legacy=o.q.legacy||[];if(!s.loaded)loadSurf(s);}}
 }
 function addCourtyards(){
   const lots=(C.lots||[]).filter(l=>l.kind==='house'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.w>3.8&&l.d>3.4);
@@ -193,7 +219,7 @@ function addCourtyards(){
   console.info('FVCKTHERULES brick graffiti courtyards:',made);
 }
 
-function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);c.drawImage(s.base,0,0);
+function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);if(s.base.pat){c.fillStyle=s.base.pat;c.fillRect(0,0,s.cw,s.ch);}else c.drawImage(s.base,0,0);
   for(const w of s.works){if(w.kind==='graffiti'&&s.live&&w.slot===s.live.slot)continue;const im=IMG.get(w.id);if(!im||!im.complete||!im.naturalWidth)continue;
     if(w.kind==='graffiti')c.drawImage(im,w.slot*320,0,320,300);else{c.save();c.translate(w.u*s.cw,w.v*s.ch);c.rotate(w.rot||0);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;const h=w.w*im.naturalHeight/im.naturalWidth;c.drawImage(im,-w.w/2,-h/2,w.w,h);c.restore();}}
   if(s.v38Works&&s.v38Works.length){
@@ -235,6 +261,14 @@ async function loadSurf(s){
   if(!list)list=LS('fttr.city.art.local',[]).filter(w=>w.surface===s.id).map(w=>({...w,src:w.img}));
   const local=LS('fttr.city.art.v38.local',[]).filter(w=>w.surface===s.id).map(w=>({...w,src:w.img}));
   const seen=new Set((list||[]).map(w=>w.id));local.forEach(w=>{if(!seen.has(w.id))list.push(w);});
+  /* v51: karya di panel lama yang kini menjadi bagian panel ini, digeser ke posisinya di panel panjang */
+  for(const g of s.legacy||[]){
+    let ws=null;if(a){try{const r=await fetch(a+'/api/art?surface='+encodeURIComponent(g.id),{cache:'no-store'});if(r.ok)ws=(await r.json()).works||[];}catch{}}
+    ws=(ws||[]).concat(LS('fttr.city.art.v38.local',[]).filter(w=>w.surface===g.id).map(w=>({...w,src:w.img})));
+    for(const w of ws){if(seen.has(w.id)||!(w.editor==='v38'||w.kind==='erase'))continue;seen.add(w.id);
+      const sw=Number(w.surfaceW)||g.W,k=g.W/sw;
+      list.push({...w,x:(Number(w.x)||0)*k+g.off*PXM,w:(Number(w.w)||0)*k,surfaceW:s.W,src:w.src||(a&&w.url?a+w.url:w.img)});}
+  }
   list.sort((p,q)=>String(p.at||p.seq||'').localeCompare(String(q.at||q.seq||''))).forEach(w=>addWork(s,{...w,src:w.src||(a&&w.url?a+w.url:w.img)}));paint(s);
 }
 
@@ -247,9 +281,9 @@ function enter(s){
   const pos=new T.Vector3(s.x+s.nx*14,s.cy-.2*visH,s.z+s.nz*14),o=cam.clone();o.position.copy(pos);o.lookAt(pos.x-s.nx,pos.y,pos.z-s.nz);o.updateMatrixWorld();
   street.from={p:cam.position.clone(),q:cam.quaternion.clone(),z:cam.zoom};street.to={p:pos,q:o.quaternion.clone(),z:zoom};street.on=true;document.body.classList.add('street-art');street.dir=1;street.p=0;C.getPlayer().visible=false;openUI(s);}
 async function enterGraffiti(s){
-  if(street.on)return;street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,14,s);}catch{}
+  if(street.on)return;street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=5');
+    const m=await import('./city-graffiti-vr.js?v=6');
     vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
@@ -303,12 +337,12 @@ async function enterSticker(s){
   }
 }
 function leave(){if(vr&&vr.on){vr.close();return;}if(!street.on||street.dir<0)return;if(cur){cur.live=null;pend=null;paint(cur);}street.dir=-1;if(ui)ui.hidden=true;}
-function tick(dt){if(!street.on||vr&&vr.on)return;const cam=C.camera;street.p=Math.max(0,Math.min(1,street.p+street.dir*dt/.75));const e=street.p*street.p*(3-2*street.p);
+function tick(dt){if(!street.on||vr&&vr.on||!street.from||cur&&cur.kind==='graffiti')return;const cam=C.camera;street.p=Math.max(0,Math.min(1,street.p+street.dir*dt/.75));const e=street.p*street.p*(3-2*street.p);
   cam.position.lerpVectors(street.from.p,street.to.p,e);cam.quaternion.copy(street.from.q).slerp(street.to.q,e);cam.zoom=street.from.z+(street.to.z-street.from.z)*e;cam.updateProjectionMatrix();
   if(street.dir<0&&street.p<=0){street.on=false;document.body.classList.remove('street-art');C.getPlayer().visible=true;C.setFollow(true);cur=null;}}
 
-function update(dt){if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,14,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
-  for(const s of SURF.values()){const d=Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
+function update(dt){if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,10,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
+  for(const s of SURF.values()){const d=s.len?segD(p.position.x,p.position.z,{x:s.ox,z:s.oz},{x:s.ox+s.ux*s.len,z:s.oz+s.uz*s.len}):Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
 function tap(e){if(vr&&vr.on)return;if(!cur||street.dir<0)return;if(cur.kind!=='sticker'||!sel)return;const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return;const r=cur.region;
@@ -375,6 +409,7 @@ function grafOpen(slot){gr.slot=slot;gr.undo=[];const c=gr.ctx;c.clearRect(0,0,3
 async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some((v,i)=>i%4===3&&v>0);if(empty){C.toast('Karya masih kosong');return;}const img=enc(gr.cv,true);if(img.length>300000){C.toast('Karya terlalu besar');return;}
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
+if(/[?&]debug\b/.test(location.search))window.__artDbg={panels:()=>PANELS.map(q=>({id:q.id,a:q.a,b:q.b,nx:q.nx,nz:q.nz,legacy:q.legacy,len:Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z)})),active:()=>vr&&vr.activeSurface?vr.activeSurface.id:null,surf:()=>[...SURF.values()].filter(s=>s.kind==='graffiti').map(s=>({id:s.id,len:s.len,W:s.W}))};
 window.FTTRArt={get on(){return street.on||stkOpen;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
   init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));addFences();}};   /* v47: 5 tembok grafiti lama (S.walls) tidak dipasang lagi: kanvas grafiti = pagar panjang tepi jalan */
 })();
