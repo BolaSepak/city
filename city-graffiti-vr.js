@@ -7,23 +7,55 @@ const toDataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.
 
 export function createGraffitiVR(C,surfaces){
   let active=null,ctl=null,ui=null,guide=null,camera=null,oldCamera=null,oldFollow=true,oldVisible=true;
-  let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null;
+  let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null,cpos=null,fx=null,lastT=0;
   const canvas=C.canvas,player=C.getPlayer();
   const listAll=()=>C.getSurfaces?C.getSurfaces():surfaces;
   const wallsNow=()=>{const l=listAll().filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h&&s.ux!==undefined);l.forEach(s=>{if(!s.wall)s.wall=adapterFor(s);});return l;};
-  let camD=2.8;
-  const FWD=()=>[Math.sin(yaw),-Math.cos(yaw)],RGT=()=>[Math.cos(yaw),Math.sin(yaw)];
-
+  /* v45: kamera = mata orang pertama (tinggi 1,6 m, karakter disembunyikan) PERSIS seperti game (outdoor.js mode lukis). */
   function setAim(){
     if(!camera||!player)return;
-    const f=FWD(),r=RGT(),px=player.position.x,pz=player.position.z,off=.5,h=1.95;
-    let want=2.8;
-    for(;want>.9;want-=.1){if(!C.blocked||!C.blocked(px-f[0]*want+r[0]*off,pz-f[1]*want+r[1]*off,.2))break;}
-    camD+=(want-camD)*(want<camD?1:.12);
-    camera.position.set(px-f[0]*camD+r[0]*off,h,pz-f[1]*camD+r[1]*off);
+    const now=performance.now(),dt=lastT?Math.min(.1,(now-lastT)/1000):.016;lastT=now;
+    if(!cpos)cpos={x:player.position.x,z:player.position.z};
+    else{cpos.x=approach(cpos.x,player.position.x,10,dt);cpos.z=approach(cpos.z,player.position.z,10,dt);}
+    const fov=clamp(2*Math.atan(Math.tan(75*Math.PI/360)/Math.max(.2,camera.aspect))*180/Math.PI,62,95);
+    if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix();}
     const d=camDir(yaw,pitch);
-    camera.lookAt(camera.position.x+d[0],camera.position.y+d[1],camera.position.z+d[2]);
+    camera.position.set(cpos.x,1.6,cpos.z);
+    camera.lookAt(cpos.x+d[0],1.6+d[1],cpos.z+d[2]);
     camera.updateMatrixWorld();
+  }
+  /* kaleng pilox / kuas / pena / penghapus di depan kamera + cincin kursor di tembok (sama dengan game) */
+  function buildFx(){
+    const T=C.THREE,grp=C.cityGroup,basic=o=>new T.MeshBasicMaterial(o);
+    const cyl=(rt,rb,len,col,x,y,z,g,seg)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,len,seg||10),basic({color:col}));m.position.set(x,y,z);g.add(m);return m;};
+    const bx=(w,h,d,col,x,y,z,g)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),basic({color:col}));m.position.set(x,y,z);g.add(m);return m;};
+    const ring=new T.Mesh(new T.RingGeometry(.85,1,28),basic({color:0xffffff,transparent:true,opacity:.85,depthTest:false,side:T.DoubleSide}));ring.visible=false;ring.renderOrder=20;grp.add(ring);
+    const can=new T.Group();cyl(.035,.035,.17,0xd8282b,0,0,0,can,12).rotation.x=Math.PI/2;cyl(.03,.03,.045,0x2b2b2b,0,0,.1,can,12).rotation.x=Math.PI/2;bx(.02,.02,.03,0xdddddd,0,0,.13,can);can.visible=false;grp.add(can);
+    const held=()=>{const g=new T.Group();g.visible=false;grp.add(g);return g;},rod=(g,r,len,col,z)=>{const m=cyl(r,r,len,col,0,0,z,g,10);m.rotation.x=Math.PI/2;return m;};
+    const tools={kuas:held(),pena:held(),hapus:held()},paint=[];
+    rod(tools.kuas,.016,.15,0xb07a3f,-.1);bx(.1,.028,.035,0xc9ced3,0,0,-.01,tools.kuas);paint.push(bx(.095,.024,.06,0x111111,0,0,.037,tools.kuas));
+    paint.push(rod(tools.pena,.028,.15,0x111111,-.06));rod(tools.pena,.031,.035,0xf2f2ea,.03);paint.push(bx(.03,.018,.045,0x111111,0,0,.07,tools.pena));
+    bx(.15,.11,.035,0xe9e4d8,0,0,0,tools.hapus);bx(.09,.075,.05,0xd6cdb8,.025,-.012,-.01,tools.hapus).rotation.z=.5;bx(.05,.05,.045,0xf5f1e6,-.06,.045,-.005,tools.hapus).rotation.z=-.4;
+    return {ring,can,tools,paint,canCol:null,paintCol:null};
+  }
+  function updateFx(){
+    if(!fx||!ctl||!camera||!active)return;
+    const sf=active,h=pointer&&pointer.drawing?pointer.hit:null,tl=ctl.tool,col=tl==='hapus'?'#ffffff':ctl.color;
+    if(fx.canCol!==col){const m=fx.can.children[0]&&fx.can.children[0].material;if(m&&m.color&&m.color.set)m.color.set(col);fx.canCol=col;}
+    fx.ring.visible=!!h;fx.can.visible=!!h&&tl==='pilox';Object.keys(fx.tools).forEach(k=>{fx.tools[k].visible=!!h&&tl===k;});
+    if(!h)return;
+    const cp=camera.position,f=camDir(yaw,pitch),rg=[Math.cos(yaw),0,Math.sin(yaw)],r=Math.max(.02,ctl.size/2/PPM);
+    fx.ring.scale.set(r,r,1);fx.ring.rotation.y=Math.atan2(sf.nx,sf.nz);fx.ring.position.set(h.x+sf.nx*.05,h.y,h.z+sf.nz*.05);
+    fx.can.position.set(cp.x+f[0]*.6+rg[0]*.1,cp.y+f[1]*.6-.12,cp.z+f[2]*.6+rg[2]*.1);fx.can.lookAt(h.x,h.y,h.z);
+    const g=fx.tools[tl];
+    if(g){const t=Date.now(),rub=tl==='hapus'?Math.cos(t*.018)*.045:0,up=tl==='hapus'?Math.sin(t*.018)*.03:0;
+      g.position.copy(fx.can.position);g.position.x+=rg[0]*rub;g.position.y+=up+.015;g.position.z+=rg[2]*rub;g.lookAt(h.x,h.y,h.z);g.rotateX(tl==='hapus'?-.25:-.75);
+      if(fx.paintCol!==ctl.color){fx.paintCol=ctl.color;fx.paint.forEach(m=>m.material&&m.material.color&&m.material.color.set&&m.material.color.set(ctl.color));}}
+  }
+  function killFx(){
+    if(!fx)return;const grp=C.cityGroup;
+    [fx.ring,fx.can,...Object.values(fx.tools)].forEach(o=>{if(grp&&grp.remove)grp.remove(o);o.traverse&&o.traverse(m=>{if(m.geometry&&m.geometry.dispose)m.geometry.dispose();if(m.material&&m.material.dispose)m.material.dispose();});});
+    fx=null;
   }
   function hitOn(e,sf){
     if(!camera||!sf)return null;
@@ -129,13 +161,14 @@ export function createGraffitiVR(C,surfaces){
     if(ctl){ctl.end();ctl.discard();}
     if(guide)guide.destroy();
     if(ui)ui.destroy();
+    killFx();
     if(player)player.visible=oldVisible;
     if(camera&&oldCamera){
       camera.fov=oldFov;camera.near=oldNear;camera.far=oldFar;camera.updateProjectionMatrix();
       C.setCamera(oldCamera);
     }
     C.setFollow(oldFollow);
-    active=null;ctl=null;ui=null;guide=null;camera=null;uiOptions=null;pointer=null;look=null;vx=vz=0;
+    active=null;ctl=null;ui=null;guide=null;camera=null;uiOptions=null;pointer=null;look=null;vx=vz=0;cpos=null;lastT=0;
     document.body.classList.remove('street-art');
     C.onClosed&&C.onClosed();
   }
@@ -147,12 +180,12 @@ export function createGraffitiVR(C,surfaces){
     oldFov=camera.fov;oldNear=camera.near;oldFar=camera.far;
     C.cancelDest&&C.cancelDest();C.setFollow(false);C.setCamera(camera);
     camera.near=.15;camera.far=260;camera.updateProjectionMatrix();
-    yaw=Math.atan2(-sf.nx,sf.nz);pitch=-.06;vx=vz=0;closeArmed=false;camD=2.8;
-    if(player){player.visible=true;player.rotation.y=Math.atan2(-sf.nx,-sf.nz);}
-    setAim();document.body.classList.add('street-art');
+    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;vx=vz=0;closeArmed=false;cpos=null;lastT=0;pointer=null;look=null;
+    if(player){player.visible=false;player.rotation.y=Math.atan2(-sf.nx,-sf.nz);}
+    fx=buildFx();setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
     const options={closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
-    options.noHand=true;ui=sprayBar(ctl,options);
+    ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;
     guide=createGuide({
       T:C.THREE,group:C.cityGroup,surfs:wallsNow(),el:ui.el,
@@ -163,10 +196,10 @@ export function createGraffitiVR(C,surfaces){
       },
       say:t=>ui.say(t),
       onEdit:()=>{ctl.end();pointer=null;look=null;ui.closePanel();},
-      look:()=>{}
+      look:e=>{look=e?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;}
     });
     options.guide=guide;
-    ui.say('Kamera terkunci menghadap tembok. Geser di tembok untuk melukis. Joystick untuk melangkah ke samping/maju-mundur.');
+    ui.say('Geser di tembok = melukis · geser di luar tembok = menoleh · joystick = jalan');
     return true;
   }
   /* v41: tembok-tembok satu halaman (courtyard-N-*) menyambung. Saat goresan melewati sudut, goresan di tembok lama
@@ -180,48 +213,49 @@ export function createGraffitiVR(C,surfaces){
       if(!ctl||!pointer||!pointer.drawing)return;
       if(ctl.dirty()){ui&&ui.say('Gagal menempel; goresan berhenti di sudut.');return;}
       const h=pointer.ev?hitOn(pointer.ev,next):null;if(!h)return;
-      active=next;ctl.retarget(next);ctl.begin(h.px,h.py);ui&&ui.redraw&&ui.redraw();
+      active=next;ctl.retarget(next);ctl.begin(h.px,h.py);pointer.hit=h;ui&&ui.redraw&&ui.redraw();
     }).finally(()=>{hopping=false;});
   }
+  /* v45: sama dengan game. Jari mulai DI tembok = melukis; di luar tembok (atau mode tangan) = menoleh. */
   function pointerDown(e){
     if(!ctl)return false;
     canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
-    if(guide&&guide.down(e)){pointer={id:e.pointerId,guide:true};return true;}
-    if(ctl.mode!=='hand'){
-      const hit=closestHit(e);
+    if(guide&&guide.down(e))return true;
+    if(!pointer){
+      if(ui&&ui.closePanel)ui.closePanel();
+      const hit=ctl.mode==='hand'?null:closestHit(e);
       if(hit&&selectWall(hit.sf)){
-        ctl.begin(hit.h.px,hit.h.py);pointer={id:e.pointerId,drawing:true,ev:e};return true;
+        ctl.begin(hit.h.px,hit.h.py);pointer={id:e.pointerId,drawing:true,ev:e,hit:hit.h};return true;
       }
+      look={id:e.pointerId,x:e.clientX,y:e.clientY};
     }
-    pointer={id:e.pointerId,idle:true};return true;
+    return true;
   }
   function pointerMove(e){
     if(!ctl)return false;
     if(guide&&guide.move(e))return true;
     if(look&&look.id===e.pointerId){
-      const dx=e.clientX-look.x,dy=e.clientY-look.y;
-      yaw-=dx*.006;pitch=clamp(pitch+dy*.004,-.85,.85);
+      yaw+=(e.clientX-look.x)*.006;pitch=clamp(pitch-(e.clientY-look.y)*.004,-.9,.9);
       look.x=e.clientX;look.y=e.clientY;setAim();return true;
     }
-    if(pointer&&pointer.id===e.pointerId&&pointer.drawing&&ctl.mode!=='hand'){
+    if(pointer&&pointer.id===e.pointerId&&pointer.drawing){
       pointer.ev=e;
       if(hopping)return true;
       const hit=closestHit(e);
-      if(hit&&hit.sf!==active&&sameCourt(active,hit.sf)){hop(hit.sf);return true;}   // v41: goresan terus melewati sudut tembok
-      if(hit&&selectWall(hit.sf)){ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY);}
-      return true;
+      if(hit&&hit.sf!==active&&sameCourt(active,hit.sf)){hop(hit.sf);return true;}   // goresan terus melewati sudut tembok
+      if(hit&&selectWall(hit.sf)){pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY);}
     }
-    return false;
+    return true;
   }
   function pointerUp(e){
     if(!ctl)return false;
-    if(guide&&guide.up(e)){pointer=null;return true;}
+    if(guide)guide.up(e);
+    if(look&&look.id===e.pointerId)look=null;
     if(pointer&&pointer.id===e.pointerId){
       if(pointer.drawing)ctl.end();
-      if(look&&look.id===e.pointerId)look=null;
-      pointer=null;return true;
+      pointer=null;closeArmed=false;if(uiOptions)uiOptions.closeArmed=false;
     }
-    return false;
+    return true;
   }
   function move(dt){
     if(!ctl||!player)return;
@@ -229,24 +263,25 @@ export function createGraffitiVR(C,surfaces){
     const k={w:keys.has('w'),a:keys.has('a'),s:keys.has('s'),d:keys.has('d'),
       arrowup:keys.has('arrowup'),arrowdown:keys.has('arrowdown'),
       arrowleft:keys.has('arrowleft'),arrowright:keys.has('arrowright')};
+    if(k.arrowleft)yaw-=dt*2;if(k.arrowright)yaw+=dt*2;
     const ix=(k.d?1:0)-(k.a?1:0)+(j?j.x:0);
     const iz=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-(j?j.y:0);
-    const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
-    let dx=fx*iz+rx*ix,dz=fz*iz+rz*ix,m=Math.hypot(dx,dz);
+    const fx_=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
+    let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix,m=Math.hypot(dx,dz);
     if(m>1){dx/=m;dz/=m;m=1;}
     vx=approach(vx,dx*3.6,m>.08?9:13,dt);
     vz=approach(vz,dz*3.6,m>.08?9:13,dt);
     const nx=player.position.x+vx*dt,nz=player.position.z+vz*dt;
     if(!C.blocked||!C.blocked(nx,player.position.z,.34))player.position.x=nx;else vx=0;
     if(!C.blocked||!C.blocked(player.position.x,nz,.34))player.position.z=nz;else vz=0;
-    if(Math.hypot(vx,vz)>.1&&pointer&&pointer.drawing&&pointer.ev){
-      const hit=closestHit(pointer.ev);
-      if(hit){selectWall(hit.sf);ctl.move(hit.h.px,hit.h.py,pointer.ev.clientX,pointer.ev.clientY);}
-    }
-    if(player)player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
+    player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
     setAim();
+    if(Math.hypot(vx,vz)>.1&&pointer&&pointer.drawing&&pointer.ev){          // jalan sambil menyemprot
+      const hit=closestHit(pointer.ev);
+      if(hit){selectWall(hit.sf);pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,pointer.ev.clientX,pointer.ev.clientY);}
+    }
   }
-  function update(){if(ctl)setAim();}
+  function update(){if(ctl){setAim();updateFx();}}
   return {
     get on(){return !!ctl;},
     enter,update,move,pointerDown,pointerMove,pointerUp,

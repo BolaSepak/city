@@ -349,7 +349,7 @@ body.on-mission .toast{top:calc(var(--sat) + 214px)}
 .interior-hud{bottom:var(--ihb);gap:8px}
 .interior-hud #viewTop,.interior-hud #exitBuilding{padding:0 14px}
 body.in-room .hint,body.in-room #artPrompt{display:none!important}
-body.street-art .hud-top,body.street-art .hud-stats,body.street-art .hud-dock,body.street-art .joy,body.street-art .hint,body.street-art .place-card,body.street-art .mission,body.street-art .m-arrow,body.street-art .interior-hud{visibility:hidden}
+body.street-art .hud-top,body.street-art .hud-stats,body.street-art .hud-dock,body.street-art .hint,body.street-art .place-card,body.street-art .mission,body.street-art .m-arrow,body.street-art .interior-hud{visibility:hidden}
 
 
 /* v41: peta kota baru (canvas geser) */
@@ -362,3 +362,6 @@ body.street-art .hud-top,body.street-art .hud-stats,body.street-art .hud-dock,bo
 /* v41: dock 6 tombol muat di HP sempit */
 .quickbar{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}.quickbar::-webkit-scrollbar{display:none}
 .quickbar button{width:auto!important;min-width:56px;flex:1 0 56px}
+/* v45: analog (joystick) tetap tampil saat grafiti dan dikecilkan seperti game (body.spraying #joy{scale .6}) */
+body.street-art .joy{visibility:visible}
+body.spraying #joy{transform:scale(.6);transform-origin:left bottom}
