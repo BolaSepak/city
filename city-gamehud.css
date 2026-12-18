@@ -57,7 +57,7 @@ body.ghud .mission{top:calc(env(safe-area-inset-top,0px) + 60px)!important}
 #gDrawer .hud-stats.g-in #needsAction::after{content:'makan · minum · obat'}
 #gDrawer .hud-stats.g-in #needsAction svg{display:none}
 /* ---- musik (sama dengan #snd game) ---- */
-#snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:8px;width:min(300px,calc(100vw - 16px));background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);border-radius:18px;box-shadow:0 4px 0 var(--g-ink);padding:10px;z-index:31;pointer-events:auto;font-family:var(--g-ui);box-sizing:border-box;transition:transform .2s}
+#snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:8px;width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 72px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);border-radius:18px;box-shadow:0 4px 0 var(--g-ink);padding:10px;z-index:31;pointer-events:auto;font-family:var(--g-ui);box-sizing:border-box;transition:transform .2s}
 #snd.off{transform:translateX(120vw);pointer-events:none}
 .snd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px}
 #snd .snd-head button{min-height:32px;min-width:32px;padding:0}
@@ -85,3 +85,11 @@ body.street-art #ghud,body.gxon #ghud{display:none!important}
 
 /* v50: saat penalti analog disembunyikan (game: mode penalti bersih) */
 body.g-pen #joy{display:none!important}
+
+/* v51: musik & chat - mute + volume satu baris, chat di bawah; ikon tombol = gelembung chat + not musik */
+.snd-row{display:flex;align-items:center;gap:10px;margin-top:2px}
+#snd .snd-row #sndMute{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;font-size:18px}
+.snd-row input{flex:1;accent-color:var(--g-ink)}
+#sndInfo{margin:6px 0!important;font-size:11px!important;color:var(--g-ink2)}
+#ghud #bMute{position:relative}#ghud #bMute svg{display:block}
+#ghud #bMute.muted::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;background:#e5252a;transform:rotate(-35deg);border-radius:2px}

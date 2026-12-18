@@ -1,0 +1,15 @@
+import { cleanName, cleanText, parseIn, rateCheck, isRepeat } from '../core.js';
+let ok=0,bad=0;const t=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n));};
+t('nama dirapikan', cleanName('  Yan<script>  too ')==='Yanscript too');
+t('nama terlalu pendek ditolak', cleanName('a')===null);
+t('nama dipotong 24', cleanName('x'.repeat(40)).length===24);
+t('teks kontrol dibuang', cleanText('halo\u0000\u202edunia')==='halo dunia');
+t('teks kosong ditolak', cleanText('   ')===null);
+t('teks dipotong 200', cleanText('a'.repeat(500)).length===200);
+t('parse valid', JSON.stringify(parseIn(JSON.stringify({t:'msg',n:'Budi',x:'halo'})))==='{"n":"Budi","x":"halo"}');
+t('parse tipe salah', parseIn(JSON.stringify({t:'x',n:'Budi',x:'halo'}))===null);
+t('parse rusak', parseIn('{')===null);
+const r={last:0,win:0,n:0};t('pesan 1 lolos',rateCheck(r,10000)==='');t('terlalu cepat',rateCheck(r,10500)!=='');
+let n=0;for(let i=1;i<12;i++)if(rateCheck(r,10000+i*2000)==='')n++;t('maks 8/menit',n===7);
+t('ulang ditolak',isRepeat('Halo','halo'));t('beda lolos',!isRepeat('halo','hai'));
+console.log('core',ok,'/',ok+bad);process.exit(bad?1:0);
