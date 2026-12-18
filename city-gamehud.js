@@ -13,7 +13,7 @@ const trk = (k, d) => { try { window.ftrEvent && window.ftrEvent(k, d || ''); } 
 function boot() {
   if (document.getElementById('ghud')) return;
   document.body.classList.add('ghud'); if (touch) document.body.classList.add('g-touch');
-  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=1'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=2'; document.head.appendChild(l); }
 
   // ---------- bilah atas + prompt + E + musik ----------
   const hud = el('div'); hud.id = 'ghud';
@@ -108,22 +108,23 @@ function boot() {
   const vis = e => e && !e.hidden && e.isConnected;
   function pick() {
     const art = $('#artPrompt'); if (vis(art)) { const s = /STICKER|STIKER/i.test(art.textContent) ? 'TEMPEL STIKER' : 'LUKIS TEMBOK'; return { t: s, go: () => art.click() }; }
-    const pen = window.FTTRPenalty, pl = window.FTTRCity && window.FTTRCity.pos && window.FTTRCity.pos();
-    if (pen && pen.spot && pl && !(pen.state && pen.state.active) && Math.hypot(pl.x - pen.spot.x, pl.z - pen.spot.z) < 2.2) return { t: 'PENALTI', go: () => pen.start() };
+    const pit = window.FTTRPitch;                                     // game: di dalam lapangan muncul tombol "pinalti"; E = tendang bola
+    if (pit && pit.inField && pit.inField() && !(pit.state && pit.state.active)) return { t: 'pinalti', raw: true, go: () => pit.start() };
     const ne = $('#nearbyEntryPrompt'); if (vis(ne)) { const n = (ne.querySelector('strong') && ne.querySelector('strong').textContent || '').trim(); return { t: 'MASUK ' + n.toUpperCase(), go: () => ne.click() }; }
     return null;
   }
   const busy = () => !drawer.hidden || !$('#gTele').hidden || !snd.classList.contains('off') || document.body.classList.contains('street-art');
   function tick() {
     act = busy() ? null : pick();
-    if (act) { const t = pre + act.t; if (P.textContent !== t) P.textContent = t; P.hidden = false; } else P.hidden = true;
+    if (act) { const t = act.raw ? act.t : pre + act.t; if (P.textContent !== t) P.textContent = t; P.hidden = false; } else P.hidden = true;
     const pen = window.FTTRPenalty; document.body.classList.toggle('g-pen', !!(pen && pen.state && pen.state.active));
     syncView(); syncCart();
   }
   setInterval(tick, 160);
   const doAct = e => { if (e) e.preventDefault(); if (act) { const a = act; act = null; P.hidden = true; a.go(); } };
-  P.addEventListener('pointerdown', doAct); $('#gAct').addEventListener('pointerdown', doAct);
-  addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key.toLowerCase() === 'e') doAct(e); });
+  const eAct = e => { if (e) e.preventDefault(); const pit = window.FTTRPitch; if (pit && pit.kickE && pit.kickE()) return; if (act && act.raw) return; doAct(); };
+  P.addEventListener('pointerdown', doAct); $('#gAct').addEventListener('pointerdown', eAct);
+  addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key.toLowerCase() === 'e') eAct(e); });
 
   // ---------- teleport: peta kota, ketuk lokasi lalu TELEPORT KE SINI ----------
   const tp = el('div'); tp.id = 'gTele'; tp.hidden = true;

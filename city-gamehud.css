@@ -82,3 +82,6 @@ body.ghud .mission{top:calc(env(safe-area-inset-top,0px) + 60px)!important}
 /* ---- disembunyikan saat mode khusus (lukis, stiker, kamera, coba kaos, penalti) ---- */
 body.street-art #ghud,body.incam #ghud,body.gxon #ghud,body.tryon #ghud,body.g-pen #ghud,body.street-art #gDrawer,body.gxon #gDrawer{display:none!important}
 body.street-art #ghud,body.gxon #ghud{display:none!important}
+
+/* v50: saat penalti analog disembunyikan (game: mode penalti bersih) */
+body.g-pen #joy{display:none!important}
