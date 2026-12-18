@@ -73,7 +73,7 @@ function addLintel(p0,p1,seed,y0,y1,thick){
 function addWall(x,z,id,seed){
   return addBrickSegment({x:x-4.1,z:z+.22},{x:x+4.1,z:z+.22},id,seed,2.8,.42);
 }
-/* v42: pagar bata rendah melingkari bangunan & menyambung ke tetangga. InstancedMesh (ringan, tidak bisa dicoret). */
+/* v47: pagar bata 2,8 m HANYA memanjang di tepi jalan (tidak lagi melingkari rumah/taman/pohon). InstancedMesh; tiap muka = kanvas mural (addPanel). */
 function addFences(){
   const H=2.8,TH=.3,M=1.3;
   const list=[...(C.lots||[]),...(C.places||[]).filter(p=>!['billboard','busstop'].includes(p.id))].filter(b=>Number.isFinite(b.x)&&b.w>2);
@@ -93,16 +93,6 @@ function addFences(){
       pieces.push({x:q.x,z:q.z,len:s+TH,ry});
       run.push(pieces[pieces.length-1]);if(run.length>=3)flush();}flush();};
   const near=(a,side)=>{let best=null,bg=9;for(const b of list){if(b===a||Math.cos((a.rot||0)-(b.rot||0))<.98)continue;const [u,v]=local(a,b),gap=u*side-(a.w+b.w)/2;if(u*side>0&&Math.abs(v)<3&&gap>-.3&&gap<bg){best=b;bg=gap;}}return best;};
-  for(const a of list){
-    if(a._court)continue;
-    const hw=a.w/2,hd=a.d/2,back=-hd-M,R=near(a,1),Lf=near(a,-1);
-    line(P(a,Lf?-hw:-hw-M,back),P(a,R?hw:hw+M,back));
-    for(const [side,nb] of [[1,R],[-1,Lf]]){
-      const e=side*hw;
-      if(nb){const ne=-side*nb.w/2;line(P(a,e,hd-.2),P(nb,ne,nb.d/2-.2));line(P(a,e,back),P(nb,ne,-nb.d/2-M));}
-      else{const o=side*(hw+M);line(P(a,e,hd-.2),P(a,o,hd-.2));line(P(a,o,hd-.2),P(a,o,back));}
-    }
-  }
   addStreetWalls(line,list);
   const tex=new T.CanvasTexture(brickTile(7));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1.5,2);tex.colorSpace=T.SRGBColorSpace;
   const d=new T.Object3D();
@@ -113,28 +103,37 @@ function addFences(){
 }
 /* v43: tembok di tepi trotoar menutup lahan kosong antar bangunan. Muka bangunan, situs, air, rel,
    tiang/papan stiker dibiarkan terbuka; tiap ~16 m ada celah masuk supaya lahan di belakang tetap bisa didatangi. */
+/* v47: pagar panjang di tepi trotoar, menyusuri setiap jalan. Berhenti di persimpangan (jalan lain terlalu dekat), di depan muka
+   bangunan (+ lorong pintu), di air, rel/situs khusus, tiang/papan stiker. Celah gerbang 3 m tiap ~36 m pagar menerus. */
 function addStreetWalls(line,list){
   const P=C.surfaces.poles.concat(C.surfaces.boards),rects=C.keepOut||[];
-  const nearBuilding=q=>list.some(b=>{if(Math.abs(b.x-q.x)>25||Math.abs(b.z-q.z)>25)return false;const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z,u=dx*Math.cos(r)-dz*Math.sin(r),v=dx*Math.sin(r)+dz*Math.cos(r),m=b._court?1.9:0;
-    return Math.abs(u)<b.w/2+m&&v>-b.d/2-m&&v<b.d/2+Math.max(m,3.2);});
+  const doors=(C.places||[]).filter(q=>Number.isFinite(q.fx)&&Number.isFinite(q.fz));
+  const nearBuilding=q=>list.some(b=>{if(Math.abs(b.x-q.x)>25||Math.abs(b.z-q.z)>25)return false;const r=b.rot||0,dx=q.x-b.x,dz=q.z-b.z,u=dx*Math.cos(r)-dz*Math.sin(r),v=dx*Math.sin(r)+dz*Math.cos(r);
+    return Math.abs(u)<b.w/2+.45&&v>-b.d/2-.45&&v<b.d/2+3.4;})||doors.some(d=>Math.hypot(d.fx-q.x,d.fz-q.z)<2.4);
   const open=q=>!nearBuilding(q)&&!rects.some(r=>q.x>r[0]-1&&q.x<r[1]+1&&q.z>r[2]-1&&q.z<r[3]+1)&&!(C.water&&C.water(q.x,q.z))&&!P.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<1.8);
+  const RUN=36,GATE=3,MIN=6;
   for(const e of C.edges||[]){
     if(e.bridge||!e.pts||e.pts.length<2)continue;
     const off=(e.hw||3)+1.35;
     for(const side of [-1,1]){
       const o=e.pts.map((p,i)=>{const a=e.pts[Math.max(0,i-1)],b=e.pts[Math.min(e.pts.length-1,i+1)],L=Math.hypot(b.x-a.x,b.z-a.z)||1;return {x:p.x-(b.z-a.z)/L*off*side,z:p.z+(b.x-a.x)/L*off*side};});
       const pts=[o[0]];for(let i=1;i<o.length;i++){const last=pts[pts.length-1];if(Math.hypot(o[i].x-last.x,o[i].z-last.z)>=4||i===o.length-1)pts.push(o[i]);}
-      let since=0;
+      /* ruas pagar dikumpulkan lintas segmen jalan; dibuat hanya bila panjang totalnya >= MIN (tanpa potongan pendek acak) */
+      let run=0,gap=0,segs=[],tot=0,segI=-1;
+      const out=()=>{if(tot>=MIN)segs.forEach(([p0,p1])=>line(p0,p1));segs=[];tot=0;segI=-1;};
       for(let i=1;i<pts.length;i++){
         const a=pts[i-1],b=pts[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.6)continue;
-        const n=Math.ceil(L/1.4);
+        const n=Math.ceil(L/1.4),st=L/n;
         for(let k=0;k<n;k++){
           const at=t=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}),p=at(k/n),q=at((k+1)/n),m=at((k+.5)/n);
-          if(!open(p)||!open(m)||!open(q)||(C.roadDist(m.x,m.z)<off-.25)){since=0;continue;}
-          if(since>=16){since+=L/n;if(since>=18.8)since=0;continue;}
-          since+=L/n;line(p,q);
+          if(!open(p)||!open(m)||!open(q)||(C.roadDist(m.x,m.z)<off-.25)){out();run=0;gap=0;continue;}
+          if(gap>0){gap-=st;continue;}
+          if(run>=RUN){out();run=0;gap=GATE-st;continue;}
+          run+=st;tot+=st;
+          if(segI===i&&segs.length)segs[segs.length-1][1]=q;else{segs.push([p,q]);segI=i;}
         }
       }
+      out();
     }
   }
 }
@@ -377,5 +376,5 @@ async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some(
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
 window.FTTRArt={get on(){return street.on||stkOpen;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
-  init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));S.walls.forEach((p,i)=>addWall(p[0],p[1],p[2],i+2));addCourtyards();addFences();}};
+  init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));addFences();}};   /* v47: 5 tembok grafiti lama (S.walls) tidak dipasang lagi: kanvas grafiti = pagar panjang tepi jalan */
 })();
