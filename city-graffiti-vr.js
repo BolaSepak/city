@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=2';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=3';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -9,11 +9,18 @@ export function createGraffitiVR(C,surfaces){
   let active=null,ctl=null,ui=null,guide=null,camera=null,oldCamera=null,oldFollow=true,oldVisible=true;
   let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null;
   const canvas=C.canvas,player=C.getPlayer();
-  const walls=surfaces.filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h);
+  const listAll=()=>C.getSurfaces?C.getSurfaces():surfaces;
+  const wallsNow=()=>{const l=listAll().filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h&&s.ux!==undefined);l.forEach(s=>{if(!s.wall)s.wall=adapterFor(s);});return l;};
+  let camD=2.8;
+  const FWD=()=>[Math.sin(yaw),-Math.cos(yaw)],RGT=()=>[Math.cos(yaw),Math.sin(yaw)];
 
   function setAim(){
     if(!camera||!player)return;
-    camera.position.set(player.position.x,player.position.y+1.58,player.position.z);
+    const f=FWD(),r=RGT(),px=player.position.x,pz=player.position.z,off=.5,h=1.95;
+    let want=2.8;
+    for(;want>.9;want-=.1){if(!C.blocked||!C.blocked(px-f[0]*want+r[0]*off,pz-f[1]*want+r[1]*off,.2))break;}
+    camD+=(want-camD)*(want<camD?1:.12);
+    camera.position.set(px-f[0]*camD+r[0]*off,h,pz-f[1]*camD+r[1]*off);
     const d=camDir(yaw,pitch);
     camera.lookAt(camera.position.x+d[0],camera.position.y+d[1],camera.position.z+d[2]);
     camera.updateMatrixWorld();
@@ -28,7 +35,7 @@ export function createGraffitiVR(C,surfaces){
   }
   function closestHit(e){
     let best=null;
-    for(const sf of walls){
+    for(const sf of wallsNow()){
       const h=hitOn(e,sf);
       if(h&&h.t<7&&(!best||h.t<best.h.t))best={sf,h};
     }
@@ -77,7 +84,6 @@ export function createGraffitiVR(C,surfaces){
       async sync(){return true;}
     };
   }
-  walls.forEach(sf=>{sf.wall=adapterFor(sf);});
 
   const sink={
     reset(){
@@ -135,21 +141,21 @@ export function createGraffitiVR(C,surfaces){
   }
   let oldFov=60,oldNear=.2,oldFar=900;
   function enter(sf){
-    if(!sf||!walls.includes(sf)||ctl)return false;
+    if(!sf||!wallsNow().includes(sf)||ctl)return false;
     active=sf;oldCamera=C.getCamera();oldFollow=C.getFollow?C.getFollow():true;oldVisible=player.visible;
     camera=C.getPerspectiveCamera()||oldCamera;
     oldFov=camera.fov;oldNear=camera.near;oldFar=camera.far;
     C.cancelDest&&C.cancelDest();C.setFollow(false);C.setCamera(camera);
-    camera.fov=68;camera.near=.05;camera.far=220;camera.updateProjectionMatrix();
-    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;vx=vz=0;closeArmed=false;
-    if(player)player.visible=false;
+    camera.near=.15;camera.far=260;camera.updateProjectionMatrix();
+    yaw=Math.atan2(-sf.nx,sf.nz);pitch=-.06;vx=vz=0;closeArmed=false;camD=2.8;
+    if(player){player.visible=true;player.rotation.y=Math.atan2(-sf.nx,-sf.nz);}
     setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
     const options={closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
-    ui=sprayBar(ctl,options);
+    options.noHand=true;ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;
     guide=createGuide({
-      T:C.THREE,group:C.cityGroup,surfs:walls,el:ui.el,
+      T:C.THREE,group:C.cityGroup,surfs:wallsNow(),el:ui.el,
       hit:(e,s)=>hitOn(e,s),
       centre:()=>{
         const r=canvas.getBoundingClientRect(),h=closestHit({clientX:r.left+r.width/2,clientY:r.top+r.height/2});
@@ -157,10 +163,10 @@ export function createGraffitiVR(C,surfaces){
       },
       say:t=>ui.say(t),
       onEdit:()=>{ctl.end();pointer=null;look=null;ui.closePanel();},
-      look:e=>{look=e?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;}
+      look:()=>{}
     });
     options.guide=guide;
-    ui.say('Arahkan kamera ke tembok. Geser di tembok untuk melukis; geser di luar untuk menoleh. Joystick untuk bergerak bebas.');
+    ui.say('Kamera terkunci menghadap tembok. Geser di tembok untuk melukis. Joystick untuk melangkah ke samping/maju-mundur.');
     return true;
   }
   /* v41: tembok-tembok satu halaman (courtyard-N-*) menyambung. Saat goresan melewati sudut, goresan di tembok lama
@@ -187,7 +193,7 @@ export function createGraffitiVR(C,surfaces){
         ctl.begin(hit.h.px,hit.h.py);pointer={id:e.pointerId,drawing:true,ev:e};return true;
       }
     }
-    look={id:e.pointerId,x:e.clientX,y:e.clientY};pointer={id:e.pointerId,looking:true};return true;
+    pointer={id:e.pointerId,idle:true};return true;
   }
   function pointerMove(e){
     if(!ctl)return false;
@@ -223,7 +229,6 @@ export function createGraffitiVR(C,surfaces){
     const k={w:keys.has('w'),a:keys.has('a'),s:keys.has('s'),d:keys.has('d'),
       arrowup:keys.has('arrowup'),arrowdown:keys.has('arrowdown'),
       arrowleft:keys.has('arrowleft'),arrowright:keys.has('arrowright')};
-    if(k.arrowleft)yaw-=dt*2;if(k.arrowright)yaw+=dt*2;
     const ix=(k.d?1:0)-(k.a?1:0)+(j?j.x:0);
     const iz=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-(j?j.y:0);
     const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
@@ -238,6 +243,7 @@ export function createGraffitiVR(C,surfaces){
       const hit=closestHit(pointer.ev);
       if(hit){selectWall(hit.sf);ctl.move(hit.h.px,hit.h.py,pointer.ev.clientX,pointer.ev.clientY);}
     }
+    if(player)player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
     setAim();
   }
   function update(){if(ctl)setAim();}

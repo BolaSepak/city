@@ -326,7 +326,7 @@ export function sprayBar(S, o) {                         // o: {onPaste, onClose
   function drawTop() {
     top.textContent = '';
     const close = mk('button', 'gx-b' + (o.closeArmed ? ' warn' : ''), svg('x'), () => o.onClose && o.onClose()); close.title = o.closeArmed ? 'Buang & keluar' : 'Selesai';
-    const hand = mk('button', 'gx-b' + (S.mode === 'hand' ? ' on' : ''), svg('hand'), () => { S.end(); S.mode = S.mode === 'hand' ? 'pen' : 'hand'; say(S.mode === 'hand' ? 'Mode tangan: geser jari untuk menoleh & naik-turun' : 'Mode gambar: geser jari untuk melukis'); drawTop(); }); hand.title = 'Tangan: geser kamera';
+    const hand = o.noHand ? document.createElement('span') : mk('button', 'gx-b' + (S.mode === 'hand' ? ' on' : ''), svg('hand'), () => { S.end(); S.mode = S.mode === 'hand' ? 'pen' : 'hand'; say(S.mode === 'hand' ? 'Mode tangan: geser jari untuk menoleh & naik-turun' : 'Mode gambar: geser jari untuk melukis'); drawTop(); }); hand.title = 'Tangan: geser kamera'; if (o.noHand) hand.hidden = true;
     const undoB = mk('button', 'gx-b', svg('undo'), () => { if (!S.undo()) say('Tidak ada yang di-undo.'); build(); drawTop(); }); undoB.title = 'Undo'; undoB.disabled = !S.strokes.length;
     const redoB = mk('button', 'gx-b', svg('redo'), () => { S.redoIt(); build(); drawTop(); }); redoB.title = 'Redo'; redoB.disabled = !S.redo.length;
     syncUR = () => { undoB.disabled = !S.strokes.length; redoB.disabled = !S.redo.length; };

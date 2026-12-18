@@ -7,7 +7,7 @@ const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catc
 const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const guest=(()=>{let g=localStorage.getItem('fttr.city.guest');if(!g){g=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('fttr.city.guest',g);}return g;})();
-let C=null,T=null,cur=null,sel=null,pend=null,lastPost=0,acc=0,prompt=null,ui=null,crop=null,gr=null,vr=null;
+let sAcc=0,C=null,T=null,cur=null,sel=null,pend=null,lastPost=0,acc=0,prompt=null,ui=null,crop=null,gr=null,vr=null;
 const SURF=new Map(),IMG=new Map(),street={on:false,p:0,dir:0,from:null,to:null};
 const api=()=>(window.FTTROnline&&window.FTTROnline.api)||'';
 const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -58,7 +58,7 @@ function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42,faceOnly=false){
   mesh.position.set(0,h/2,thick/2+.014);group.add(mesh);C.cityGroup.add(group);
   const sx=cx+nx*(thick/2+.014),sz=cz+nz*(thick/2+.014);
   if(!faceOnly)C.solids.push({x:cx,z:cz,w:len,d:thick,rot});
-  reg({group,id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
+  reg({group,id,kind:'graffiti',name:'GRAFFITI ZONE',x:sx,z:sz,nx,nz,ox:p0.x+nx*(thick/2+.014),oz:p0.z+nz*(thick/2+.014),ux,uz,cy:h/2,cv,ctx:cv.getContext('2d'),base,cw:W,ch:H,vw:len,vh:h,W,H,len,h,mesh});
   return {x:cx,z:cz,len};
 }
 function addLintel(p0,p1,seed,y0,y1,thick){
@@ -146,16 +146,16 @@ function addPanel(p0,p1,h,thick){
     PANELS.push({a,b,h,thick,x,z,nx:-(b.z-a.z)/L,nz:(b.x-a.x)/L,id:'f-'+Math.round(x*10)+'_'+Math.round(z*10)+'-'+f});
   }
 }
-function streamPanels(p){
+function streamPanels(p,R=14,cap=10,keep=null){
   const px=p.position.x,pz=p.position.z;
-  const near=PANELS.map(q=>({q,d:Math.hypot(px-q.x,pz-q.z),front:(px-q.x)*q.nx+(pz-q.z)*q.nz})).filter(o=>o.front>0&&o.d<14).sort((i,j)=>i.d-j.d).slice(0,10);
+  const near=PANELS.map(q=>({q,d:Math.hypot(px-q.x,pz-q.z),front:(px-q.x)*q.nx+(pz-q.z)*q.nz})).filter(o=>o.front>0&&o.d<R).sort((i,j)=>i.d-j.d).slice(0,cap);
   const want=new Set(near.map(o=>o.q.id));
   for(const q of PANELS){
     const s=SURF.get(q.id);
-    if(s&&!want.has(q.id)&&s!==cur){SURF.delete(q.id);const i=C.pickables.indexOf(s.mesh);if(i>=0)C.pickables.splice(i,1);
+    if(s&&!want.has(q.id)&&s!==cur&&s!==keep){SURF.delete(q.id);const i=C.pickables.indexOf(s.mesh);if(i>=0)C.pickables.splice(i,1);
       C.cityGroup.remove(s.group);s.tex.dispose();s.mesh.geometry.dispose();s.mesh.material.dispose();}
   }
-  for(const o of near)if(!SURF.has(o.q.id))addBrickSegment(o.q.a,o.q.b,o.q.id,7,o.q.h,o.q.thick,true);
+  for(const o of near)if(!SURF.has(o.q.id)){addBrickSegment(o.q.a,o.q.b,o.q.id,7,o.q.h,o.q.thick,true);const s=SURF.get(o.q.id);if(s&&!s.loaded)loadSurf(s);}
 }
 function addCourtyards(){
   const lots=(C.lots||[]).filter(l=>l.kind==='house'&&Number.isFinite(l.x)&&Number.isFinite(l.z)&&l.w>3.8&&l.d>3.4);
@@ -246,10 +246,10 @@ function enter(s){
   const pos=new T.Vector3(s.x+s.nx*14,s.cy-.2*visH,s.z+s.nz*14),o=cam.clone();o.position.copy(pos);o.lookAt(pos.x-s.nx,pos.y,pos.z-s.nz);o.updateMatrixWorld();
   street.from={p:cam.position.clone(),q:cam.quaternion.clone(),z:cam.zoom};street.to={p:pos,q:o.quaternion.clone(),z:zoom};street.on=true;document.body.classList.add('street-art');street.dir=1;street.p=0;C.getPlayer().visible=false;openUI(s);}
 async function enterGraffiti(s){
-  if(street.on)return;street.on=true;cur=s;
+  if(street.on)return;street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,14,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=3');
-    vr=m.createGraffitiVR({...C,api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
+    const m=await import('./city-graffiti-vr.js?v=4');
+    vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
     if(!vr.enter(s)){street.on=false;vr=null;cur=null;}
@@ -263,7 +263,7 @@ function tick(dt){if(!street.on||vr&&vr.on)return;const cam=C.camera;street.p=Ma
   cam.position.lerpVectors(street.from.p,street.to.p,e);cam.quaternion.copy(street.from.q).slerp(street.to.q,e);cam.zoom=street.from.z+(street.to.z-street.from.z)*e;cam.updateProjectionMatrix();
   if(street.dir<0&&street.p<=0){street.on=false;document.body.classList.remove('street-art');C.getPlayer().visible=true;C.setFollow(true);cur=null;}}
 
-function update(dt){if(vr&&vr.on){vr.update(dt);if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
+function update(dt){if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,14,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
   for(const s of SURF.values()){const d=Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
