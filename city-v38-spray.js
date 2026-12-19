@@ -11,7 +11,7 @@ export const TOOLS = {
   pilox: { name: 'Pilox', kind: 'spray', min: 4, max: 200, def: 40 },
   kuas: { name: 'Kuas', kind: 'path', min: 3, max: MAXPX, def: 54 },
   pena: { name: 'Pena', kind: 'path', min: 2, max: MAXPX, def: 42 },
-  hapus: { name: 'Penghapus', kind: 'erase', min: 6, max: MAXPX, def: 102 }
+  hapus: { name: 'Penghapus', kind: 'erase', min: 6, max: MAXPX, def: 68 }
 };
 // KATALOG CAP pilox (ujung kaleng). Lebar = lebar cat nyata dalam cm (dari tabel Montana, tabel cap umum, dan cap Jepang "female");
 // geser slider = jarak semprot (dekat = tipis, jauh = lebar) dalam rentang cap itu. Tembok = 0,586 cm/piksel, jadi garis < 1 cm digambar ~1 cm.
@@ -165,7 +165,7 @@ export function createSpray(o) {
   S.save = () => { try { localStorage.setItem('fvck.gx3', JSON.stringify({ ver: 3, tool: S.tool, noz: S.noz, variant: S.variant, color: S.color, alpha: S.alpha, stab: S.stab, speed: S.speed, sizes: S.sizes, recent: S.recent })); } catch (e) { } };
   S.setTool = t => { if (!TOOLS[t]) return; S.tool = t; S.size = S.sizes[sk()]; S.save(); };
   S.setNoz = n => { if (!NOZ[n]) return; S.noz = n; S.tool = 'pilox'; S.size = S.sizes[sk()]; S.save(); };
-  S.retarget = sf => { o.wall = sf.wall; o.W = W = sf.W; o.H = H = sf.H; o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); }); };
+  S.retarget = sf => { if (o.wall && o.wall !== sf.wall) { o.wall.preview = null; if (o.wall.touch) o.wall.touch(); } o.wall = sf.wall; o.W = W = sf.W; o.H = H = sf.H; o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); }); };
   S.setVariant = v => { if (VARS[S.tool] && VARS[S.tool][v]) { S.variant[S.tool] = v; S.save(); } };
   let tm = 0;                                             // penghapus: segarkan lukisan lama di tembok (dibatasi ~12x/dtk)
   const refresh = () => { if (!tm && o.wall.touch) tm = setTimeout(() => { tm = 0; o.wall.touch(); }, 80); };

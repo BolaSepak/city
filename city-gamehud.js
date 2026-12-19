@@ -112,13 +112,16 @@ function boot() {
   let act = null;
   const vis = e => e && !e.hidden && e.isConnected;
   function pick() {
+    const ne0 = $('#nearbyEntryPrompt'); if (vis(ne0) && ne0.dataset.near === 'door') { const n = (ne0.querySelector('strong') && ne0.querySelector('strong').textContent || '').trim(); return { t: 'MASUK ' + n.toUpperCase(), go: () => ne0.click() }; }   // v54: tepat di depan pintu, masuk didahulukan dari tembok grafiti
+    const sn = window.FTTRStands && window.FTTRStands.near && window.FTTRStands.near(); if (sn) return sn;   // v54: stand pop-up kaos
     const art = $('#artPrompt'); if (vis(art)) { const s = /STICKER|STIKER/i.test(art.textContent) ? 'TEMPEL STIKER' : 'LUKIS TEMBOK'; return { t: s, go: () => art.click() }; }
     const pit = window.FTTRPitch;                                     // game: di dalam lapangan muncul tombol "pinalti"; E = tendang bola
     if (pit && pit.inField && pit.inField() && !(pit.state && pit.state.active)) return { t: 'pinalti', raw: true, go: () => pit.start() };
     const ne = $('#nearbyEntryPrompt'); if (vis(ne)) { const n = (ne.querySelector('strong') && ne.querySelector('strong').textContent || '').trim(); return { t: 'MASUK ' + n.toUpperCase(), go: () => ne.click() }; }
     return null;
   }
-  const busy = () => !drawer.hidden || !$('#gTele').hidden || !snd.classList.contains('off') || document.body.classList.contains('street-art');
+  const busy = () => { const pc = $('#placeCard'), nm = $('#noticeModal'); return (pc && !pc.hidden) || (nm && !nm.hidden) || busy0(); };
+  const busy0 = () => !drawer.hidden || !$('#gTele').hidden || !snd.classList.contains('off') || document.body.classList.contains('street-art');
   function tick() {
     act = busy() ? null : pick();
     if (act) { const t = act.raw ? act.t : pre + act.t; if (P.textContent !== t) P.textContent = t; P.hidden = false; } else P.hidden = true;

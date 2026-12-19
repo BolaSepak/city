@@ -93,3 +93,21 @@ body.g-pen #joy{display:none!important}
 #sndInfo{margin:6px 0!important;font-size:11px!important;color:var(--g-ink2)}
 #ghud #bMute{position:relative}#ghud #bMute svg{display:block}
 #ghud #bMute.muted::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;background:#e5252a;transform:rotate(-35deg);border-radius:2px}
+/* ---- v54: kartu bangunan = pop up besar gaya game (muncul saat bangunan diketuk; prompt kecil "MASUK" muncul saat dekat) ---- */
+body.ghud .place-card{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;z-index:60;
+  width:min(380px,calc(100vw - 28px))!important;max-height:calc(100vh - 120px);overflow:auto;display:flex!important;flex-direction:column;padding:0!important;margin:0!important;
+  background:var(--g-cream)!important;color:var(--g-ink);border:2px solid var(--g-ink)!important;border-radius:24px!important;box-shadow:0 6px 0 var(--g-ink),0 0 0 100vmax rgba(10,12,16,.42)!important;font-family:var(--g-ui);animation:gPop .18s ease-out}
+body.ghud .place-card[hidden]{display:none!important}
+body.ghud .place-card .place-art{width:auto!important;height:120px!important;min-height:0!important;border-radius:22px 22px 0 0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-bottom:2px solid var(--g-ink)}
+body.ghud .place-card .place-art #placeGlyph{font:900 26px/1 var(--g-ui)!important;color:#fffdf3;letter-spacing:.04em;text-align:center;padding:0 12px}
+body.ghud .place-card .place-art small{background:var(--g-sun);color:var(--g-ink);border:1.5px solid var(--g-ink);border-radius:999px;padding:3px 10px;font:800 10px var(--g-ui);letter-spacing:.08em}
+body.ghud .place-card .place-content{padding:16px 18px 18px!important}
+body.ghud .place-card h2{font:900 22px/1.1 var(--g-ui)!important;margin:2px 0 0!important;color:var(--g-ink)!important;text-transform:none}
+body.ghud .place-card #placeType{font:700 11px var(--g-ui);letter-spacing:.08em;color:var(--g-muted)}
+body.ghud .place-card #placeDesc{font:500 14px/1.45 var(--g-ui);color:var(--g-ink2);margin:10px 0!important}
+body.ghud .place-card .place-meta{display:flex;gap:8px;flex-wrap:wrap;font:700 11px var(--g-ui);color:var(--g-ink2)}
+body.ghud .place-card .place-meta span{border:1.5px solid var(--g-line);border-radius:999px;padding:5px 10px;background:#fff}
+body.ghud .place-card .round-close{width:40px!important;height:40px!important;min-height:0!important;border-radius:50%!important;background:#fff!important;color:var(--g-ink)!important;border:1.5px solid var(--g-ink)!important;font:700 20px/1 var(--g-ui)!important;box-shadow:0 2px 0 var(--g-ink)}
+body.ghud .place-card #placeEnter,body.ghud .place-card #placeBuy{width:100%;margin-top:14px;min-height:52px;border-radius:999px!important;background:var(--g-sun)!important;color:var(--g-ink)!important;border:2px solid var(--g-ink)!important;box-shadow:0 4px 0 var(--g-ink);font:900 15px var(--g-ui)!important;letter-spacing:.03em}
+body.ghud:has(.place-card:not([hidden])) #gAct,body.ghud:has(.place-card:not([hidden])) #gPrompt,body.ghud:has(.place-card:not([hidden])) #joy{display:none!important}
+@keyframes gPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
