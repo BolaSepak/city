@@ -236,18 +236,20 @@ function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);if(s.base.pat){c.fill
   for(const w of s.works){if(w.kind==='graffiti'&&s.live&&w.slot===s.live.slot)continue;const im=IMG.get(w.id);if(!im||!im.complete||!im.naturalWidth)continue;
     if(w.kind==='graffiti')c.drawImage(im,w.slot*320,0,320,300);else{c.save();c.translate(w.u*s.cw,w.v*s.ch);c.rotate(w.rot||0);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;const h=w.w*im.naturalHeight/im.naturalWidth;c.drawImage(im,-w.w/2,-h/2,w.w,h);c.restore();}}
   if(s.v38Works&&s.v38Works.length){
-    if(!s.v38Overlay){s.v38Overlay=mkCanvas(s.cw,s.ch);s.v38OverlayCtx=s.v38Overlay.getContext('2d');}
-    const v=s.v38OverlayCtx;v.clearRect(0,0,s.cw,s.ch);
-    const items=[...s.v38Works].sort((a,b)=>String(a.at||a.seq||'').localeCompare(String(b.at||b.seq||'')));
-    for(const w of items){const im=IMG.get(w.id);if(!im||!im.complete||!im.naturalWidth)continue;
-      const sw=Number(w.surfaceW)||s.W||s.cw,sh=Number(w.surfaceH)||s.H||s.ch;
-      const x=(Number(w.x)||0)*s.cw/sw,y=(Number(w.y)||0)*s.ch/sh,ww=(Number(w.w)||im.naturalWidth)*s.cw/sw,hh=(Number(w.h)||im.naturalHeight)*s.ch/sh;
-      v.save();v.globalCompositeOperation=w.kind==='erase'?'destination-out':'source-over';
-      if(w.rot){v.translate(x+ww/2,y+hh/2);v.rotate(w.rot*Math.PI/180);v.drawImage(im,-ww/2,-hh/2,ww,hh);}else v.drawImage(im,x,y,ww,hh);v.restore();
-    }
-    /* v54: penghapus yang sedang dipakai langsung terlihat menghapus karya lama (sebelum disimpan) */
-    if(s.wall&&s.wall.preview){v.save();v.scale(s.cw/(s.W||s.cw),s.ch/(s.H||s.ch));try{s.wall.preview(v);}catch(e){}v.restore();}
-    c.drawImage(s.v38Overlay,0,0);
+    /* v59: lapisan karya v38 di-cache; hanya disusun ulang bila ada karya baru / gambar selesai dimuat (s.v38Dirty), bukan tiap goresan */
+    if(!s.v38Overlay){s.v38Overlay=mkCanvas(s.cw,s.ch);s.v38OverlayCtx=s.v38Overlay.getContext('2d');s.v38Dirty=true;}
+    if(s.v38Dirty){s.v38Dirty=false;const v=s.v38OverlayCtx;v.clearRect(0,0,s.cw,s.ch);
+      const items=[...s.v38Works].sort((a,b)=>String(a.at||a.seq||'').localeCompare(String(b.at||b.seq||'')));
+      for(const w of items){const im=IMG.get(w.id);if(!im||!im.complete||!im.naturalWidth)continue;
+        const sw=Number(w.surfaceW)||s.W||s.cw,sh=Number(w.surfaceH)||s.H||s.ch;
+        const x=(Number(w.x)||0)*s.cw/sw,y=(Number(w.y)||0)*s.ch/sh,ww=(Number(w.w)||im.naturalWidth)*s.cw/sw,hh=(Number(w.h)||im.naturalHeight)*s.ch/sh;
+        v.save();v.globalCompositeOperation=w.kind==='erase'?'destination-out':'source-over';
+        if(w.rot){v.translate(x+ww/2,y+hh/2);v.rotate(w.rot*Math.PI/180);v.drawImage(im,-ww/2,-hh/2,ww,hh);}else v.drawImage(im,x,y,ww,hh);v.restore();
+      }}
+    /* penghapus yang sedang dipakai langsung terlihat menghapus karya lama (pada salinan, cache tetap utuh) */
+    if(s.wall&&s.wall.preview&&s.wall.previewHas&&s.wall.previewHas()){if(!s.v38Prev){s.v38Prev=mkCanvas(s.cw,s.ch);s.v38PrevCtx=s.v38Prev.getContext('2d');}
+      const pv=s.v38PrevCtx;pv.clearRect(0,0,s.cw,s.ch);pv.drawImage(s.v38Overlay,0,0);pv.save();pv.scale(s.cw/(s.W||s.cw),s.ch/(s.H||s.ch));try{s.wall.preview(pv);}catch(e){}pv.restore();c.drawImage(s.v38Prev,0,0);}
+    else c.drawImage(s.v38Overlay,0,0);
   }
   if(s.liveCanvas)c.drawImage(s.liveCanvas,0,0);
   if(pend&&pend.s===s&&sel&&sel.img.naturalWidth){c.save();c.globalAlpha=.85;c.translate(pend.u*s.cw,pend.v*s.ch);c.rotate(pend.rot);const h=pend.w*sel.img.naturalHeight/sel.img.naturalWidth;c.drawImage(sel.img,-pend.w/2,-h/2,pend.w,h);c.globalAlpha=1;c.strokeStyle='#fffdf3';c.lineWidth=2;c.strokeRect(-pend.w/2,-h/2,pend.w,h);c.restore();}
@@ -256,8 +258,8 @@ function addV38Work(s,w,src,imgs){
   if(!s.v38Works)s.v38Works=[];
   if(s.v38Works.some(x=>x.id===w.id))return;
   const item={...w,editor:'v38',surface:s.id,surfaceW:Number(w.surfaceW)||s.W||s.cw,surfaceH:Number(w.surfaceH)||s.H||s.ch};
-  s.v38Works.push(item);
-  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>paint(s);im.onerror=()=>{if(imgs)imgs.delete(item.id);};im.src=src||w.src||w.img||'';
+  s.v38Works.push(item);s.v38Dirty=true;
+  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{s.v38Dirty=true;paint(s);};im.onerror=()=>{if(imgs)imgs.delete(item.id);};im.src=src||w.src||w.img||'';
   IMG.set(item.id,im);if(imgs)imgs.set(item.id,im);
   if(src&&src.startsWith('data:image/'))ADB.put({...item,img:src}).then(ok=>{if(!ok&&C&&C.toast)C.toast('Penyimpanan HP penuh: karya hanya tampil sampai halaman ditutup.');});
 }
@@ -295,7 +297,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=7');
+    const m=await import('./city-graffiti-vr.js?v=8');
     vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);

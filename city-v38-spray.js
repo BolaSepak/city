@@ -154,22 +154,22 @@ async function toBlob(strokes, box) {                   // render ulang goresan 
 // ---- pengendali goresan untuk satu tembok. sink = {reset(), begin(stk), seg(stk, dariIndeks), full(stk)} menggambar ke lapisan draf 3D ----
 const trk = (k, d, o) => { try { typeof window !== 'undefined' && window.ftrEvent && window.ftrEvent(k, d, o); } catch (e) { } };
 export function createSpray(o) {
-  const S = { mode: 'pen', tool: 'pilox', noz: DEF_NOZ, speed: 1, color: '#111111', alpha: 1, stab: 3, sizes: {}, variant: { kuas: 'normal', pena: 'bulat' }, recent: [], strokes: [], redo: [], cur: null, drip: 0, busy: false, onStroke: null, v: 0, vs: 0, w: 1, fa: 1, nb: 0, nd: 0, t: 0 };
+  const S = { mode: 'pen', tool: 'pilox', noz: DEF_NOZ, speed: 1, color: '#111111', alpha: 1, stab: 1, sizes: {}, variant: { kuas: 'normal', pena: 'bulat' }, recent: [], strokes: [], redo: [], cur: null, drip: 0, busy: false, onStroke: null, v: 0, vs: 0, w: 1, fa: 1, nb: 0, nd: 0, t: 0 };
   let W = o.W, H = o.H;
   const sk = () => S.tool === 'pilox' ? 'pilox:' + S.noz : S.tool, range = () => S.tool === 'pilox' ? NOZ[S.noz] : TOOLS[S.tool];
   Object.keys(TOOLS).forEach(k => { S.sizes[k] = TOOLS[k].def; }); NOZ_KEYS.forEach(k => { S.sizes['pilox:' + k] = NOZ[k].def; });
   try { const sv = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('fvck.gx3')) || 'null'); if (sv) {
-    if (TOOLS[sv.tool]) S.tool = sv.tool; if (NOZ[sv.noz]) S.noz = sv.noz; Object.keys(VARS).forEach(k => { const v = sv.variant && sv.variant[k]; if (VARS[k][v]) S.variant[k] = v; }); if (sv.ver >= 2 && normHex(sv.color)) S.color = normHex(sv.color); if (sv.alpha >= .05 && sv.alpha <= 1) S.alpha = sv.alpha; if (sv.stab >= 0 && sv.stab <= 10) S.stab = sv.stab; if (sv.ver >= 2 && sv.speed >= 0 && sv.speed <= 1) S.speed = sv.speed;
+    if (TOOLS[sv.tool]) S.tool = sv.tool; if (NOZ[sv.noz]) S.noz = sv.noz; Object.keys(VARS).forEach(k => { const v = sv.variant && sv.variant[k]; if (VARS[k][v]) S.variant[k] = v; }); if (sv.ver >= 2 && normHex(sv.color)) S.color = normHex(sv.color); if (sv.alpha >= .05 && sv.alpha <= 1) S.alpha = sv.alpha; if (sv.stab >= 0 && sv.stab <= 10) S.stab = (sv.ver < 4 && sv.stab === 3) ? 1 : sv.stab;   /* city v59: bawaan stabilizer 3 -> 1 (goresan tidak tertinggal jauh di belakang jari) */ if (sv.ver >= 2 && sv.speed >= 0 && sv.speed <= 1) S.speed = sv.speed;
     Object.keys(S.sizes).forEach(k => { const v = sv.ver >= 3 && sv.sizes && sv.sizes[k], R = k.indexOf('pilox:') === 0 ? NOZ[k.slice(6)] : TOOLS[k]; if (v >= R.min && v <= R.max) S.sizes[k] = v; }); if (Array.isArray(sv.recent)) S.recent = sv.recent.map(normHex).filter(Boolean).slice(0, 10); } } catch (e) { }
   S.size = S.sizes[sk()]; S.range = range;
-  S.save = () => { try { localStorage.setItem('fvck.gx3', JSON.stringify({ ver: 3, tool: S.tool, noz: S.noz, variant: S.variant, color: S.color, alpha: S.alpha, stab: S.stab, speed: S.speed, sizes: S.sizes, recent: S.recent })); } catch (e) { } };
+  S.save = () => { try { localStorage.setItem('fvck.gx3', JSON.stringify({ ver: 4, tool: S.tool, noz: S.noz, variant: S.variant, color: S.color, alpha: S.alpha, stab: S.stab, speed: S.speed, sizes: S.sizes, recent: S.recent })); } catch (e) { } };
   S.setTool = t => { if (!TOOLS[t]) return; S.tool = t; S.size = S.sizes[sk()]; S.save(); };
   S.setNoz = n => { if (!NOZ[n]) return; S.noz = n; S.tool = 'pilox'; S.size = S.sizes[sk()]; S.save(); };
-  S.retarget = sf => { if (o.wall && o.wall !== sf.wall) { o.wall.preview = null; if (o.wall.touch) o.wall.touch(); } o.wall = sf.wall; o.W = W = sf.W; o.H = H = sf.H; o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); }); };
+  S.retarget = sf => { if (o.wall && o.wall !== sf.wall) { o.wall.preview = null; o.wall.previewHas = null; if (o.wall.touch) o.wall.touch(); } o.wall = sf.wall; o.W = W = sf.W; o.H = H = sf.H; o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); }); o.wall.previewHas = () => S.strokes.some(s => s.tool === 'hapus'); };
   S.setVariant = v => { if (VARS[S.tool] && VARS[S.tool][v]) { S.variant[S.tool] = v; S.save(); } };
   let tm = 0;                                             // penghapus: segarkan lukisan lama di tembok (dibatasi ~12x/dtk)
   const refresh = () => { if (!tm && o.wall.touch) tm = setTimeout(() => { tm = 0; o.wall.touch(); }, 80); };
-  o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); });
+  o.wall.preview = g => S.strokes.forEach(s => { if (s.tool === 'hapus') drawStroke(g, s, 0); }); o.wall.previewHas = () => S.strokes.some(s => s.tool === 'hapus');
   S.setSize = v => { const T = range(); S.size = Math.max(T.min, Math.min(T.max, Math.round(v * 10) / 10)); S.sizes[sk()] = S.size; S.save(); };
   S.setAlpha = v => { S.alpha = Math.max(.05, Math.min(1, v)); S.save(); };
   S.setStab = v => { S.stab = Math.max(0, Math.min(10, Math.round(v))); S.save(); };

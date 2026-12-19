@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=4';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=5';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -73,9 +73,11 @@ export function createGraffitiVR(C,surfaces){
     }
     return best;
   }
+  /* v59: gambar ulang tembok paling banyak 1x per frame layar (dulu tiap gerakan jari = repaint penuh + unggah tekstur besar -> terasa delay) */
+  let livePending=null;
   function drawLive(){
-    if(active&&active.tex)active.tex.needsUpdate=true;
-    if(active&&C.repaintArtwork)C.repaintArtwork(active);
+    if(!active)return;if(livePending===active)return;livePending=active;
+    requestAnimationFrame(()=>{const s=livePending;livePending=null;if(!s)return;if(C.repaintArtwork)C.repaintArtwork(s);else if(s.tex)s.tex.needsUpdate=true;});
   }
   function ensureLive(sf){
     if(!sf.liveCanvas){

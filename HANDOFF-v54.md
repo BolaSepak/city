@@ -94,3 +94,11 @@
   - Sekarang `ry = atan2(pintu - stand)`, dirapikan ke kelipatan 90°.
   - Hasil uji: 11 dari 12 stand menghadap pintu toko terdekat. Satu sisanya (stand-9) menghadap pintu toko asalnya, sedangkan pintu toko lain kebetulan lebih dekat.
 - Cache titik naik ke `ftr.city.stands.v5`. Versi: city.js?v=82, city-stands v8, SW v58.
+
+## v59: grafiti delay + karakter tembus kamera
+- Karakter tembus kamera: `update()` dulu memunculkan lagi karakter tiap frame selama mode grafiti/stiker (`fpHide` false saat FTTRArt.on). Akibatnya saat kamera grafiti maju, kepala karakter terlihat di depan kamera. Sekarang selama FTTRArt.on karakter tetap disembunyikan.
+- Delay grafiti:
+  - Stabilizer bawaan di city 3 → 1. Dengan stabilizer 3, ujung goresan hanya mengejar sekitar 22% jarak jari per gerakan, jadi garis tertinggal jauh di belakang jari. Simpanan lama ver<4 dengan nilai 3 ikut diubah ke 1. Nilai bisa diatur lagi lewat tombol Stabilizer.
+  - Repaint tembok dibatasi 1x per frame layar (rAF, `drawLive`).
+  - Lapisan karya v38 di-cache (`s.v38Dirty`); preview penghapus digambar di salinan.
+- Versi: city.js?v=83, art.js?v=13, graffiti-vr v8, spray v5, SW v59.
