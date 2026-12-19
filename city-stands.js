@@ -23,21 +23,30 @@ export function createStands(c) {
   const HK = createHangerKit({ THREE: T });
 
   const KIND = { pre: { label: 'PRE ORDER', bg: '#111111', fg: '#ffca1f' }, ready: { label: 'READY STOCK', bg: '#ffca1f', fg: '#111111' } };
+  /* atap miring (terpal/kanopi): dari belakang (z0, y0) ke depan (z1, y1), selebar w; tiang depan di kedua sisi */
+  function awning(g, mat, w, x, z0, y0, z1, y1, poles, col) {
+    const L = Math.hypot(z1 - z0, y1 - y0), a = new T.Mesh(new T.PlaneGeometry(w, L), mat); a.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2); a.rotation.x = -Math.PI / 2 + Math.atan2(y0 - y1, z1 - z0); a.castShadow = true; a.receiveShadow = true; g.add(a);
+    const val = new T.Mesh(new T.PlaneGeometry(w, .22), mat); val.position.set(x, y1 - .11, z1); val.castShadow = true; g.add(val);   // rumbai depan
+    if (poles) [-w / 2 + .06, w / 2 - .06].forEach(px => cyl(g, .035, y1, col || '#e6e6e6', x + px, y1 / 2, z1 - .04));
+    return a;
+  }
   /* bentuk stand (menghadap +z lokal). Kaos digantung di RAK GAME (city-hanger.js: rel besi + tiang + hanger + kaos 3D) di posisi `rack` */
   const SHAPES = [
     function kiosk(g, K) {      // kios kayu beratap garis, rak game di depan meja
       const Z = -.55; box(g, 3.2, .9, 1.1, '#8a5a34', 0, .45, Z); box(g, 3.3, .08, 1.2, '#f3eadb', 0, .94, Z);
       [[-1.55, Z - .55], [1.55, Z - .55], [-1.55, Z + .52], [1.55, Z + .52]].forEach(([x, z]) => box(g, .09, 2.5, .09, '#5a3a22', x, 1.25, z));
-      const aw = new T.Mesh(new T.PlaneGeometry(3.6, 1.6), stripes(K.bg, '#fffdf3')); aw.rotation.x = -Math.PI / 2 + .35; aw.position.set(0, 2.55, Z + .15); aw.castShadow = true; g.add(aw);
+      awning(g, stripes(K.bg, '#fffdf3'), 3.8, 0, Z - .6, 2.75, 1.3, 2.4, true, '#5a3a22');   // atap garis menaungi meja + rak
       box(g, 3.2, 1.6, .06, '#6b4a2e', 0, 1.75, Z - .6);
-      sign(g, 'FVCKTHERULES · ' + K.label, K.bg, K.fg, 3, .42, 0, 2.95, Z + .85);
+      sign(g, 'FVCKTHERULES · ' + K.label, K.bg, K.fg, 3, .42, 0, 3.0, Z - .55);
       return { rack: { x: 0, z: .75, n: 4 }, w: 3.6, d: 2.5 };
     },
     function cart(g, K) {       // gerobak beroda + rak game di sampingnya
       const Z = -.55; box(g, 2.4, .12, .8, '#222', 0, .55, Z); [-1, 1].forEach(x => [-.33, .33].forEach(z => { const w = cyl(g, .18, .08, '#111', x, .2, Z + z); w.rotation.x = Math.PI / 2; }));
       box(g, 2.2, .4, .6, '#f3eadb', 0, .81, Z); sign(g, K.label, K.bg, K.fg, 1.6, .32, 0, .81, Z + .31);
-      const flag = new T.Mesh(new T.PlaneGeometry(.7, .45), new T.MeshBasicMaterial({ map: signTex('FVCK', K.bg, K.fg, 256, 160), side: T.DoubleSide })); flag.position.set(1.45, 2.3, Z); flag.userData.noMerge = flag.userData.noMergeHard = true; g.add(flag); cyl(g, .02, 1.9, '#cfcfcf', 1.1, 1.55, Z);
-      return { rack: { x: 0, z: .45, n: 3 }, w: 3, d: 2.1 };
+      const flag = new T.Mesh(new T.PlaneGeometry(.7, .45), new T.MeshBasicMaterial({ map: signTex('FVCK', K.bg, K.fg, 256, 160), side: T.DoubleSide })); flag.position.set(1.15, 3.05, Z - .45); flag.userData.noMerge = flag.userData.noMergeHard = true; g.add(flag); cyl(g, .02, .7, '#cfcfcf', .78, 3.0, Z - .45);
+      [-1.45, 1.45].forEach(x => cyl(g, .035, 2.7, '#cfcfcf', x, 1.35, Z - .45));
+      awning(g, stripes(K.bg === '#111111' ? '#2d2d2d' : '#ffca1f', '#fffdf3', 6), 3.0, 0, Z - .45, 2.7, .95, 2.4, true, '#cfcfcf');   // terpal miring menaungi gerobak + rak
+      return { rack: { x: 0, z: .45, n: 3 }, w: 3.1, d: 2.2 };
     },
     function tent(g, K) {       // tenda kanopi lipat, rak game di bawah tenda
       [[-1.5, -1.2], [1.5, -1.2], [-1.5, 1.2], [1.5, 1.2]].forEach(([x, z]) => cyl(g, .04, 2.3, '#e6e6e6', x, 1.15, z));
@@ -58,12 +67,14 @@ export function createStands(c) {
       box(g, 4, 1.7, 1.9, body, 0, 1.25, Z); box(g, 1.1, 1.1, 1.9, body, 2.4, .95, Z); box(g, .05, .6, 1.5, '#9fd0d8', 2.96, 1.2, Z);
       [-1.3, 1.3, 2.3].forEach(x => [-.85, .85].forEach(z => { const w = cyl(g, .32, .22, '#111', x, .32, Z + z); w.rotation.x = Math.PI / 2; }));
       box(g, 2.6, 1.3, .04, '#fffdf3', -.3, 1.3, Z + .96);
-      sign(g, 'FVCK VAN · ' + K.label, K.bg, K.fg, 3.4, .42, -.2, 2.35, Z + .97);
+      sign(g, 'FVCK VAN · ' + K.label, K.bg, K.fg, 3.4, .42, -.2, 1.85, Z + .97);
+      box(g, 3.9, .1, .12, '#cfcfcf', -.3, 2.45, Z + .95); awning(g, stripes(K.bg, '#fffdf3', 10), 3.9, -.3, Z + .95, 2.5, 1.5, 2.35, true, '#cfcfcf');   // awning samping van
       return { rack: { x: -.3, z: .85, n: 4 }, w: 5.4, d: 3.2 };
     },
     function umbrella(g, K) {   // lapak payung: meja lipat + payung besar + rak game kecil (muat di trotoar sempit)
       const X = -.95; box(g, 1.2, .06, .7, '#f3eadb', X, .75, 0); [[-.55, -.3], [.55, -.3], [-.55, .3], [.55, .3]].forEach(([x, z]) => cyl(g, .025, .75, '#444', X + x, .38, z));
-      cyl(g, .03, 2.4, '#ddd', X, 1.2, 0); const um = new T.Mesh(new T.ConeGeometry(1.15, .45, 8, 1, true), stripes(K.bg, '#fffdf3', 8)); um.position.set(X, 2.45, 0); um.castShadow = true; g.add(um);
+      cyl(g, .04, 2.75, '#ddd', -.15, 1.38, -.55); const um = new T.Mesh(new T.ConeGeometry(2.0, .55, 10, 1, true), stripes(K.bg, '#fffdf3', 10)); um.position.set(-.15, 2.78, -.1); um.castShadow = true; g.add(um);   // payung besar menaungi meja + rak
+      const ub = new T.Mesh(new T.CylinderGeometry(.02, .02, .55, 6), mat('#ddd')); ub.position.set(-.15, 2.6, -.32); ub.rotation.x = .9; g.add(ub);
       sign(g, K.label, K.bg, K.fg, 1.1, .28, X, .55, .37);
       return { rack: { x: .62, z: 0, n: 2 }, w: 3.2, d: 1.6 };
     }
@@ -97,7 +108,7 @@ export function createStands(c) {
     const cand = [], doors = c.places.filter(p => p.kind === 'building' && p.fx != null && !['billboard', 'busstop'].includes(p.id) && !/^dock-|^stadium/.test(p.id));
     for (const p of doors) {
       const ox = p.fx - p.x, oz = p.fz - p.z, L = Math.hypot(ox, oz) || 1, nx = ox / L, nz = oz / L;
-      for (const r of [3.5, 5, 6.5, 8.5]) for (let k = 0; k < 12; k++) {
+      for (const r of [3.5, 5, 6.5, 8.5, 11]) for (let k = 0; k < 12; k++) {
         const a = k / 12 * Math.PI * 2, x = p.fx + Math.cos(a) * r, z = p.fz + Math.sin(a) * r;
         const rd = c.roadDist(x, z), ry = Math.atan2(nx, nz);                               // menghadap sama dengan pintu (ke jalan)
         cand.push({ x, z, ry, p, pri: (z < -72 ? 60 : 0) + (p.id === 'fttr' ? -40 : 0) + Math.hypot(x - 13, z + 31) * .03 + rnd() * 6 + (rd > 6 ? 3 : 0) });
@@ -105,20 +116,21 @@ export function createStands(c) {
     }
     cand.sort((a, b) => a.pri - b.pri); const out = [];
     const ok = (q, w, d) => !out.some(o => Math.hypot(o.x - q.x, o.z - q.z) < 30) && !rectHit(q.x, q.z, w, d, q.ry, .25) && !c.places.some(p => p.fx != null && Math.hypot(p.fx - q.x, p.fz - q.z) < 2.6) && floorFree(q.x, q.z, w, d, q.ry);
-    let n = 0, m = 0;
+    /* campuran bentuk merata: tiap titik dicoba bentuk yang paling jarang dipakai dulu (ukuran tapak per bentuk), baru yang lain */
+    const FOOT = { 0: [3.8, 2.7], 1: [3.2, 2.3], 2: [3.6, 3.0], 3: [4.6, 2.5], 4: [5.6, 3.4], 5: [3.4, 1.9] }, used = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     for (const q of cand) {
       if (out.length >= maxN) break;
-      if (ok(q, 5.2, 3.2)) { q.shape = [0, 2, 3, 4, 1][n++ % 5]; out.push(q); }
-      else if (ok(q, 3.2, 2.1)) { q.shape = m++ % 2 ? 1 : 5; out.push(q); }                               // trotoar sempit kota: gerobak rak saja muat
+      const order = Object.keys(FOOT).map(Number).sort((a, b) => used[a] - used[b] || (FOOT[b][0] * FOOT[b][1]) - (FOOT[a][0] * FOOT[a][1]));
+      for (const sh of order) { if (ok(q, FOOT[sh][0], FOOT[sh][1])) { q.shape = sh; used[sh]++; out.push(q); break; } }
     }
     SPH = INST = null; return out;
   }
 
   function build() {
     /* hasil pencarian titik disimpan (deterministik), jadi kunjungan berikutnya tidak menghitung ulang (hemat ~1 dtk di HP) */
-    const KEY = 'ftr.city.stands.v2:' + c.places.length; let spots = null;
+    const KEY = 'ftr.city.stands.v3:' + c.places.length; let spots = null;
     try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(j) && j.length) spots = j; } catch (e) { }
-    if (!spots) { spots = chooseSpots(c.max || 10).map(q => ({ x: +q.x.toFixed(2), z: +q.z.toFixed(2), ry: +q.ry.toFixed(4), shape: q.shape })); try { localStorage.setItem(KEY, JSON.stringify(spots)); } catch (e) { } }
+    if (!spots) { spots = chooseSpots(c.max || 12).map(q => ({ x: +q.x.toFixed(2), z: +q.z.toFixed(2), ry: +q.ry.toFixed(4), shape: q.shape })); try { localStorage.setItem(KEY, JSON.stringify(spots)); } catch (e) { } }
     spots.forEach((q, i) => {
       const kind = i % 2 ? 'ready' : 'pre', K = KIND[kind], g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.ry; G.add(g);
       const shape = SHAPES[q.shape != null ? q.shape : i % SHAPES.length], info = shape(g, K), hit = new T.Mesh(new T.BoxGeometry(info.w, 1.05, info.d), new T.MeshBasicMaterial({ visible: false })); hit.position.y = .52;   // hanya badan bawah: kaos di atasnya tetap kena ketuk duluan g.add(hit);

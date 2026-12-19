@@ -69,3 +69,14 @@
   - Ketuk kaos membuka detail produk.
   - Cache titik stand naik ke v2, karena footprint stand ikut membesar.
 - Versi: city.js?v=79, SW v55.
+
+## v56: semua stand beratap
+- Fungsi `awning()` membuat atap miring berumbai dengan tiang depan.
+- Atap tiap bentuk:
+  - Kios: atap garis menaungi meja dan rak.
+  - Gerobak: terpal miring.
+  - Van: awning samping dari atap van.
+  - Lapak payung: payung besar (radius 2 m) menaungi meja dan rak.
+  - Tenda dan kontainer sudah beratap dari awal.
+- Bentuk stand dicampur merata: tiap titik mencoba bentuk yang paling jarang dipakai dulu, dengan ukuran tapak per bentuk. Hasilnya 12 stand: 2 kios, 2 tenda, 2 kontainer, 1 van, 3 gerobak, 2 lapak payung. Cache titik naik ke `ftr.city.stands.v3`.
+- Versi: city.js?v=80, city-stands v6, SW v56.
