@@ -88,3 +88,9 @@
   - Matahari: posisinya mengikuti pemain dan kini dikunci ke grid texel di ruang cahaya (`sunFollow`), jadi tepi bayangan tidak berkedip/"berenang".
   - Resolusi adaptif diberi jeda: turun setelah 2 kali berturut-turut < 28 fps, naik setelah 4 kali berturut-turut > 56 fps, dengan jendela ukur 2 dtk. Dulu resolusi bisa naik-turun terus, dan tiap perubahan bikin layar tersentak.
 - Versi: city.js?v=81, city-stands v7, SW v57.
+
+## v58: stand menghadap toko
+- Koreksi v57. Permintaan "yang depan toko hadapnya ke toko" artinya stand harus MENGHADAP pintu toko di dekatnya, bukan ke jalan.
+  - Sekarang `ry = atan2(pintu - stand)`, dirapikan ke kelipatan 90°.
+  - Hasil uji: 11 dari 12 stand menghadap pintu toko terdekat. Satu sisanya (stand-9) menghadap pintu toko asalnya, sedangkan pintu toko lain kebetulan lebih dekat.
+- Cache titik naik ke `ftr.city.stands.v5`. Versi: city.js?v=82, city-stands v8, SW v58.
