@@ -655,8 +655,10 @@ function createPlayer(){
 async function loadGameV38Avatar(){
   const p=player;if(!p)return;
   try{
-    const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-    const gltf=await new GLTFLoader().loadAsync('https://game.fucktherules.my.id/assets/player.glb?v=38');
+    /* model dioptimasi (0,96 MB, meshopt + kuantisasi + WebP) disimpan di city sendiri; perlu dekoder meshopt */
+    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js')]);
+    const ldr=new GLTFLoader();ldr.setMeshoptDecoder(MeshoptDecoder);
+    const gltf=await ldr.loadAsync('assets/player.glb?v=39');
     if(player!==p)return;
     const root=gltf.scene;
     root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;});
