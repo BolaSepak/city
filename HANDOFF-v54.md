@@ -80,3 +80,11 @@
   - Tenda dan kontainer sudah beratap dari awal.
 - Bentuk stand dicampur merata: tiap titik mencoba bentuk yang paling jarang dipakai dulu, dengan ukuran tapak per bentuk. Hasilnya 12 stand: 2 kios, 2 tenda, 2 kontainer, 1 van, 3 gerobak, 2 lapak payung. Cache titik naik ke `ftr.city.stands.v3`.
 - Versi: city.js?v=80, city-stands v6, SW v56.
+
+## v57: arah stand + getaran saat berjalan
+- Stand menghadap JALAN terdekat. Dicek dengan 16 arah roadDist, lalu dirapikan ke kelipatan 90°. Dulu arah stand mengikuti pintu toko, sehingga sebagian menghadap ke toko. Cache titik naik ke `ftr.city.stands.v4`. Hasil uji: 12 dari 12 stand menghadap jalan.
+- Getaran saat berjalan:
+  - Bayangan: di HP peta bayangan dulu digambar ulang tiap 2–3 frame, sehingga bayangan karakter tertinggal dan terlihat bergetar. Sekarang selama pemain/kamera bergerak, bayangan digambar tiap frame; penghematan hanya saat diam.
+  - Matahari: posisinya mengikuti pemain dan kini dikunci ke grid texel di ruang cahaya (`sunFollow`), jadi tepi bayangan tidak berkedip/"berenang".
+  - Resolusi adaptif diberi jeda: turun setelah 2 kali berturut-turut < 28 fps, naik setelah 4 kali berturut-turut > 56 fps, dengan jendela ukur 2 dtk. Dulu resolusi bisa naik-turun terus, dan tiap perubahan bikin layar tersentak.
+- Versi: city.js?v=81, city-stands v7, SW v57.

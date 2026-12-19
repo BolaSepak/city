@@ -110,7 +110,9 @@ export function createStands(c) {
       const ox = p.fx - p.x, oz = p.fz - p.z, L = Math.hypot(ox, oz) || 1, nx = ox / L, nz = oz / L;
       for (const r of [3.5, 5, 6.5, 8.5, 11]) for (let k = 0; k < 12; k++) {
         const a = k / 12 * Math.PI * 2, x = p.fx + Math.cos(a) * r, z = p.fz + Math.sin(a) * r;
-        const rd = c.roadDist(x, z), ry = Math.atan2(nx, nz);                               // menghadap sama dengan pintu (ke jalan)
+        const rd = c.roadDist(x, z); let ry = Math.atan2(nx, nz), best = 1e9;                  // v57: depan stand menghadap JALAN terdekat (tempat orang lewat), bukan ke toko
+        for (let a2 = 0; a2 < 16; a2++) { const t = a2 / 16 * Math.PI * 2, dx = Math.sin(t), dz = Math.cos(t), v = c.roadDist(x + dx * 3, z + dz * 3) + c.roadDist(x + dx * 6, z + dz * 6) * .5; if (v < best - 1e-3) { best = v; ry = t; } }
+        { const q4 = Math.round(ry / (Math.PI / 2)) * (Math.PI / 2); if (Math.abs(ry - q4) < .35) ry = q4; }   // jalan kota lurus: rapikan ke kelipatan 90 derajat
         cand.push({ x, z, ry, p, pri: (z < -72 ? 60 : 0) + (p.id === 'fttr' ? -40 : 0) + Math.hypot(x - 13, z + 31) * .03 + rnd() * 6 + (rd > 6 ? 3 : 0) });
       }
     }
@@ -128,7 +130,7 @@ export function createStands(c) {
 
   function build() {
     /* hasil pencarian titik disimpan (deterministik), jadi kunjungan berikutnya tidak menghitung ulang (hemat ~1 dtk di HP) */
-    const KEY = 'ftr.city.stands.v3:' + c.places.length; let spots = null;
+    const KEY = 'ftr.city.stands.v4:' + c.places.length; let spots = null;
     try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(j) && j.length) spots = j; } catch (e) { }
     if (!spots) { spots = chooseSpots(c.max || 12).map(q => ({ x: +q.x.toFixed(2), z: +q.z.toFixed(2), ry: +q.ry.toFixed(4), shape: q.shape })); try { localStorage.setItem(KEY, JSON.stringify(spots)); } catch (e) { } }
     spots.forEach((q, i) => {
