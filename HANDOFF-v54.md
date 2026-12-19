@@ -59,3 +59,13 @@
 
 ## Versi
 - city.js?v=78, art.js?v=12, city-gamehud.js?v=5 dan .css?v=4, city-sticker v2, city-stands v4, SW ftr-city-shell-v54.
+
+## v55: kaos 3D seperti game
+- city-hanger.js (baru) = salinan kode hanger + kaos 3D dari game.js: shirtParts, hangerGeo, buildHGeo, plainMat, drawTag, drawArtwork, drawFull, makeFull, dropFull, makeCut, loadPhoto, dan photoTick sebagai `tick`.
+  - Rak game: rel besi setinggi 1,98 m, tiang 2 m, kaki. Jarak antar hanger 0,8 m, skala kaos 1,3.
+  - Kaos bergoyang pelan (`sway`).
+  - Tekstur desain penuh hanya untuk sekitar 12 kaos terdekat dalam radius 8 m.
+- city-stands.js v5: semua bentuk stand kini memakai rak game (kios, gerobak, tenda, kontainer, van: 3–4 hanger; lapak payung: 2 hanger).
+  - Ketuk kaos membuka detail produk.
+  - Cache titik stand naik ke v2, karena footprint stand ikut membesar.
+- Versi: city.js?v=79, SW v55.
