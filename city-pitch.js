@@ -50,10 +50,10 @@ export function createPitch(c) {
   goal(MOUTH, BACK); goal(-MOUTH, -BACK);
   // ---------- kiper robot (gawang penalti), hanya miring ----------
   const keeper = new T.Group(); box(.3, 1.0, .5, 0x1f4fd8, 0, 1.0, 0, keeper); box(.3, .34, .34, 0xe8c9a0, 0, 1.75, 0, keeper); box(.22, .22, .22, 0x111111, 0, 1.0, -.45, keeper); box(.22, .22, .22, 0x111111, 0, 1.0, .45, keeper); box(.26, .8, .4, 0x1f4fd8, 0, .4, 0, keeper);
-  const lean = new T.Group(); lean.position.set(MOUTH + .35, 0, 0); lean.add(keeper); g.add(lean);
+  const lean = new T.Group(); lean.userData.noMerge = true; lean.position.set(MOUTH + .35, 0, 0); lean.add(keeper); g.add(lean);
   // ---------- bola (tekstur sama dengan game) ----------
   const ballTex = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const t = cv.getContext('2d'); t.fillStyle = '#f2f2f2'; t.fillRect(0, 0, 128, 64); t.fillStyle = '#111'; for (let i = 0; i < 6; i++) { t.beginPath(); t.arc(10 + i * 22, 14 + (i % 2) * 30, 9, 0, 7); t.fill(); } const x = new T.CanvasTexture(cv); x.colorSpace = T.SRGBColorSpace; x.wrapS = x.wrapT = T.RepeatWrapping; return x; })();
-  const ballM = new T.Mesh(new T.SphereGeometry(.18, 18, 14), mat(0xffffff, { map: ballTex })); ballM.castShadow = true; g.add(ballM);
+  const ballM = new T.Mesh(new T.SphereGeometry(.18, 18, 14), mat(0xffffff, { map: ballTex })); ballM.castShadow = true; ballM.userData.noMerge = ballM.userData.noMergeHard = true; g.add(ballM);
   // ---------- pagar besi keliling + gerbang menghadap jalan ----------
   const FU = L / 2 + .55, FV = WD / 2 + .55, FH = 2.2, GATE = 2.2;
   const sideToRoad = c.roadDist ? (c.roadDist(CX, CZ + FV + 2) < c.roadDist(CX, CZ - FV - 2) ? 1 : -1) : 1;
