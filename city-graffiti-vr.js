@@ -94,6 +94,8 @@ export function createGraffitiVR(C,surfaces){
       preview:null,
       touch:()=>{if(C.repaintArtwork)C.repaintArtwork(sf);},
       async submit(kind,box,blob){
+        /* v62: server dinding bersama (terlihat semua pemain); ditolak server = galat, tak terjangkau = simpan lokal */
+        if(C.share){const j=await C.share(sf,kind,box,blob);if(j)return {...j,editor:'v38',x:box.x,y:box.y,w:box.w,h:box.h};if(C.toast)C.toast('Server grafiti tidak terjangkau; disimpan lokal.');return {id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),seq:Date.now(),kind,editor:'v38',x:box.x,y:box.y,w:box.w,h:box.h};}
         const img=await toDataURL(blob);
         const base=C.api&&C.api();
         if(base){
@@ -112,7 +114,8 @@ export function createGraffitiVR(C,surfaces){
       },
       async addLocal(meta,blob){
         const data=await toDataURL(blob);
-        const work={...meta,editor:'v38',surface:sf.id,owner:(C.profile&&C.profile.name)||'Visitor',at:new Date().toISOString()};
+        const srv=!String(meta.id).startsWith('L');
+        const work={...meta,...(srv&&C.share?{srv:1,mine:Date.now(),surfaceW:sf.cw,surfaceH:sf.ch}:{}),editor:'v38',surface:sf.id,owner:(C.profile&&C.profile.name)||'Visitor',at:new Date().toISOString()};
         if(C.addV38Work)C.addV38Work(sf,work,data,imgs);
       },
       async sync(){return true;}

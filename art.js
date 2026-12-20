@@ -1,5 +1,6 @@
 /* FVCKTHERULES CITY street art: Sticker Zone (tiang + papan komunitas) dan Graffiti Zone (tembok khusus).
-   Karya disimpan di server kota (/api/art) bila FTTR_CITY_API di config.js terisi; jika tidak, tersimpan lokal di perangkat. */
+   v62: karya disimpan di server dinding bersama (fvck-wall, sama dengan game; id dinding "k-<id permukaan>") sehingga terlihat semua pemain.
+   Bila server tak terjangkau, karya tersimpan lokal di perangkat (seperti sebelumnya). */
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s);
@@ -15,6 +16,36 @@ const ADB=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((ok,no)=>{try{
     async bySurface(id){try{await migrate();return await tx('readonly',st=>st.index('surface').getAll(id))||[];}catch(e){return LS('fttr.city.art.v38.local',[]).filter(w=>w.surface===id);}}
   };})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- v62: server dinding bersama ---------- */
+const WALL_API='https://fvck-wall.gooletok.workers.dev';
+const wid=s=>'k-'+String(s.id).toLowerCase().replace(/[^a-z0-9_-]/g,'_').slice(0,60);
+const devId=()=>{let d='';try{d=localStorage.getItem('fvck.dev')||'';}catch{}if(!/^[A-Za-z0-9-]{8,48}$/.test(d)){d=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('fvck.dev',d);}catch{}}return d;};
+const WERR={400:'Gambar tidak valid.',403:'Perangkat diblokir.',404:'Dinding tidak dikenal.',409:'Dinding penuh.',413:'Gambar terlalu besar.',415:'Format harus PNG/WEBP.',423:'Dinding sedang dikunci admin.',429:'Terlalu sering, tunggu sebentar.'};
+/* kirim satu lapisan (satuan = piksel kanvas permukaan). Hasil {id,seq,status}; null = server tak terjangkau (simpan lokal); galat = ditolak server */
+async function shareSubmit(s,kind,box,blob){
+  const png=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(blob);});
+  let r,j;
+  try{r=await fetch(WALL_API+'/v1/walls/'+wid(s)+'/pieces',{method:'POST',headers:{'Content-Type':'application/json','X-Device':devId()},body:JSON.stringify({kind,x:+box.x.toFixed(2),y:+box.y.toFixed(2),w:+box.w.toFixed(2),h:+box.h.toFixed(2),rot:Math.round(box.rot||0),png})});j=await r.json().catch(()=>({}));}
+  catch{return null;}
+  if(!r.ok){const e=new Error(WERR[r.status]||j.error||('Ditolak server: '+r.status));e.status=r.status;e.retryMs=j.retryMs||(r.status===429?10000:0);throw e;}
+  setTimeout(()=>syncSurf(s,true),1500);
+  return j;
+}
+/* ambil daftar lapisan server sebuah permukaan; lapisan yang dibuang server (dihapus admin / tertutup total) ikut dilepas */
+async function syncSurf(s,fresh){
+  if(s.syncing)return;s.syncing=true;
+  try{
+    const r=await fetch(WALL_API+'/v1/walls/'+wid(s)+'/manifest?rev='+(fresh?0:(s.rev||0))+(fresh?'&_='+Date.now():''));if(!r.ok)return;
+    const j=await r.json();if(j.same&&!fresh)return;s.rev=j.rev;
+    const have=new Set();
+    for(const a of j.pieces||[]){const id=a[1];have.add(id);
+      addV38Work(s,{id,seq:a[0],kind:a[2],x:a[3],y:a[4],w:a[5],h:a[6],rot:a[7],at:new Date(a[8]||0).toISOString(),editor:'v38',surface:s.id,surfaceW:s.cw,surfaceH:s.ch,srv:1},WALL_API+'/v1/img/'+id);}
+    const now=Date.now(),before=s.v38Works.length;
+    s.v38Works=s.v38Works.filter(w=>!w.srv||have.has(w.id)||(w.mine&&now-w.mine<45000));
+    if(s.v38Works.length!==before){s.v38Dirty=true;paint(s);}
+  }catch{}finally{s.syncing=false;}
+}
+let lastSync=0;
 const guest=(()=>{let g=localStorage.getItem('fttr.city.guest');if(!g){g=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('fttr.city.guest',g);}return g;})();
 let sAcc=0,C=null,T=null,cur=null,sel=null,pend=null,lastPost=0,acc=0,prompt=null,ui=null,crop=null,gr=null,vr=null,stkOpen=false;
 const SURF=new Map(),IMG=new Map(),street={on:false,p:0,dir:0,from:null,to:null};
@@ -261,7 +292,7 @@ function addV38Work(s,w,src,imgs){
   s.v38Works.push(item);s.v38Dirty=true;
   const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{s.v38Dirty=true;paint(s);};im.onerror=()=>{if(imgs)imgs.delete(item.id);};im.src=src||w.src||w.img||'';
   IMG.set(item.id,im);if(imgs)imgs.set(item.id,im);
-  if(src&&src.startsWith('data:image/'))ADB.put({...item,img:src}).then(ok=>{if(!ok&&C&&C.toast)C.toast('Penyimpanan HP penuh: karya hanya tampil sampai halaman ditutup.');});
+  if(src&&src.startsWith('data:image/')&&!item.srv)ADB.put({...item,img:src}).then(ok=>{if(!ok&&C&&C.toast)C.toast('Penyimpanan HP penuh: karya hanya tampil sampai halaman ditutup.');});
 }
 function addWork(s,w){
   if(w.editor==='v38'||w.kind==='erase'){addV38Work(s,w,w.src);return;}
@@ -284,6 +315,7 @@ async function loadSurf(s){
       list.push({...w,x:(Number(w.x)||0)*k+g.off*PXM,w:(Number(w.w)||0)*k,surfaceW:s.W,src:w.src||(a&&w.url?a+w.url:w.img)});}
   }
   list.sort((p,q)=>String(p.at||p.seq||'').localeCompare(String(q.at||q.seq||''))).forEach(w=>addWork(s,{...w,src:w.src||(a&&w.url?a+w.url:w.img)}));paint(s);
+  syncSurf(s);
 }
 
 /* ---------- kamera street-level ---------- */
@@ -295,10 +327,10 @@ function enter(s){
   const pos=new T.Vector3(s.x+s.nx*14,s.cy-.2*visH,s.z+s.nz*14),o=cam.clone();o.position.copy(pos);o.lookAt(pos.x-s.nx,pos.y,pos.z-s.nz);o.updateMatrixWorld();
   street.from={p:cam.position.clone(),q:cam.quaternion.clone(),z:cam.zoom};street.to={p:pos,q:o.quaternion.clone(),z:zoom};street.on=true;document.body.classList.add('street-art');street.dir=1;street.p=0;C.getPlayer().visible=false;openUI(s);}
 async function enterGraffiti(s){
-  if(street.on)return;street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
+  if(street.on)return;try{window.ftrEvent&&window.ftrEvent('grafiti','kota');}catch{}street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=8');
-    vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
+    const m=await import('./city-graffiti-vr.js?v=9');
+    vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
     if(!vr.enter(s)){street.on=false;vr=null;cur=null;}
@@ -316,29 +348,21 @@ function stickerWall(s,rx,ry,K){
   return {
     drawInto(ctx,x0,y0,ww,wh,cw,ch){ctx.drawImage(s.cv,rx,ry,ww/K,wh/K,0,0,cw,ch);},   // permukaan apa adanya: dasar + semua stiker yang sudah tertempel
     async submit(kind,box,blob){
-      const img=await rd(blob),c=conv(box),a=api();
-      if(a){
-        let r=null,j=null;
-        try{
-          r=await fetch(a+'/api/art',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guest,name:(C.profile&&C.profile.name)||'Visitor',surface:s.id,kind:'sticker',editor:'v38',x:Math.round(c.x),y:Math.round(c.y),w:Math.round(c.w),h:Math.round(c.h),rot:Math.round(c.rot),surfaceW:s.cw,surfaceH:s.ch,img})});
-          j=await r.json().catch(()=>({}));
-        }catch(e){r=null;C.toast&&C.toast('Server tidak terjangkau; stiker disimpan di perangkat ini.');}
-        if(r){
-          if(!r.ok||!j.work||!j.work.id){const e=new Error(j.error==='rate_limited'?'Terlalu sering, tunggu sebentar.':j.error==='image_too_large'?'Gambar terlalu besar.':'Ditolak server: '+(j.error||r.status));if(j.error==='rate_limited')e.retryMs=10000;throw e;}
-          return {...j.work,seq:Date.now()};
-        }
-      }
+      const c=conv(box),j=await shareSubmit(s,'sticker',c,blob);   // ditolak server = galat (ditampilkan editor)
+      if(j)return j;
+      C.toast&&C.toast('Server tidak terjangkau; stiker disimpan di perangkat ini.');
       return {id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),seq:Date.now()};
     },
     async addLocal(meta,blob){
       const data=await rd(blob),c=conv(meta);
-      addV38Work(s,{id:meta.id,seq:meta.seq,kind:'sticker',editor:'v38',surface:s.id,surfaceW:s.cw,surfaceH:s.ch,x:c.x,y:c.y,w:c.w,h:c.h,rot:c.rot,owner:(C.profile&&C.profile.name)||'Visitor',at:new Date().toISOString()},data);
+      const srv=!String(meta.id).startsWith('L');
+      addV38Work(s,{id:meta.id,seq:meta.seq,kind:'sticker',editor:'v38',surface:s.id,surfaceW:s.cw,surfaceH:s.ch,x:c.x,y:c.y,w:c.w,h:c.h,rot:c.rot,...(srv?{srv:1,mine:Date.now()}:{}),owner:(C.profile&&C.profile.name)||'Visitor',at:new Date().toISOString()},data);
     },
     async sync(){return true;}
   };
 }
 async function enterSticker(s){
-  if(stkOpen||street.on)return;
+  if(stkOpen||street.on)return;try{window.ftrEvent&&window.ftrEvent('stiker','kota');}catch{}
   try{
     stkOpen=true;cur=s;if(prompt)prompt.hidden=true;
     if(!s.loaded)loadSurf(s);
@@ -355,8 +379,8 @@ function tick(dt){if(!street.on||vr&&vr.on||!street.from||cur&&cur.kind==='graff
   cam.position.lerpVectors(street.from.p,street.to.p,e);cam.quaternion.copy(street.from.q).slerp(street.to.q,e);cam.zoom=street.from.z+(street.to.z-street.from.z)*e;cam.updateProjectionMatrix();
   if(street.dir<0&&street.p<=0){street.on=false;document.body.classList.remove('street-art');C.getPlayer().visible=true;C.setFollow(true);cur=null;}}
 
-function update(dt){if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,10,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;
-  for(const s of SURF.values()){const d=s.len?segD(p.position.x,p.position.z,{x:s.ox,z:s.oz},{x:s.ox+s.ux*s.len,z:s.oz+s.uz*s.len}):Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
+function update(dt){if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,10,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;const doSync=performance.now()-lastSync>20000;if(doSync)lastSync=performance.now();
+  for(const s of SURF.values()){const d=s.len?segD(p.position.x,p.position.z,{x:s.ox,z:s.oz},{x:s.ox+s.ux*s.len,z:s.oz+s.uz*s.len}):Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);else if(doSync&&s.loaded&&d<45)syncSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
 function tap(e){if(vr&&vr.on)return;if(!cur||street.dir<0)return;if(cur.kind!=='sticker'||!sel)return;const rc=C.raycastFrom(e),h=rc.intersectObject(cur.mesh,false)[0];if(!h||!h.uv)return;const r=cur.region;
@@ -423,7 +447,7 @@ function grafOpen(slot){gr.slot=slot;gr.undo=[];const c=gr.ctx;c.clearRect(0,0,3
 async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some((v,i)=>i%4===3&&v>0);if(empty){C.toast('Karya masih kosong');return;}const img=enc(gr.cv,true);if(img.length>300000){C.toast('Karya terlalu besar');return;}
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
-if(/[?&]debug\b/.test(location.search))window.__artDbg={panels:()=>PANELS.map(q=>({id:q.id,a:q.a,b:q.b,nx:q.nx,nz:q.nz,legacy:q.legacy,len:Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z)})),active:()=>vr&&vr.activeSurface?vr.activeSurface.id:null,stk:()=>[...SURF.values()].filter(s=>s.kind==='sticker').map(s=>({id:s.id,name:s.name,x:s.x,z:s.z})),surf:()=>[...SURF.values()].filter(s=>s.kind==='graffiti').map(s=>({id:s.id,len:s.len,W:s.W}))};
+if(/[?&]debug\b/.test(location.search))window.__artDbg={panels:()=>PANELS.map(q=>({id:q.id,a:q.a,b:q.b,nx:q.nx,nz:q.nz,legacy:q.legacy,len:Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z)})),active:()=>vr&&vr.activeSurface?vr.activeSurface.id:null,stk:()=>[...SURF.values()].filter(s=>s.kind==='sticker').map(s=>({id:s.id,name:s.name,x:s.x,z:s.z})),surf:()=>[...SURF.values()].filter(s=>s.kind==='graffiti').map(s=>({id:s.id,len:s.len,W:s.W})),works:id=>{const s=SURF.get(id);return s?s.v38Works.map(w=>({id:w.id,kind:w.kind,srv:!!w.srv,x:w.x,y:w.y,w:w.w,h:w.h})):null},stkSubmit:async(id,box,blob)=>{const w=stickerWall(SURF.get(id),0,0,1),j=await w.submit('sticker',box,blob);await w.addLocal({id:j.id,seq:j.seq,...box},blob);return j;}};
 window.FTTRArt={get on(){return street.on||stkOpen;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
   init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));addFences();}};   /* v47: 5 tembok grafiti lama (S.walls) tidak dipasang lagi: kanvas grafiti = pagar panjang tepi jalan */
 })();

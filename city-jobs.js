@@ -230,6 +230,7 @@ export function createJobs(C){
   const def=DEFS.find(d=>d.id===id);if(!def)return;
   if(def.apply&&!isEmp(id)){C.toast('Profesi khusus: lamar dulu di aplikasi Phone');return;}
   if(M){C.toast('Selesaikan atau batalkan misi yang sedang berjalan dulu');return;}
+  try{window.ftrEvent&&window.ftrEvent('kerja',def.name||id);}catch{}
   if(C.isInside()){C.toast('Keluar dari gedung dulu untuk memulai misi');return;}
   if(C.needs.energy<12){C.showNotice('⚡','TERLALU LELAH','Energi terlalu rendah. Istirahat atau beli makanan/minuman dulu.');return;}
   const steps=build(def);if(steps.length<2){C.toast('Tidak ada rute tersedia, coba lagi');return;}
