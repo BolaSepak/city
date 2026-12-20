@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=26';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=27';
 import {createGuide} from './city-v38-guide.js?v=3';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7,7 +7,7 @@ const toDataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.
 
 export function createGraffitiVR(C,surfaces){
   let active=null,ctl=null,ui=null,guide=null,camera=null,oldCamera=null,oldFollow=true,oldVisible=true;
-  let camH=1.6,camY=1.6,hdir=0,yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null,cpos=null,fx=null,lastT=0;
+  let ptrs=new Map(),two=false,camH=1.6,camY=1.6,hdir=0,yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null,cpos=null,fx=null,lastT=0;
   const canvas=C.canvas,player=C.getPlayer();
   const listAll=()=>C.getSurfaces?C.getSurfaces():surfaces;
   const wallsNow=()=>{const l=listAll().filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h&&s.ux!==undefined);l.forEach(s=>{if(!s.wall)s.wall=adapterFor(s);});return l;};
@@ -220,7 +220,7 @@ export function createGraffitiVR(C,surfaces){
     oldFov=camera.fov;oldNear=camera.near;oldFar=camera.far;
     C.cancelDest&&C.cancelDest();C.setFollow(false);C.setCamera(camera);
     camera.near=.15;camera.far=260;camera.updateProjectionMatrix();
-    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;camH=camY=1.6;hdir=0;vx=vz=0;closeArmed=false;cpos=null;lastT=0;pointer=null;look=null;
+    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;ptrs.clear();two=false;camH=camY=1.6;hdir=0;vx=vz=0;closeArmed=false;cpos=null;lastT=0;pointer=null;look=null;
     if(player){player.visible=false;player.rotation.y=Math.atan2(-sf.nx,-sf.nz);}
     fx=buildFx();setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
@@ -263,13 +263,18 @@ export function createGraffitiVR(C,surfaces){
     if(!ctl)return false;
     canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
     if(guide&&guide.down(e))return true;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size>=2){   // v76: 2 jari = mode tangan (geser kamera); goresan yang baru dimulai jari pertama dibatalkan
+      if(pointer&&pointer.id!=='btn'){if(pointer.drawing&&pointer.hit)ctl.end();if(performance.now()-(pointer.t0||0)<450&&ctl.strokes.length>(pointer.n0||0))ctl.undo();pointer=null;}
+      look=null;two=true;return true;}
+    if(two)return true;
     if(!pointer){
       if(ui&&ui.closePanel)ui.closePanel();
       const hit=ctl.mode==='hand'?null:closestHit(e);
       const ev={clientX:e.clientX,clientY:e.clientY},fp={x:e.clientX,y:e.clientY};
       if(hit&&hit.sf!==active&&(ctl.dirty()||ctl.busy||hopping)){pointer={id:e.pointerId,drawing:true,ev,fp,hit:hit.h};hop(hit.sf);return true;}
       if(hit&&selectWall(hit.sf)){
-        ctl.begin(hit.h.px,hit.h.py,hit.h.t);pointer={id:e.pointerId,drawing:true,ev,fp,hit:hit.h};
+        const n0=ctl.strokes.length;ctl.begin(hit.h.px,hit.h.py,hit.h.t);pointer={id:e.pointerId,drawing:true,ev,fp,hit:hit.h,t0:performance.now(),n0};
         return true;
       }
       look={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -279,6 +284,9 @@ export function createGraffitiVR(C,surfaces){
   function pointerMove(e){
     if(!ctl)return false;
     if(guide&&guide.move(e))return true;
+    const pp=ptrs.get(e.pointerId);
+    if(two&&pp){const n=Math.max(1,ptrs.size);yaw+=(e.clientX-pp.x)*.006/n;pitch=clamp(pitch-(e.clientY-pp.y)*.004/n,-.9,.9);pp.x=e.clientX;pp.y=e.clientY;setAim();return true;}
+    if(pp){pp.x=e.clientX;pp.y=e.clientY;}
     if(look&&look.id===e.pointerId){
       yaw+=(e.clientX-look.x)*.006;pitch=clamp(pitch-(e.clientY-look.y)*.004,-.9,.9);
       look.x=e.clientX;look.y=e.clientY;setAim();return true;
@@ -309,6 +317,7 @@ export function createGraffitiVR(C,surfaces){
   function pointerUp(e){
     if(!ctl)return false;
     if(guide)guide.up(e);
+    ptrs.delete(e.pointerId);if(two){if(!ptrs.size)two=false;return true;}
     if(look&&look.id===e.pointerId)look=null;
     if(pointer&&pointer.id===e.pointerId){
       if(pointer.drawing)ctl.end();
