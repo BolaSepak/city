@@ -199,7 +199,6 @@ to{opacity:1;transform:translate(-50%,0)}
 #movePop .mp-c{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;text-transform:none}
 #movePop .mp-c b{font-size:15px}#movePop .mp-c small{opacity:.72;font-size:12px}
 #movePop .mp-c.on{border:2px solid #faf9f7;background:rgba(255,255,255,.12)}
-body.move-hp #joy{display:none!important}
 /* v88: pilihan jarak per langkah */
 #movePop .mp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #movePop .mp-gb{padding:9px 0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font:700 14px system-ui,sans-serif;cursor:pointer}
