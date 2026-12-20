@@ -1,4 +1,4 @@
-/* city-gamehud.js (v48) - HUD city PERSIS game: bilah atas ☰ · katalog · teleport · 📱 · tpv · 🔊 · tas, tombol E + prompt "TAP · …",
+/* city-gamehud.js (v48) - HUD city PERSIS game: bilah atas ☰ · cara gerak (v87) | katalog · teleport · 📱 · tpv · 🔊 · tas, tombol E + prompt "TAP · …",
    analog krem, toast kuning. Isi HUD kota lama (bar pemain, menu kotak-kotak, chat, peta, kamera, mode ringan, karakter, zoom)
    pindah ke menu ☰ kiri atas. Tombol tpv berganti tpv -> fpv -> 2.5d. Teleport: ketuk peta, lalu TELEPORT KE SINI.
    Tidak mengubah logika kota: tombol lama disembunyikan dan dipanggil (click) dari sini. */
@@ -21,9 +21,10 @@ function boot() {
   const hud = el('div'); hud.id = 'ghud';
   hud.innerHTML = `<div class="g-top">
     <button class="hb" id="gMenu" aria-label="Menu" aria-expanded="false">☰</button>
-    <button class="hb" id="gCat">katalog</button>
-    <button class="hb" id="gTeleBtn">teleport ▸</button>
+    <button class="hb" id="moveBtn" aria-label="Cara gerak: analog atau gerak HP"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M3 9.5l-1.5 2.5L3 14.5M21 9.5l1.5 2.5-1.5 2.5"/></svg></button>
     <span class="grow"></span>
+    <button class="hb" id="gCat">katalog</button>
+    <button class="hb" id="gTeleBtn">teleport</button>
     <button class="hb" id="gPhone" aria-label="Buka HP">📱</button>
     <button class="hb" id="gView" aria-label="Ganti sudut pandang">tpv</button>
     <button class="hb" id="bMute" aria-label="Musik dan chat" aria-expanded="false">${ICON_MC}</button>

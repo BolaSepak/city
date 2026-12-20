@@ -191,3 +191,12 @@ to{opacity:1;transform:translate(-50%,0)}
 .art-item{display:flex;gap:6px;align-items:center;font-size:12px;padding:5px 0}
 .art-item span{flex:1}
 .art-item button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px}
+/* v87: tombol cara gerak + pilihan Analog / Gerak HP */
+#moveBtn{min-width:40px;display:inline-flex;align-items:center;justify-content:center}#moveBtn.on{background:#111!important;color:#faf9f7!important}
+#movePop{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:80;width:min(320px,calc(100vw - 20px));padding:12px;border-radius:18px;background:rgba(14,14,16,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f1ea;box-shadow:0 14px 40px rgba(0,0,0,.35);display:grid;gap:8px;font:13px/1.3 system-ui,-apple-system,sans-serif}
+#movePop[hidden]{display:none}
+#movePop .mp-h{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.6;padding:2px 4px}
+#movePop .mp-c{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;text-transform:none}
+#movePop .mp-c b{font-size:15px}#movePop .mp-c small{opacity:.72;font-size:12px}
+#movePop .mp-c.on{border:2px solid #faf9f7;background:rgba(255,255,255,.12)}
+body.move-hp #joy{display:none!important}
