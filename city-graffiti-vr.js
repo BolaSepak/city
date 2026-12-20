@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit} from './city-v38-spray.js?v=10';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit,projDir} from './city-v38-spray.js?v=11';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -88,27 +88,21 @@ export function createGraffitiVR(C,surfaces){
     freeLive();
     const T=C.THREE,m=sf.mesh,gp=m&&m.geometry&&m.geometry.parameters;if(!T||!gp)return null;
     const L=gp.width,Hm=gp.height,tiles=[];
-    /* v63: relief bata di bawah cat (pola sama dengan kanvas tembok): warna cat x (1 - alfa pola) tepat di posisi bata kanvas */
-    const rel=C.reliefFor&&C.reliefFor(sf);let rtex=null;if(rel&&T.Vector4){rtex=new T.CanvasTexture(rel);rtex.wrapS=rtex.wrapT=T.RepeatWrapping;rtex.anisotropy=4;}
     /* bahan sama dengan tembok (bercahaya, kekasaran sama) -> warna goresan aktif = warna setelah disimpan (dulu tanpa cahaya: lebih terang, lalu meloncat gelap saat Simpan) */
     const wm=m.material||{},lit=!!T.MeshStandardMaterial&&wm.isMeshStandardMaterial;
-    const mat=(o,xf)=>{const mt=lit?new T.MeshStandardMaterial({...o,roughness:wm.roughness,metalness:wm.metalness}):new T.MeshBasicMaterial(o);if(!rtex)return mt;
-      mt.onBeforeCompile=sh=>{sh.uniforms.rMap={value:rtex};sh.uniforms.rXf={value:new T.Vector4(xf[0],xf[1],xf[2],xf[3])};
-        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 rXf;varying vec2 vRUv;').replace('#include <uv_vertex>','#include <uv_vertex>\nvRUv=vec2(rXf.x+uv.x*rXf.y,rXf.z+uv.y*rXf.w);');
-        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D rMap;varying vec2 vRUv;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.-texture2D(rMap,vRUv).a;');};
-      mt.customProgramCacheKey=()=>'ftr-relief-k'+(lit?'s':'b');return mt;};
+    const mat=o=>lit?new T.MeshStandardMaterial({...o,roughness:wm.roughness,metalness:wm.metalness}):new T.MeshBasicMaterial(o);
     for(let x0=0;x0<sf.cw;x0+=TW){
       const tw=Math.min(TW,sf.cw-x0),cv=document.createElement('canvas');cv.width=tw;cv.height=sf.ch;
       const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
-      const me=new T.Mesh(new T.PlaneGeometry(L*tw/sf.cw,Hm),mat({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:m.material.side},rel?[x0/rel.width,tw/rel.width,1-sf.ch/rel.height,sf.ch/rel.height]:null));
+      const me=new T.Mesh(new T.PlaneGeometry(L*tw/sf.cw,Hm),mat({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:m.material.side}));
       me.position.set(-L/2+(x0+tw/2)/sf.cw*L,0,.004);me.renderOrder=5;me.visible=false;m.add(me);
       tiles.push({x0,tw,cv,ctx:cv.getContext('2d'),tx,me,dirty:false,used:false,snap:null});
     }
-    live={sf,tiles,rtex};return live;
+    live={sf,tiles};return live;
   }
   function freeLive(){
     if(!live)return;
-    live.tiles.forEach(t=>{t.me.parent&&t.me.parent.remove(t.me);t.me.geometry.dispose();t.me.material.dispose();t.tx.dispose();});if(live.rtex)live.rtex.dispose();
+    live.tiles.forEach(t=>{t.me.parent&&t.me.parent.remove(t.me);t.me.geometry.dispose();t.me.material.dispose();t.tx.dispose();});
     live=null;liveSnapshot=null;
   }
   let livePending=false;
@@ -261,9 +255,10 @@ export function createGraffitiVR(C,surfaces){
     if(!pointer){
       if(ui&&ui.closePanel)ui.closePanel();
       const hit=ctl.mode==='hand'?null:closestHit(e);
-      if(hit&&hit.sf!==active&&(ctl.dirty()||ctl.busy||hopping)){pointer={id:e.pointerId,drawing:true,ev:e,hit:hit.h};hop(hit.sf);return true;}
+      const ev={clientX:e.clientX,clientY:e.clientY},fp={x:e.clientX,y:e.clientY};
+      if(hit&&hit.sf!==active&&(ctl.dirty()||ctl.busy||hopping)){pointer={id:e.pointerId,drawing:true,ev,fp,hit:hit.h};hop(hit.sf);return true;}
       if(hit&&selectWall(hit.sf)){
-        ctl.begin(hit.h.px,hit.h.py,hit.h.t);pointer={id:e.pointerId,drawing:true,ev:e,hit:hit.h};return true;
+        ctl.begin(hit.h.px,hit.h.py,hit.h.t);pointer={id:e.pointerId,drawing:true,ev,fp,hit:hit.h};return true;
       }
       look={id:e.pointerId,x:e.clientX,y:e.clientY};
     }
@@ -276,7 +271,9 @@ export function createGraffitiVR(C,surfaces){
       yaw+=(e.clientX-look.x)*.006;pitch=clamp(pitch-(e.clientY-look.y)*.004,-.9,.9);
       look.x=e.clientX;look.y=e.clientY;setAim();return true;
     }
-    if(pointer&&pointer.id===e.pointerId&&pointer.drawing){pointer.ev=e;track(e);}
+    if(pointer&&pointer.id===e.pointerId&&pointer.drawing){   // v64: geser jari = kuas bergeser di tembok (posisi relatif), bukan menempel di layar
+      const f=pointer.fp||{x:e.clientX,y:e.clientY},v=pointer.ev||{clientX:e.clientX,clientY:e.clientY};
+      pointer.ev=pointer.rel?clampEv({clientX:v.clientX+e.clientX-f.x,clientY:v.clientY+e.clientY-f.y}):{clientX:e.clientX,clientY:e.clientY};pointer.fp={x:e.clientX,y:e.clientY};track(pointer.ev);}
     return true;
   }
   /* v63: jari menyemprot -> sinar ke tembok. Kena tembok = cat keluar; lepas dari tembok = kaleng berhenti (garis tak menyambung saat kembali);
@@ -289,6 +286,13 @@ export function createGraffitiVR(C,surfaces){
     if(!selectWall(hit.sf))return;
     if(pointer.off){pointer.off=false;pointer.hit=hit.h;ctl.begin(hit.h.px,hit.h.py,hit.h.t);return;}
     pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY,hit.h.t);
+  }
+  /* v64: NAVIGASI DI TEMBOK: kamera berputar tidak menggeser kuas. Titik kuas di tembok diproyeksikan ulang ke layar
+     (dulu posisi layar tetap -> kamera berputar = kuas ikut lari, mis. sedang menebalkan huruf A malah tergeser ke B). */
+  function clampEv(v){const r=canvas.getBoundingClientRect();v.clientX=clamp(v.clientX,r.left+1,r.left+r.width-1);v.clientY=clamp(v.clientY,r.top+1,r.top+r.height-1);return v;}
+  function anchor(){
+    const h=pointer&&pointer.hit;if(!h||!camera)return false;const q=projDir(yaw,pitch,camera.fov,camera.aspect,camera.position,h);if(!q)return false;
+    const r=canvas.getBoundingClientRect();pointer.ev=clampEv({clientX:r.left+(q[0]+1)/2*r.width,clientY:r.top+(1-q[1])/2*r.height});pointer.rel=true;return true;
   }
   function pointerUp(e){
     if(!ctl)return false;
@@ -320,11 +324,11 @@ export function createGraffitiVR(C,surfaces){
     /* v63: KAMERA IKUTI (VR): saat menyemprot, kaleng/jari di tepi layar -> kamera ikut berputar ke arah itu (tengah layar = diam); mode Tetap = diam */
     const fw=!!(pointer&&pointer.drawing&&pointer.ev&&ctl.cmode==='ikuti'&&ctl.mode!=='hand');let fr=[0,0],turned=false;
     if(fw){const r=canvas.getBoundingClientRect();fr=followRate((pointer.ev.clientX-r.left)/Math.max(1,r.width)*2-1,1-(pointer.ev.clientY-r.top)/Math.max(1,r.height)*2);}
-    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],16,dt);fol[1]=approach(fol[1],fr[1],16,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
+    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],12,dt);fol[1]=approach(fol[1],fr[1],12,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
     if(fol[0]||fol[1]){const p0=pitch;yaw+=fol[0]*dt;pitch=clamp(pitch+fol[1]*dt,-.9,.9);turned=fw&&(fol[0]!==0||pitch!==p0);}
     player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
     setAim();
-    if((turned||Math.hypot(vx,vz)>.1)&&pointer&&pointer.drawing&&pointer.ev)track(pointer.ev);   // jalan / kamera berputar sambil menyemprot
+    if(pointer&&pointer.drawing&&pointer.ev){const walk=Math.hypot(vx,vz)>.1,anc=turned&&anchor();if(walk||(turned&&!anc))track(pointer.ev);}   // kamera berputar = kuas tetap di titik temboknya; jalan = kuas ikut badan
   }
   function update(){if(ctl){setAim();updateFx();}}
   return {

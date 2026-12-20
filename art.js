@@ -85,22 +85,6 @@ function brickTile(seed=1){
   }
   return cv;
 }
-/* v63: RELIEF bata di bawah cat (rumus sama dengan reliefOf di city-v38-spray.js): pola gelap dari tekstur bata (bagian lebih gelap dari
-   sekitarnya), halus tanpa bintik. Cat dikali (1 - alfa) -> nat & bayang bata terlihat menembus cat seperti cat semprot asli, bukan stiker rata. */
-const RELIEF=new Map();
-function reliefTile(tile){
-  if(!tile)return null;if(RELIEF.has(tile))return RELIEF.get(tile);let c=null;
-  try{const w=tile.width,h=tile.height,px=tile.getContext('2d').getImageData(0,0,w,h).data,L=new Float32Array(w*h);
-    for(let i=0;i<w*h;i++)L[i]=(px[i*4]*.299+px[i*4+1]*.587+px[i*4+2]*.114)/255;
-    const r=Math.max(2,Math.round(Math.min(w,h)/24)),n=2*r+1,m=(v,k)=>((v%k)+k)%k,T2=new Float32Array(w*h),B=new Float32Array(w*h);
-    for(let y=0;y<h;y++){let s=0;const o=y*w;for(let k=-r;k<=r;k++)s+=L[o+m(k,w)];for(let x=0;x<w;x++){T2[o+x]=s/n;s+=L[o+m(x+r+1,w)]-L[o+m(x-r,w)];}}
-    for(let x=0;x<w;x++){let s=0;for(let k=-r;k<=r;k++)s+=T2[m(k,h)*w+x];for(let y=0;y<h;y++){B[y*w+x]=s/n;s+=T2[m(y+r+1,h)*w+x]-T2[m(y-r,h)*w+x];}}
-    c=mkCanvas(w,h);const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;
-    for(let i=0;i<w*h;i++){const rel=(L[i]+.04)/(B[i]+.04);d[i*4+3]=Math.max(0,Math.min(.55,.45*(1-rel)))*255|0;}
-    g.putImageData(im,0,0);
-  }catch(e){c=null;}
-  RELIEF.set(tile,c);return c;
-}
 function addBrickSegment(p0,p1,id,seed=1,h=4.6,thick=.42,faceOnly=false){
   const dx=p1.x-p0.x,dz=p1.z-p0.z,len=Math.hypot(dx,dz);
   if(len<1)return null;
@@ -294,7 +278,7 @@ function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);if(s.base.pat){c.fill
         if(w.rot){v.translate(x+ww/2,y+hh/2);v.rotate(w.rot*Math.PI/180);v.drawImage(im,-ww/2,-hh/2,ww,hh);}else v.drawImage(im,x,y,ww,hh);v.restore();
       }
       /* v63: relief bata di bawah cat (hanya di bagian yang bercat: source-atop) */
-      const rt=s.base&&reliefTile(s.base.tile);if(rt){v.save();v.globalCompositeOperation='source-atop';v.fillStyle=s.relPat||(s.relPat=v.createPattern(rt,'repeat'));v.fillRect(0,0,s.cw,s.ch);v.restore();}}
+}
     /* penghapus yang sedang dipakai langsung terlihat menghapus karya lama (pada salinan, cache tetap utuh) */
     if(s.wall&&s.wall.preview&&s.wall.previewHas&&s.wall.previewHas()){if(!s.v38Prev){s.v38Prev=mkCanvas(s.cw,s.ch);s.v38PrevCtx=s.v38Prev.getContext('2d');}
       const pv=s.v38PrevCtx;pv.clearRect(0,0,s.cw,s.ch);pv.drawImage(s.v38Overlay,0,0);pv.save();pv.scale(s.cw/(s.W||s.cw),s.ch/(s.H||s.ch));try{s.wall.preview(pv);}catch(e){}pv.restore();c.drawImage(s.v38Prev,0,0);}
@@ -347,8 +331,8 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;try{window.ftrEvent&&window.ftrEvent('grafiti','kota');}catch{}street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=14');
-    vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,reliefFor:s=>s&&s.base&&reliefTile(s.base.tile),
+    const m=await import('./city-graffiti-vr.js?v=15');
+    vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
     if(!vr.enter(s)){street.on=false;vr=null;cur=null;}
