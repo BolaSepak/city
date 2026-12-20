@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK} from './city-v38-spray.js?v=18';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=19';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -171,6 +171,10 @@ export function createGraffitiVR(C,surfaces){
     },
     full(stk){
       if(!active)return;const [a,b]=xRange(stk,0);onTiles(a,b,(g,t)=>{g.translate(-t.x0,0);drawStroke(g,stk,0);});
+    },
+    done(stk){   /* v71: cat menutup penuh (lihat solidify di city-v38-spray.js) */
+      if(!active||stk.tool==='hapus')return;const bx=strokeBox([stk],active.W,active.H);if(!bx)return;
+      onTiles(bx.x,bx.x+bx.w,(g,t)=>solidify(g,bx.x-t.x0-1,bx.y-1,bx.w+2,bx.h+2));
     }
   };
 
@@ -316,7 +320,7 @@ export function createGraffitiVR(C,surfaces){
       arrowleft:keys.has('arrowleft'),arrowright:keys.has('arrowright')};
     if(k.arrowleft)yaw-=dt*2;if(k.arrowright)yaw+=dt*2;
     const mv=inp.mv&&ctl.cmode==='hp'?inp.mv:null;   // v68: Gerak HP: putar HP = membidik, melangkah sungguhan = mendekat/menjauh
-    if(mv){yaw+=mv.dyaw;pitch=clamp(mv.pitch,-.9,.9);const sy=Math.sin(yaw),cy=Math.cos(yaw),dx=sy*mv.fwd+cy*mv.right,dz=-cy*mv.fwd+sy*mv.right;
+    if(mv){yaw+=mv.dyaw;pitch=clamp(mv.pitch,-.9,.9);const sp_=pointer&&pointer.drawing?0:1,sy=Math.sin(yaw),cy=Math.cos(yaw),dx=(sy*mv.fwd+cy*mv.right)*sp_,dz=(-cy*mv.fwd+sy*mv.right)*sp_;   /* v71: saat menyemprot posisi dikunci */
       if(!C.blocked||!C.blocked(player.position.x+dx,player.position.z,.34))player.position.x+=dx;if(!C.blocked||!C.blocked(player.position.x,player.position.z+dz,.34))player.position.z+=dz;}
     const ix=(k.d?1:0)-(k.a?1:0)+(j?j.x:0);
     const iz=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-(j?j.y:0);

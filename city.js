@@ -6,7 +6,7 @@ import {createMerger} from './city-merge.js?v=1';
 import {createHousing} from './city-housing.js?v=33';
 import {createStore} from './city-store.js?v=36';
 import {createProgress} from './city-progress.js?v=6';
-import {createMotion,MOVES,isHP,savedMove,saveMove,GAINS,savedGain,saveGain} from './city-motion.js?v=3';
+import {createMotion,MOVES,isHP,savedMove,saveMove,GAINS,savedGain,saveGain} from './city-motion.js?v=4';
 import {buildLayout,RIVER_HW,LAKE,SITES,RAIL} from './city-layout.js?v=34';
 const $ = s => document.querySelector(s);
 const canvas = $('#world');
