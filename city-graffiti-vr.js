@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=23';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=24';
 import {createGuide} from './city-v38-guide.js?v=3';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7,7 +7,7 @@ const toDataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.
 
 export function createGraffitiVR(C,surfaces){
   let active=null,ctl=null,ui=null,guide=null,camera=null,oldCamera=null,oldFollow=true,oldVisible=true;
-  let yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null,cpos=null,fx=null,lastT=0;
+  let camH=1.6,camY=1.6,hdir=0,yaw=0,pitch=.2,pointer=null,look=null,closeArmed=false,uiOptions=null,vx=0,vz=0,liveSnapshot=null,cpos=null,fx=null,lastT=0;
   const canvas=C.canvas,player=C.getPlayer();
   const listAll=()=>C.getSurfaces?C.getSurfaces():surfaces;
   const wallsNow=()=>{const l=listAll().filter(s=>s.kind==='graffiti'&&s.W&&s.H&&s.len&&s.h&&s.ux!==undefined);l.forEach(s=>{if(!s.wall)s.wall=adapterFor(s);});return l;};
@@ -20,8 +20,9 @@ export function createGraffitiVR(C,surfaces){
     const fov=clamp(2*Math.atan(Math.tan(75*Math.PI/360)/Math.max(.2,camera.aspect))*180/Math.PI,62,95);
     if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix();}
     const d=camDir(yaw,pitch);
-    camera.position.set(cpos.x,1.6,cpos.z);
-    camera.lookAt(cpos.x+d[0],1.6+d[1],cpos.z+d[2]);
+    if(hdir)camH=clamp(camH+hdir*1.3*dt,.25,Math.max(1.6,(active&&active.h)||1.6));camY=approach(camY,camH,10,dt);   // v75: naik/turun kamera saja (karakter tetap di tanah)
+    camera.position.set(cpos.x,camY,cpos.z);
+    camera.lookAt(cpos.x+d[0],camY+d[1],cpos.z+d[2]);
     camera.updateMatrixWorld();
   }
   /* kaleng pilox / kuas / pena / penghapus di depan kamera + cincin kursor di tembok (sama dengan game) */
@@ -219,13 +220,13 @@ export function createGraffitiVR(C,surfaces){
     oldFov=camera.fov;oldNear=camera.near;oldFar=camera.far;
     C.cancelDest&&C.cancelDest();C.setFollow(false);C.setCamera(camera);
     camera.near=.15;camera.far=260;camera.updateProjectionMatrix();
-    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;vx=vz=0;closeArmed=false;cpos=null;lastT=0;pointer=null;look=null;
+    yaw=Math.atan2(-sf.nx,sf.nz);pitch=.2;camH=camY=1.6;hdir=0;vx=vz=0;closeArmed=false;cpos=null;lastT=0;pointer=null;look=null;
     if(player){player.visible=false;player.rotation.y=Math.atan2(-sf.nx,-sf.nz);}
     fx=buildFx();setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
     /* v68: kamera grafiti ikut cara gerak di luar (Gerak HP -> 'hp'); diganti di dalam grafiti tidak mengubah yang di luar */
     ctl.cmode=C.moveMode&&/^(hp|ar)$/.test(C.moveMode())?'hp':'tetap';ctl.onCmode=async k=>k!=='hp'||!C.motionOn||await C.motionOn();
-    const options={onSpray:v=>sprayBtn(v),closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
+    const options={onHeight:v=>{if(v==='reset'){hdir=0;camH=1.6;}else hdir=v;},onSpray:v=>sprayBtn(v),closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
     ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;
     guide=createGuide({
@@ -233,7 +234,7 @@ export function createGraffitiVR(C,surfaces){
       hit:(e,s)=>hitOn(e,s),
       centre:()=>{
         const r=canvas.getBoundingClientRect(),h=closestHit({clientX:r.left+r.width/2,clientY:r.top+r.height/2});
-        return {sf:active,s:h?h.h.s:active.len/2,y:h?h.h.y:1.6};
+        return {sf:active,s:h?h.h.s:active.len/2,y:h?h.h.y:camY};
       },
       say:t=>ui.say(t),
       onEdit:()=>{ctl.end();pointer=null;look=null;ui.closePanel();},
