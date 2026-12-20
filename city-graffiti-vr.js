@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=5';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke} from './city-v38-spray.js?v=6';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -73,20 +73,41 @@ export function createGraffitiVR(C,surfaces){
     }
     return best;
   }
-  /* v59: gambar ulang tembok paling banyak 1x per frame layar (dulu tiap gerakan jari = repaint penuh + unggah tekstur besar -> terasa delay) */
-  let livePending=null;
-  function drawLive(){
-    if(!active)return;if(livePending===active)return;livePending=active;
-    requestAnimationFrame(()=>{const s=livePending;livePending=null;if(!s)return;if(C.repaintArtwork)C.repaintArtwork(s);else if(s.tex)s.tex.needsUpdate=true;});
-  }
-  function ensureLive(sf){
-    if(!sf.liveCanvas){
-      sf.liveCanvas=document.createElement('canvas');
-      sf.liveCanvas.width=sf.cw;sf.liveCanvas.height=sf.ch;
-      sf.liveCtx=sf.liveCanvas.getContext('2d');
+  /* v62: goresan yang sedang digambar tidak lagi digabung ke kanvas tembok (bisa 4096 px) lalu diunggah utuh tiap frame.
+     Goresan digambar di lapisan TERSENDIRI berupa potongan selebar TW px di depan tembok; tiap frame hanya potongan yang
+     tersentuh goresan yang diunggah ke GPU (sama dengan game). Tembok baru digambar ulang setelah karya ditempel. */
+  const TW=512;let live=null;
+  function liveFor(sf){
+    if(live&&live.sf===sf)return live;
+    freeLive();
+    const T=C.THREE,m=sf.mesh,gp=m&&m.geometry&&m.geometry.parameters;if(!T||!gp)return null;
+    const L=gp.width,Hm=gp.height,tiles=[];
+    for(let x0=0;x0<sf.cw;x0+=TW){
+      const tw=Math.min(TW,sf.cw-x0),cv=document.createElement('canvas');cv.width=tw;cv.height=sf.ch;
+      const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
+      const me=new T.Mesh(new T.PlaneGeometry(L*tw/sf.cw,Hm),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:m.material.side}));
+      me.position.set(-L/2+(x0+tw/2)/sf.cw*L,0,.004);me.renderOrder=5;me.visible=false;m.add(me);
+      tiles.push({x0,tw,cv,ctx:cv.getContext('2d'),tx,me,dirty:false,used:false,snap:null});
     }
-    return sf.liveCtx;
+    live={sf,tiles};return live;
   }
+  function freeLive(){
+    if(!live)return;
+    live.tiles.forEach(t=>{t.me.parent&&t.me.parent.remove(t.me);t.me.geometry.dispose();t.me.material.dispose();t.tx.dispose();});
+    live=null;liveSnapshot=null;
+  }
+  let livePending=false;
+  function drawLive(){
+    if(livePending)return;livePending=true;
+    requestAnimationFrame(()=>{livePending=false;if(!live)return;live.tiles.forEach(t=>{if(t.dirty){t.dirty=false;t.tx.needsUpdate=true;t.me.visible=t.used;}});});
+  }
+  /* jalankan fn(ctx) pada setiap potongan yang beririsan dengan rentang x [a,b] (satuan permukaan) */
+  function onTiles(a,b,fn){
+    const lv=active&&liveFor(active);if(!lv)return;
+    lv.tiles.forEach(t=>{if(b<t.x0||a>t.x0+t.tw)return;const g=t.ctx;g.setTransform(1,0,0,1,0,0);fn(g,t);t.used=true;t.dirty=true;});
+    drawLive();
+  }
+  const xRange=(stk,from)=>{let a=1e9,b=-1e9;for(let i=from;i<stk.pts.length;i++){const x=stk.pts[i][0];if(x<a)a=x;if(x>b)b=x;}const m=stk.size*1.3+4;return [a-m,b+m];};
   function adapterFor(sf){
     const imgs=new Map();
     return {
@@ -124,30 +145,23 @@ export function createGraffitiVR(C,surfaces){
 
   const sink={
     reset(){
-      if(!active)return;
-      const g=ensureLive(active);g.clearRect(0,0,active.cw,active.ch);liveSnapshot=null;drawLive();
+      liveSnapshot=null;if(!live)return;
+      live.tiles.forEach(t=>{t.ctx.setTransform(1,0,0,1,0,0);t.ctx.clearRect(0,0,t.tw,t.cv.height);t.snap=null;if(t.used){t.used=false;t.dirty=true;}});drawLive();
     },
     begin(stk){
-      if(!active)return;
-      if(stk.tool!=='pilox'){
-        const cv=document.createElement('canvas');cv.width=active.cw;cv.height=active.ch;
-        cv.getContext('2d').drawImage(active.liveCanvas,0,0);liveSnapshot=cv;
+      const lv=active&&liveFor(active);if(!lv)return;
+      if(stk.tool!=='pilox'){   // alat jalur digambar ulang utuh tiap gerak (opasitas rata): simpan salinan potongan yang sudah terpakai
+        lv.tiles.forEach(t=>{if(!t.used){t.snap=null;return;}if(!t.snap||t.snap.width!==t.tw){t.snap=document.createElement('canvas');t.snap.width=t.tw;t.snap.height=t.cv.height;}const g=t.snap.getContext('2d');g.clearRect(0,0,t.tw,t.cv.height);g.drawImage(t.cv,0,0);});
+        liveSnapshot=true;
       }else liveSnapshot=null;
     },
     seg(stk,from){
       if(!active)return;
-      const g=ensureLive(active);
-      if(stk.tool==='pilox')drawStroke(g,stk,from);
-      else{
-        g.clearRect(0,0,active.cw,active.ch);
-        if(liveSnapshot)g.drawImage(liveSnapshot,0,0);
-        drawStroke(g,stk,0);
-      }
-      drawLive();
+      if(stk.tool==='pilox'){const [a,b]=xRange(stk,from);onTiles(a,b,(g,t)=>{g.translate(-t.x0,0);drawStroke(g,stk,from);});}
+      else{const [a,b]=xRange(stk,0);onTiles(a,b,(g,t)=>{g.clearRect(0,0,t.tw,t.cv.height);if(liveSnapshot&&t.snap)g.drawImage(t.snap,0,0);g.translate(-t.x0,0);drawStroke(g,stk,0);});}
     },
     full(stk){
-      if(!active)return;
-      drawStroke(ensureLive(active),stk,0);drawLive();
+      if(!active)return;const [a,b]=xRange(stk,0);onTiles(a,b,(g,t)=>{g.translate(-t.x0,0);drawStroke(g,stk,0);});
     }
   };
 
@@ -166,6 +180,7 @@ export function createGraffitiVR(C,surfaces){
   }
   function finish(){
     if(ctl){ctl.end();ctl.discard();}
+    freeLive();
     if(guide)guide.destroy();
     if(ui)ui.destroy();
     killFx();
