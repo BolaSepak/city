@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK} from './city-v38-spray.js?v=12';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK} from './city-v38-spray.js?v=13';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
