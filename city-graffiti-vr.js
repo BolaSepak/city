@@ -113,7 +113,7 @@ export function createGraffitiVR(C,surfaces){
     lv.tiles.forEach(t=>{if(b<t.x0||a>t.x0+t.tw)return;const g=t.ctx;g.setTransform(1,0,0,1,0,0);fn(g,t);t.used=true;t.dirty=true;});
     drawLive();
   }
-  const xRange=(stk,from)=>{let a=1e9,b=-1e9;for(let i=from;i<stk.pts.length;i++){const x=stk.pts[i][0];if(x<a)a=x;if(x>b)b=x;}const m=stk.size*1.3+4;return [a-m,b+m];};
+  const xRange=(stk,from)=>{let a=1e9,b=-1e9;for(let i=from;i<stk.pts.length;i++){const x=stk.pts[i][0];if(x<a)a=x;if(x>b)b=x;}const m=stk.size*3+4;return [a-m,b+m];};
   function adapterFor(sf){
     const imgs=new Map();
     return {
