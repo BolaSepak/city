@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit} from './city-v38-spray.js?v=9';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit} from './city-v38-spray.js?v=10';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -320,7 +320,7 @@ export function createGraffitiVR(C,surfaces){
     /* v63: KAMERA IKUTI (VR): saat menyemprot, kaleng/jari di tepi layar -> kamera ikut berputar ke arah itu (tengah layar = diam); mode Tetap = diam */
     const fw=!!(pointer&&pointer.drawing&&pointer.ev&&ctl.cmode==='ikuti'&&ctl.mode!=='hand');let fr=[0,0],turned=false;
     if(fw){const r=canvas.getBoundingClientRect();fr=followRate((pointer.ev.clientX-r.left)/Math.max(1,r.width)*2-1,1-(pointer.ev.clientY-r.top)/Math.max(1,r.height)*2);}
-    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],7,dt);fol[1]=approach(fol[1],fr[1],7,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
+    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],16,dt);fol[1]=approach(fol[1],fr[1],16,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
     if(fol[0]||fol[1]){const p0=pitch;yaw+=fol[0]*dt;pitch=clamp(pitch+fol[1]*dt,-.9,.9);turned=fw&&(fol[0]!==0||pitch!==p0);}
     player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
     setAim();
