@@ -6,7 +6,7 @@ import {createMerger} from './city-merge.js?v=1';
 import {createHousing} from './city-housing.js?v=33';
 import {createStore} from './city-store.js?v=36';
 import {createProgress} from './city-progress.js?v=6';
-import {createMotion,MOVES,isHP,savedMove,saveMove} from './city-motion.js?v=2';
+import {createMotion,MOVES,isHP,savedMove,saveMove,GAINS,savedGain,saveGain} from './city-motion.js?v=3';
 import {buildLayout,RIVER_HW,LAKE,SITES,RAIL} from './city-layout.js?v=34';
 const $ = s => document.querySelector(s);
 const canvas = $('#world');
@@ -929,10 +929,10 @@ const fpNow=()=>fpView||hpGo();
 async function motionOn(want){want=want||(moveMode==='ar'?'ar':'sensor');const m=getMotion();if(!m)return false;if(m.running&&(m.want===want||(want==='sensor'&&m.kind==='sensor')))return true;if(m.running)await m.stop();m.want=want;return m.start(()=>{toast('Gerak HP berhenti.');if(isHP(moveMode))setMove('analog');},want);}
 function motionRestore(){if(!motion||!motion.running)return;if(!isHP(moveMode))motion.stop();else motionOn();}
 async function setMove(k){if(isHP(k)&&!(await motionOn(k==='ar'?'ar':'sensor')))k='analog';else if(k==='ar'&&motion&&motion.kind==='sensor')k='hp';if(!isHP(k)&&motion&&motion.running&&!window.FTTRArt?.on)await motion.stop();moveMode=k;saveMove(k);if(isHP(k)&&viewMode!=='chase')setViewMode('chase');drawMovePop();}
-function drawMovePop(){const p=$('#movePop');if(p)p.innerHTML='<div class="mp-h">cara gerak</div>'+Object.keys(MOVES).map(k=>`<button class="mp-c${moveMode===k?' on':''}" data-m="${k}"><b>${MOVES[k].title}</b><small>${MOVES[k].sub}</small></button>`).join('');$('#moveBtn')?.classList.toggle('on',isHP(moveMode));}
+function drawMovePop(){const p=$('#movePop');if(p)p.innerHTML='<div class="mp-h">cara gerak</div>'+Object.keys(MOVES).map(k=>`<button class="mp-c${moveMode===k?' on':''}" data-m="${k}"><b>${MOVES[k].title}</b><small>${MOVES[k].sub}</small></button>`).join('')+'<div class="mp-h">jarak per langkah</div><div class="mp-g">'+GAINS.map(g=>`<button class="mp-gb${savedGain()===g?' on':''}" data-g="${g}">${g}×</button>`).join('')+'</div><small class="mp-n">1× = sama dengan jalan sungguhan. Makin besar = makin jauh tiap langkah.</small>';$('#moveBtn')?.classList.toggle('on',isHP(moveMode));}
 function buildMoveUI(){if($('#movePop'))return;   /* tombol #moveBtn ada di bilah atas city-gamehud.js (samping ☰) */
   const pop=document.createElement('div');pop.id='movePop';pop.hidden=true;document.body.appendChild(pop);
-  pop.addEventListener('click',async e=>{const c=e.target.closest('[data-m]');if(!c)return;const k=c.dataset.m;await setMove(k);pop.hidden=true;toast(isHP(k)&&!isHP(moveMode)?'Gerak HP tidak tersedia di HP ini':'Cara gerak: '+MOVES[moveMode].title);});
+  pop.addEventListener('click',async e=>{const g=e.target.closest('[data-g]');if(g){e.stopPropagation();saveGain(+g.dataset.g);drawMovePop();toast('Jarak per langkah: '+g.dataset.g+'×');return;}const c=e.target.closest('[data-m]');if(!c)return;const k=c.dataset.m;await setMove(k);pop.hidden=true;toast(isHP(k)&&!isHP(moveMode)?'Gerak HP tidak tersedia di HP ini':'Cara gerak: '+MOVES[moveMode].title);});
   document.addEventListener('click',e=>{if(!e.target.closest('#moveBtn'))return;e.stopPropagation();drawMovePop();pop.hidden=!pop.hidden;});
   document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#moveBtn'))pop.hidden=true;});
   drawMovePop();
