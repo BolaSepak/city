@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit,projDir} from './city-v38-spray.js?v=11';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,followRate,followLimit} from './city-v38-spray.js?v=11';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -271,9 +271,9 @@ export function createGraffitiVR(C,surfaces){
       yaw+=(e.clientX-look.x)*.006;pitch=clamp(pitch-(e.clientY-look.y)*.004,-.9,.9);
       look.x=e.clientX;look.y=e.clientY;setAim();return true;
     }
-    if(pointer&&pointer.id===e.pointerId&&pointer.drawing){   // v64: geser jari = kuas bergeser di tembok (posisi relatif), bukan menempel di layar
-      const f=pointer.fp||{x:e.clientX,y:e.clientY},v=pointer.ev||{clientX:e.clientX,clientY:e.clientY};
-      pointer.ev=pointer.rel?clampEv({clientX:v.clientX+e.clientX-f.x,clientY:v.clientY+e.clientY-f.y}):{clientX:e.clientX,clientY:e.clientY};pointer.fp={x:e.clientX,y:e.clientY};track(pointer.ev);}
+    if(pointer&&pointer.id===e.pointerId&&pointer.drawing){   // v64: kuas selalu di bawah jari; catat kecepatan jari (kamera Ikuti hanya berputar saat jari bergerak)
+      const f=pointer.fp||{x:e.clientX,y:e.clientY},now=performance.now(),dtm=Math.max(8,now-(pointer.mt||now-16)),v=Math.hypot(e.clientX-f.x,e.clientY-f.y)/dtm*1000;
+      pointer.spd=(pointer.spd||0)*.6+v*.4;pointer.mt=now;pointer.fp={x:e.clientX,y:e.clientY};pointer.ev={clientX:e.clientX,clientY:e.clientY};track(pointer.ev);}
     return true;
   }
   /* v63: jari menyemprot -> sinar ke tembok. Kena tembok = cat keluar; lepas dari tembok = kaleng berhenti (garis tak menyambung saat kembali);
@@ -286,13 +286,6 @@ export function createGraffitiVR(C,surfaces){
     if(!selectWall(hit.sf))return;
     if(pointer.off){pointer.off=false;pointer.hit=hit.h;ctl.begin(hit.h.px,hit.h.py,hit.h.t);return;}
     pointer.hit=hit.h;ctl.move(hit.h.px,hit.h.py,e.clientX,e.clientY,hit.h.t);
-  }
-  /* v64: NAVIGASI DI TEMBOK: kamera berputar tidak menggeser kuas. Titik kuas di tembok diproyeksikan ulang ke layar
-     (dulu posisi layar tetap -> kamera berputar = kuas ikut lari, mis. sedang menebalkan huruf A malah tergeser ke B). */
-  function clampEv(v){const r=canvas.getBoundingClientRect();v.clientX=clamp(v.clientX,r.left+1,r.left+r.width-1);v.clientY=clamp(v.clientY,r.top+1,r.top+r.height-1);return v;}
-  function anchor(){
-    const h=pointer&&pointer.hit;if(!h||!camera)return false;const q=projDir(yaw,pitch,camera.fov,camera.aspect,camera.position,h);if(!q)return false;
-    const r=canvas.getBoundingClientRect();pointer.ev=clampEv({clientX:r.left+(q[0]+1)/2*r.width,clientY:r.top+(1-q[1])/2*r.height});pointer.rel=true;return true;
   }
   function pointerUp(e){
     if(!ctl)return false;
@@ -323,12 +316,13 @@ export function createGraffitiVR(C,surfaces){
     if(!C.blocked||!C.blocked(player.position.x,nz,.34))player.position.z=nz;else vz=0;
     /* v63: KAMERA IKUTI (VR): saat menyemprot, kaleng/jari di tepi layar -> kamera ikut berputar ke arah itu (tengah layar = diam); mode Tetap = diam */
     const fw=!!(pointer&&pointer.drawing&&pointer.ev&&ctl.cmode==='ikuti'&&ctl.mode!=='hand');let fr=[0,0],turned=false;
-    if(fw){const r=canvas.getBoundingClientRect();fr=followRate((pointer.ev.clientX-r.left)/Math.max(1,r.width)*2-1,1-(pointer.ev.clientY-r.top)/Math.max(1,r.height)*2);}
-    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],12,dt);fol[1]=approach(fol[1],fr[1],12,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
+    const mvK=fw?Math.min(1,(pointer.spd||0)/350)*(performance.now()-(pointer.mt||0)<90?1:0):0;
+    if(mvK){const r=canvas.getBoundingClientRect();fr=followRate((pointer.ev.clientX-r.left)/Math.max(1,r.width)*2-1,1-(pointer.ev.clientY-r.top)/Math.max(1,r.height)*2).map(v=>v*mvK);}
+    fr[0]=followLimit(fr[0],yaw,Math.atan2(-active.nx,active.nz));fol[0]=approach(fol[0],fr[0],fr[0]?10:22,dt);fol[1]=approach(fol[1],fr[1],fr[1]?10:22,dt);if(!fw&&Math.abs(fol[0])+Math.abs(fol[1])<.01)fol[0]=fol[1]=0;
     if(fol[0]||fol[1]){const p0=pitch;yaw+=fol[0]*dt;pitch=clamp(pitch+fol[1]*dt,-.9,.9);turned=fw&&(fol[0]!==0||pitch!==p0);}
     player.rotation.y=Math.atan2(Math.sin(yaw),-Math.cos(yaw));
     setAim();
-    if(pointer&&pointer.drawing&&pointer.ev){const walk=Math.hypot(vx,vz)>.1,anc=turned&&anchor();if(walk||(turned&&!anc))track(pointer.ev);}   // kamera berputar = kuas tetap di titik temboknya; jalan = kuas ikut badan
+    if((turned||Math.hypot(vx,vz)>.1)&&pointer&&pointer.drawing&&pointer.ev)track(pointer.ev);   // jalan / kamera berputar sambil menyemprot (kuas tetap di bawah jari)
   }
   function update(){if(ctl){setAim();updateFx();}}
   return {
