@@ -1,4 +1,4 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK} from './city-v38-spray.js?v=7';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK} from './city-v38-spray.js?v=8';
 import {createGuide} from './city-v38-guide.js?v=1';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -48,7 +48,7 @@ export function createGraffitiVR(C,surfaces){
     if(fx.canCol!==col){const m=fx.can.children[0]&&fx.can.children[0].material;if(m&&m.color&&m.color.set)m.color.set(col);fx.canCol=col;}
     fx.ring.visible=!!h;fx.can.visible=!!h&&tl==='pilox';fx.mist.visible=false;Object.keys(fx.tools).forEach(k=>{fx.tools[k].visible=!!h&&tl===k;});
     if(!h)return;
-    const dk=tl==='pilox'?(ctl.dk||distK(h.t)):1,cp=camera.position,f=camDir(yaw,pitch),rg=[Math.cos(yaw),0,Math.sin(yaw)],r=Math.max(.02,ctl.size/2/PPM*dk),reach=clamp(h.t-.3,.22,.6);
+    const dk=tl==='pilox'?(ctl.dk||1):1,cp=camera.position,f=camDir(yaw,pitch),rg=[Math.cos(yaw),0,Math.sin(yaw)],r=Math.max(.02,ctl.size/2/PPM*dk),reach=clamp(h.t-.3,.22,.6);
     fx.ring.scale.set(r,r,1);fx.ring.rotation.y=Math.atan2(sf.nx,sf.nz);fx.ring.position.set(h.x+sf.nx*.05,h.y,h.z+sf.nz*.05);
     fx.can.position.set(cp.x+f[0]*reach+rg[0]*.1,cp.y+f[1]*reach-.12*reach/.6,cp.z+f[2]*reach+rg[2]*.1);fx.can.lookAt(h.x,h.y,h.z);fx.can.scale.setScalar(reach/.6);Object.values(fx.tools).forEach(g=>g.scale.setScalar(reach/.6));   // kaleng sejauh jangkauan tangan (tak menembus tembok), ukuran di layar tetap
     if(tl==='pilox'){const m=fx.mist,j=.85+Math.random()*.4;m.visible=true;m.material.color.set(ctl.color);m.material.opacity=.18+Math.random()*.14;m.position.set(h.x+sf.nx*.07,h.y,h.z+sf.nz*.07);m.scale.set(r*2.6*j,r*2.6*j,1);m.lookAt(cp.x,cp.y,cp.z);}
