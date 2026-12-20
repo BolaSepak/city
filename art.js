@@ -331,7 +331,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;try{window.ftrEvent&&window.ftrEvent('grafiti','kota');}catch{}street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=21');
+    const m=await import('./city-graffiti-vr.js?v=22');
     vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
