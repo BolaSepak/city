@@ -217,7 +217,7 @@ export function createGraffitiVR(C,surfaces){
     fx=buildFx();setAim();document.body.classList.add('street-art');
     ctl=createSpray({W:sf.W,H:sf.H,wall:sf.wall,sink,settleMs:150});
     /* v68: kamera grafiti ikut cara gerak di luar (Gerak HP -> 'hp'); diganti di dalam grafiti tidak mengubah yang di luar */
-    ctl.cmode=C.moveMode&&C.moveMode()==='hp'?'hp':'tetap';ctl.onCmode=async k=>k!=='hp'||!C.motionOn||await C.motionOn();
+    ctl.cmode=C.moveMode&&/^(hp|ar)$/.test(C.moveMode())?'hp':'tetap';ctl.onCmode=async k=>k!=='hp'||!C.motionOn||await C.motionOn();
     const options={onSpray:v=>sprayBtn(v),closeArmed:false,onClose:requestClose,onPaste:()=>{closeArmed=false;options.closeArmed=false;options.redraw&&options.redraw();}};uiOptions=options;
     ui=sprayBar(ctl,options);
     options.redraw=ui.redraw;

@@ -6,7 +6,7 @@ import {createMerger} from './city-merge.js?v=1';
 import {createHousing} from './city-housing.js?v=33';
 import {createStore} from './city-store.js?v=36';
 import {createProgress} from './city-progress.js?v=6';
-import {createMotion,MOVES,savedMove,saveMove} from './city-motion.js?v=1';
+import {createMotion,MOVES,isHP,savedMove,saveMove} from './city-motion.js?v=2';
 import {buildLayout,RIVER_HW,LAKE,SITES,RAIL} from './city-layout.js?v=34';
 const $ = s => document.querySelector(s);
 const canvas = $('#world');
@@ -923,20 +923,20 @@ const keys=new Set();let joyVec=null;
    tidak mengubah mode di luar. ===== */
 let moveMode=savedMove(),motion=null,MV=null,hpPrev=null;
 const getMotion=()=>{if(!motion&&renderer)motion=createMotion({THREE,renderer,canvas,toast});return motion;};
-const hpOn=()=>moveMode==='hp'&&!!(motion&&motion.running);
+const hpOn=()=>isHP(moveMode)&&!!(motion&&motion.running);
 const hpGo=()=>hpOn()&&charMode&&!ride&&!isInside&&viewMode==='chase'&&!window.FTTRLock;
 const fpNow=()=>fpView||hpGo();
-async function motionOn(){const m=getMotion();if(!m)return false;if(m.running)return true;return m.start(()=>{toast('Gerak HP berhenti.');if(moveMode==='hp')setMove('analog');});}
-function motionRestore(){if(moveMode!=='hp'&&motion&&motion.running)motion.stop();}
-async function setMove(k){if(k==='hp'&&!(await motionOn()))k='analog';if(k!=='hp'&&motion&&motion.running&&!window.FTTRArt?.on)await motion.stop();moveMode=k;saveMove(k);if(k==='hp'&&viewMode!=='chase')setViewMode('chase');drawMovePop();}
-function drawMovePop(){const p=$('#movePop');if(p)p.innerHTML='<div class="mp-h">cara gerak</div>'+Object.keys(MOVES).map(k=>`<button class="mp-c${moveMode===k?' on':''}" data-m="${k}"><b>${MOVES[k].title}</b><small>${MOVES[k].sub}</small></button>`).join('');$('#moveBtn')?.classList.toggle('on',moveMode==='hp');}
+async function motionOn(want){want=want||(moveMode==='ar'?'ar':'sensor');const m=getMotion();if(!m)return false;if(m.running&&(m.want===want||(want==='sensor'&&m.kind==='sensor')))return true;if(m.running)await m.stop();m.want=want;return m.start(()=>{toast('Gerak HP berhenti.');if(isHP(moveMode))setMove('analog');},want);}
+function motionRestore(){if(!motion||!motion.running)return;if(!isHP(moveMode))motion.stop();else motionOn();}
+async function setMove(k){if(isHP(k)&&!(await motionOn(k==='ar'?'ar':'sensor')))k='analog';else if(k==='ar'&&motion&&motion.kind==='sensor')k='hp';if(!isHP(k)&&motion&&motion.running&&!window.FTTRArt?.on)await motion.stop();moveMode=k;saveMove(k);if(isHP(k)&&viewMode!=='chase')setViewMode('chase');drawMovePop();}
+function drawMovePop(){const p=$('#movePop');if(p)p.innerHTML='<div class="mp-h">cara gerak</div>'+Object.keys(MOVES).map(k=>`<button class="mp-c${moveMode===k?' on':''}" data-m="${k}"><b>${MOVES[k].title}</b><small>${MOVES[k].sub}</small></button>`).join('');$('#moveBtn')?.classList.toggle('on',isHP(moveMode));}
 function buildMoveUI(){if($('#movePop'))return;   /* tombol #moveBtn ada di bilah atas city-gamehud.js (samping ☰) */
   const pop=document.createElement('div');pop.id='movePop';pop.hidden=true;document.body.appendChild(pop);
-  pop.addEventListener('click',async e=>{const c=e.target.closest('[data-m]');if(!c)return;const k=c.dataset.m;await setMove(k);pop.hidden=true;toast(k===moveMode?'Cara gerak: '+MOVES[moveMode].title:'Gerak HP tidak tersedia di HP ini');});
+  pop.addEventListener('click',async e=>{const c=e.target.closest('[data-m]');if(!c)return;const k=c.dataset.m;await setMove(k);pop.hidden=true;toast(isHP(k)&&!isHP(moveMode)?'Gerak HP tidak tersedia di HP ini':'Cara gerak: '+MOVES[moveMode].title);});
   document.addEventListener('click',e=>{if(!e.target.closest('#moveBtn'))return;e.stopPropagation();drawMovePop();pop.hidden=!pop.hidden;});
   document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#moveBtn'))pop.hidden=true;});
   drawMovePop();
-  if(moveMode==='hp'){const go=()=>{removeEventListener('pointerup',go,true);if(moveMode==='hp'&&!hpOn())setMove('hp');};addEventListener('pointerup',go,true);}}   /* AR/sensor HP butuh sentuhan pengguna untuk mulai */
+  if(isHP(moveMode)){const go=()=>{removeEventListener('pointerup',go,true);if(isHP(moveMode)&&!hpOn())setMove(moveMode);};addEventListener('pointerup',go,true);}}   /* AR/sensor HP butuh sentuhan pengguna untuk mulai */
 function hpWalk(dt,mv){   /* yaw game = -_vy, pitch game = -_vp; maju = (-sin _vy, -cos _vy), kanan = (cos _vy, -sin _vy) */
   _vy-=mv.dyaw;_ty=_vy;_vp=_tp=Math.max(-1.2,Math.min(1.2,-mv.pitch));
   const sy=Math.sin(_vy),cy=Math.cos(_vy),dx=-sy*mv.fwd+cy*mv.right,dz=-cy*mv.fwd-sy*mv.right,px=player.position.x,pz=player.position.z;
