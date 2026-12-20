@@ -1,5 +1,5 @@
-import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=21';
-import {createGuide} from './city-v38-guide.js?v=2';
+import {PPM,createSpray,sprayBar,rayDir,hitSurf,camDir,drawStroke,distK,solidify,strokeBox} from './city-v38-spray.js?v=22';
+import {createGuide} from './city-v38-guide.js?v=3';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const approach=(a,b,k,dt)=>a+(b-a)*Math.min(1,k*dt);
@@ -172,6 +172,9 @@ export function createGraffitiVR(C,surfaces){
     full(stk){
       if(!active)return;const [a,b]=xRange(stk,0);onTiles(a,b,(g,t)=>{g.translate(-t.x0,0);drawStroke(g,stk,0);});
     },
+    doneAll(){if(live)live.tiles.forEach(t=>{if(t.used)solidify(t.ctx);});},   /* v73: undo/redo: sekali di akhir */
+    snap(){const lv=active&&liveFor(active);if(!lv)return null;return lv.tiles.map(t=>{if(!t.used)return null;const c=document.createElement('canvas');c.width=t.tw;c.height=t.cv.height;c.getContext('2d').drawImage(t.cv,0,0);return c;});},   /* v73: undo instan */
+    restore(h){if(!live)return;live.tiles.forEach((t,i)=>{const g=t.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,t.tw,t.cv.height);if(h[i])g.drawImage(h[i],0,0);const u=!!h[i];if(u!==t.used||u)t.dirty=true;t.used=u;});drawLive();},
     done(stk){   /* v71: cat menutup penuh (lihat solidify di city-v38-spray.js) */
       if(!active||stk.tool==='hapus')return;const bx=strokeBox([stk],active.W,active.H);if(!bx)return;
       onTiles(bx.x,bx.x+bx.w,(g,t)=>solidify(g,bx.x-t.x0-1,bx.y-1,bx.w+2,bx.h+2));
