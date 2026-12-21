@@ -4,7 +4,7 @@
    Tidak mengubah logika kota: tombol lama disembunyikan dan dipanggil (click) dari sini. */
 import { createMusic } from './city-music.js?v=2';
 import { createChat } from './city-chat.js?v=2';
-import { createProfile, PERSON } from './ftr-profile.js?v=1';
+import { createProfile, PERSON } from './ftr-profile.js?v=2';
 const ICON_MC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H11l-5 4v-4H4z"/><path d="M13.2 7v5.3"/><circle cx="11.5" cy="12.4" r="1.8"/><path d="M13.2 7l2.8 1"/></svg>';   // musik + chat
 
 const $ = s => document.querySelector(s);
