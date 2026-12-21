@@ -1,0 +1,11 @@
+name = "fvck-city"
+main = "worker.js"
+compatibility_date = "2025-01-15"
+
+[[durable_objects.bindings]]
+name = "CITY"
+class_name = "CityRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CityRoom"]

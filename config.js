@@ -1,5 +1,6 @@
 /* Konfigurasi tunggal FVCKTHERULES CITY. Tidak ada rahasia di sini (semua nilai publik). */
-window.FTTR_CITY_API = '';   /* opsional: backend chat/online (server.js). Kosong = mode solo */
+window.FTTR_CITY_API = '';
+window.FTTR_CITY_WS = 'https://fvck-city.bolasepak.workers.dev';   /* v100: server realtime kota (Worker fvck-city, akun Cloudflare bolasepak): posisi pemain + chat. FTTR_CITY_API tetap kosong = fitur lain tetap mode lokal */   /* opsional: backend chat/online (server.js). Kosong = mode solo */
 
 /* Firebase "city" (project baru, terpisah dari toko). Isi dari Firebase Console > Project settings > Web app. */
 window.FTR_CITY_FIREBASE = {
