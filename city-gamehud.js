@@ -4,6 +4,7 @@
    Tidak mengubah logika kota: tombol lama disembunyikan dan dipanggil (click) dari sini. */
 import { createMusic } from './city-music.js?v=2';
 import { createChat } from './city-chat.js?v=2';
+import { createProfile, PERSON } from './ftr-profile.js?v=1';
 const ICON_MC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H11l-5 4v-4H4z"/><path d="M13.2 7v5.3"/><circle cx="11.5" cy="12.4" r="1.8"/><path d="M13.2 7l2.8 1"/></svg>';   // musik + chat
 
 const $ = s => document.querySelector(s);
@@ -15,12 +16,12 @@ const trk = (k, d) => { try { window.ftrEvent && window.ftrEvent(k, d || ''); } 
 function boot() {
   if (document.getElementById('ghud')) return;
   document.body.classList.add('ghud'); if (touch) document.body.classList.add('g-touch');
-  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=3'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=4'; document.head.appendChild(l); }
 
   // ---------- bilah atas + prompt + E + musik ----------
   const hud = el('div'); hud.id = 'ghud';
   hud.innerHTML = `<div class="g-top">
-    <button class="hb" id="gMenu" aria-label="Menu" aria-expanded="false">☰</button>
+    <button class="hb" id="gMenu" aria-label="Profil &amp; menu" aria-expanded="false">${PERSON}</button>
     <button class="hb" id="moveBtn" aria-label="Cara gerak: analog atau gerak HP"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M3 9.5l-1.5 2.5L3 14.5M21 9.5l1.5 2.5-1.5 2.5"/></svg></button>
     <span class="grow"></span>
     <button class="hb" id="gCat">katalog</button>
@@ -84,6 +85,7 @@ function boot() {
     drawer.textContent = '';
     const head = el('div', 'g-head', `<img src="logo.png" alt=""><div><b>fvcktherules city</b><small>${($('#districtName') && $('#districtName').textContent) || ''}</small></div>`);
     const x = el('button', 'x', '✕'); x.setAttribute('aria-label', 'Tutup menu'); x.onclick = closeMenu; head.append(x); drawer.append(head);
+    const pb = el('div', 'g-prof'); drawer.append(el('h3', '', 'profil'), pb); prof.mount(pb);   // v49: profil akun toko (masuk, riwayat beli, ganti kaos)
     if (stats) { stats.classList.add('g-in'); drawer.append(el('h3', '', 'pemain')); drawer.append(stats); }
     const g1 = el('div', 'g-grid');
     [proxy('[data-app="map"]', '📍', 'peta'), proxy('[data-app="travel"]', '🚌', 'travel'), proxy('[data-app="football"]', '⚽', 'bola'),
@@ -102,6 +104,9 @@ function boot() {
       drawer.append(el('h3', '', 'kamera 2.5d'), g3);
     }
   }
+  const prof = createProfile({ fbUrl: 'https://fucktherules.my.id/firebase.js?v=20261045', toast: m => toast(m), trk,
+    onTryOn: () => { closeMenu(); const t = document.querySelector('[data-tryon]'); if (t) t.click(); } });   /* URL firebase.js = sama dgn fttr-shop.js (status login ikut sama) */
+  prof.onAuth(() => prof.paintBtn($('#gMenu')));
   const openMenu = () => { buildMenu(); drawer.hidden = false; $('#gMenu').setAttribute('aria-expanded', 'true'); $('#gMenu').classList.add('on'); };
   function closeMenu() { drawer.hidden = true; $('#gMenu').setAttribute('aria-expanded', 'false'); $('#gMenu').classList.remove('on'); }
   $('#gMenu').onclick = e => { e.stopPropagation(); drawer.hidden ? openMenu() : closeMenu(); };

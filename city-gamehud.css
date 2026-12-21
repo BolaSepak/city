@@ -111,3 +111,11 @@ body.ghud .place-card .round-close{width:40px!important;height:40px!important;mi
 body.ghud .place-card #placeEnter,body.ghud .place-card #placeBuy{width:100%;margin-top:14px;min-height:52px;border-radius:999px!important;background:var(--g-sun)!important;color:var(--g-ink)!important;border:2px solid var(--g-ink)!important;box-shadow:0 4px 0 var(--g-ink);font:900 15px var(--g-ui)!important;letter-spacing:.03em}
 body.ghud:has(.place-card:not([hidden])) #gAct,body.ghud:has(.place-card:not([hidden])) #gPrompt,body.ghud:has(.place-card:not([hidden])) #joy{display:none!important}
 @keyframes gPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* v4: profil akun toko di laci menu (ftr-profile.js) */
+#gDrawer .g-prof .pf button{border-radius:14px;min-height:42px;font-weight:700}
+#gDrawer .g-prof .pf .pf-pri{background:var(--g-sun);border-color:var(--g-ink)}
+#gDrawer .g-prof .pf-tabs .on{background:var(--g-ink);color:#fff}
+#gDrawer .g-prof .pf input{border:1.5px solid var(--g-ink);background:#fff;color:var(--g-ink)}
+#gDrawer .g-prof .pf-hero{background:#fff;border:1.5px solid var(--g-ink)}
+#gDrawer .g-prof .pf-av{border:1.5px solid var(--g-ink)}
+#gMenu .pf-bi,#gMenu .pf-bimg{width:26px;height:26px}
