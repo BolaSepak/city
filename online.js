@@ -26,10 +26,12 @@
  function raw(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
  function say(t){if(state!=='on'){return false;}const n=Date.now();sent=sent.filter(x=>n-x<10000);if(n-lastSend<1000||sent.length>=5){window.FTTRCity?.toast?.('Pelan-pelan, jangan spam');return false;}lastSend=n;sent.push(n);raw({type:'chat',text:t.slice(0,280)});return true;}
  function hello(){raw({type:'hello',name:nameNow(),gid:guest,district:window.FTTRCity?.district?.()||'Central City',avatar:window.FTTRCity?.look?.()||null});}
+ const subs={};function emit(t,x){(subs[t]||[]).forEach(f=>{try{f(x);}catch(e){console.warn(e);}});}
  function handle(m){
   if(m.type==='welcome'||m.type==='room_joined'){if(m.type==='welcome')myId=m.id;room=m.room||room;players.clear();if(m.type==='room_joined')window.FTTRCity?.clearRemotes?.();(m.online||[]).forEach(p=>{players.set(p.id,p);if(p.id!==myId)window.FTTRCity?.remoteMove?.(p);});build();(m.history||[]).forEach(x=>addChat(x,true));retry=0;setState('on');if(m.type==='welcome')hello();return;}
-  if(m.type==='presence'){if(m.action==='leave'){players.delete(m.player.id);window.FTTRCity?.removeRemote?.(m.player.id);}else if(m.player.id!==myId){players.set(m.player.id,m.player);window.FTTRCity?.remoteMove?.(m.player);}render();return;}
+  if(m.type==='presence'){if(m.action==='leave'){players.delete(m.player.id);window.FTTRCity?.removeRemote?.(m.player.id);emit('leave',m.player.id);}else if(m.player.id!==myId){players.set(m.player.id,m.player);window.FTTRCity?.remoteMove?.(m.player);}render();return;}
   if(m.type==='player_move'){if(m.player.id===myId)return;players.set(m.player.id,m.player);window.FTTRCity?.remoteMove?.(m.player);return;}
+  if(m.type==='stroke'){emit('stroke',m);return;}
   if(m.type==='chat'){addChat(m.message);return;}
   if(m.type==='correct'){window.FTTRCity?.teleport?.(m.x,m.z);return;}}
  function connect(){clearTimeout(timer);if(!WS){setState('unconfigured');return;}if(ws){ws.onclose=null;try{ws.close();}catch{}}
@@ -37,11 +39,11 @@
   sock.onopen=()=>{clearInterval(pingT);pingT=setInterval(()=>raw({type:'ping'}),25000);};
   sock.onmessage=e=>{try{handle(JSON.parse(e.data));}catch{}};
   sock.onerror=()=>{};
-  sock.onclose=()=>{clearInterval(pingT);players.clear();myId=null;window.FTTRCity?.clearRemotes?.();retry++;setState(retry>5?'down':'reconnecting');timer=setTimeout(connect,Math.min(15000,1000*retry*1.5));};}
+  sock.onclose=()=>{clearInterval(pingT);players.clear();emit('reset');myId=null;window.FTTRCity?.clearRemotes?.();retry++;setState(retry>5?'down':'reconnecting');timer=setTimeout(connect,Math.min(15000,1000*retry*1.5));};}
  async function action(data){if(!API)throw new Error('Server kota belum dikonfigurasi');const r=await fetch(API+'/api/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,user:nameNow(),gid:guest})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Permintaan gagal');return j;}
  function sendPosition(x,z,district){if(state==='on')raw({type:'move',x,z,district});}
  function sendRoom(next){room=next;raw({type:'room',room:next});}
- window.FTTROnline={open:()=>toggle(),toggle,hello,sendPosition,sendRoom,action,get api(){return API;},get connected(){return state==='on';},get name(){return nameNow();},get guest(){return guest;}};
+ window.FTTROnline={send:o=>{if(state==='on')raw(o);},on:(t,f)=>{(subs[t]=subs[t]||[]).push(f);},open:()=>toggle(),toggle,hello,sendPosition,sendRoom,action,get api(){return API;},get connected(){return state==='on';},get name(){return nameNow();},get guest(){return guest;}};
  const start=()=>{$('#onlineBtn')?.addEventListener('click',()=>toggle());build();setState(state);if(WS)connect();};
  addEventListener('online',()=>{if(WS&&state!=='on'){retry=0;connect();}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WS&&state!=='on'&&state!=='connecting'){retry=0;connect();}});

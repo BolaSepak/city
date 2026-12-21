@@ -355,6 +355,7 @@ export function createGraffitiVR(C,surfaces){
     enter,update,move,pointerDown,pointerMove,pointerUp,
     close:requestClose,
     get activeSurface(){return active;},
+    get strokes(){return ctl?ctl.strokes:null;},get busy(){return !!(ctl&&ctl.busy);},   /* v101: untuk coretan live multiplayer (art.js) */
     get view(){return {yaw,pitch,cmode:ctl&&ctl.cmode,drawing:!!(pointer&&pointer.drawing),hit:!!(pointer&&pointer.hit),strokes:ctl?ctl.strokes.length:0};}
   };
 }

@@ -39,7 +39,7 @@ export class CityRoom extends DurableObject {
   }
 
   async webSocketMessage(ws, data) {
-    if (typeof data !== 'string' || data.length > 2000) return;
+    if (typeof data !== 'string' || data.length > 8000) return;
     let d; try { d = JSON.parse(data); } catch { return; }
     const m = this.meta(ws); if (!m || !d || typeof d.type !== 'string') return;
     const now = Date.now();
@@ -66,6 +66,15 @@ export class CityRoom extends DurableObject {
       const message = { id: rid(), user: m.name, text, at: now }, h = await this.history(m.room);
       h.push(message); while (h.length > HIST) h.shift(); this.ctx.storage.put('h:' + m.room, h);
       this.cast(m.room, { type: 'chat', message }); return;
+    }
+    if (d.type === 'stroke') {                                       // v2: goresan grafiti live (diteruskan apa adanya ke distrik yang sama, maks ~12/dtk)
+      if (now - (m.sk || 0) < 80) return; m.sk = now; this.save(ws, m);
+      const k = Number(d.k); if (!Number.isFinite(k)) return;
+      if (d.del) { this.cast(m.room, { type: 'stroke', from: m.id, k, del: 1, keep: d.keep ? 1 : 0 }, ws); return; }
+      const w = String(d.w || '').slice(0, 64), st = d.st && typeof d.st === 'object' ? d.st : null, pts = Array.isArray(d.pts) ? d.pts.slice(0, 120) : null;
+      if (!w || !pts || !pts.every(p => Array.isArray(p) && p.length <= 6 && p.every(Number.isFinite))) return;
+      const o = {}; if (st) for (const [kk, v] of Object.entries(st).slice(0, 12)) if (typeof v === 'number' || (typeof v === 'string' && v.length <= 24)) o[kk] = v;
+      this.cast(m.room, { type: 'stroke', from: m.id, k, w, st: st ? o : null, pts }, ws); return;
     }
     if (d.type === 'report') {
       const list = (await this.ctx.storage.get('reports')) || []; list.push({ by: m.id, user: cleanName(d.user), text: cleanText(d.text), id: String(d.id || '').slice(0, 20), room: m.room, at: now });

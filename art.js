@@ -285,6 +285,7 @@ function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);if(s.base.pat){c.fill
     else c.drawImage(s.v38Overlay,0,0);
   }
   if(s.liveCanvas)c.drawImage(s.liveCanvas,0,0);
+  if(s.mpCanvas)c.drawImage(s.mpCanvas,0,0);   /* v101: goresan live pemain lain */
   if(pend&&pend.s===s&&sel&&sel.img.naturalWidth){c.save();c.globalAlpha=.85;c.translate(pend.u*s.cw,pend.v*s.ch);c.rotate(pend.rot);const h=pend.w*sel.img.naturalHeight/sel.img.naturalWidth;c.drawImage(sel.img,-pend.w/2,-h/2,pend.w,h);c.globalAlpha=1;c.strokeStyle='#fffdf3';c.lineWidth=2;c.strokeRect(-pend.w/2,-h/2,pend.w,h);c.restore();}
   s.tex.needsUpdate=true;}
 function addV38Work(s,w,src,imgs){
@@ -331,7 +332,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;try{window.ftrEvent&&window.ftrEvent('grafiti','kota');}catch{}street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=45');
+    const m=await import('./city-graffiti-vr.js?v=46');
     vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
@@ -381,7 +382,7 @@ function tick(dt){if(!street.on||vr&&vr.on||!street.from||cur&&cur.kind==='graff
   cam.position.lerpVectors(street.from.p,street.to.p,e);cam.quaternion.copy(street.from.q).slerp(street.to.q,e);cam.zoom=street.from.z+(street.to.z-street.from.z)*e;cam.updateProjectionMatrix();
   if(street.dir<0&&street.p<=0){street.on=false;document.body.classList.remove('street-art');C.getPlayer().visible=true;C.setFollow(true);cur=null;}}
 
-function update(dt){if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,10,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;const doSync=performance.now()-lastSync>20000;if(doSync)lastSync=performance.now();
+function update(dt){mpTick();if(stkOpen){if(prompt)prompt.hidden=true;return;}if(vr&&vr.on){vr.update(dt);sAcc+=dt;if(sAcc>.5){sAcc=0;const pl=C.getPlayer();if(pl)streamPanels(pl,18,10,vr.activeSurface);}if(prompt)prompt.hidden=true;return;}tick(dt);acc+=dt;if(acc<.3)return;acc=0;const p=C&&C.getPlayer();if(!p)return;if(!street.on)streamPanels(p);let best=null,bd=1e9;const doSync=performance.now()-lastSync>20000;if(doSync)lastSync=performance.now();
   for(const s of SURF.values()){const d=s.len?segD(p.position.x,p.position.z,{x:s.ox,z:s.oz},{x:s.ox+s.ux*s.len,z:s.oz+s.uz*s.len}):Math.hypot(p.position.x-s.x,p.position.z-s.z);if(!s.loaded&&d<45)loadSurf(s);else if(doSync&&s.loaded&&d<45)syncSurf(s);const front=(p.position.x-s.x)*s.nx+(p.position.z-s.z)*s.nz;if(front>0&&d<3.6&&d<bd){bd=d;best=s;}}
   if(!prompt){prompt=document.createElement('button');prompt.id='artPrompt';prompt.hidden=true;prompt.onclick=()=>prompt._s&&enter(prompt._s);document.body.appendChild(prompt);}
   const show=best&&!street.on&&!C.isInside();prompt.hidden=!show;if(show){prompt._s=best;prompt.textContent=best.kind==='graffiti'?'🎨 GRAFFITI ZONE · BUKA':'🏷 STICKER ZONE · TEMPEL';}}
@@ -449,7 +450,31 @@ function grafOpen(slot){gr.slot=slot;gr.undo=[];const c=gr.ctx;c.clearRect(0,0,3
 async function grSave(){const empty=!gr.ctx.getImageData(0,0,320,300).data.some((v,i)=>i%4===3&&v>0);if(empty){C.toast('Karya masih kosong');return;}const img=enc(gr.cv,true);if(img.length>300000){C.toast('Karya terlalu besar');return;}
   $('#grSave').disabled=true;const w=await post(cur,{kind:'graffiti',slot:gr.slot,u:0,v:0,w:320,rot:0,img});$('#grSave').disabled=false;if(w){cur.live=null;paint(cur);cur.live={slot:gr.slot,cv:gr.cv};C.toast('Karya dipasang di tembok!');}}
 
-if(/[?&]debug\b/.test(location.search))window.__artDbg={panels:()=>PANELS.map(q=>({id:q.id,a:q.a,b:q.b,nx:q.nx,nz:q.nz,legacy:q.legacy,len:Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z)})),active:()=>vr&&vr.activeSurface?vr.activeSurface.id:null,view:()=>vr&&vr.on?vr.view:null,stk:()=>[...SURF.values()].filter(s=>s.kind==='sticker').map(s=>({id:s.id,name:s.name,x:s.x,z:s.z})),surf:()=>[...SURF.values()].filter(s=>s.kind==='graffiti').map(s=>({id:s.id,len:s.len,W:s.W})),works:id=>{const s=SURF.get(id);return s?s.v38Works.map(w=>({id:w.id,kind:w.kind,srv:!!w.srv,x:w.x,y:w.y,w:w.w,h:w.h})):null},stkSubmit:async(id,box,blob)=>{const w=stickerWall(SURF.get(id),0,0,1),j=await w.submit('sticker',box,blob);await w.addLocal({id:j.id,seq:j.seq,...box},blob);return j;}};
+if(/[?&]debug\b/.test(location.search))window.__artDbg={mp:()=>({remote:MP.remote.size,sent:MP.sent.size,canv:[...SURF.values()].filter(x=>x.mpCanvas).map(x=>x.id)}),panels:()=>PANELS.map(q=>({id:q.id,a:q.a,b:q.b,nx:q.nx,nz:q.nz,legacy:q.legacy,len:Math.hypot(q.b.x-q.a.x,q.b.z-q.a.z)})),active:()=>vr&&vr.activeSurface?vr.activeSurface.id:null,view:()=>vr&&vr.on?vr.view:null,stk:()=>[...SURF.values()].filter(s=>s.kind==='sticker').map(s=>({id:s.id,name:s.name,x:s.x,z:s.z})),surf:()=>[...SURF.values()].filter(s=>s.kind==='graffiti').map(s=>({id:s.id,len:s.len,W:s.W})),works:id=>{const s=SURF.get(id);return s?s.v38Works.map(w=>({id:w.id,kind:w.kind,srv:!!w.srv,x:w.x,y:w.y,w:w.w,h:w.h})):null},stkSubmit:async(id,box,blob)=>{const w=stickerWall(SURF.get(id),0,0,1),j=await w.submit('sticker',box,blob);await w.addLocal({id:j.id,seq:j.seq,...box},blob);return j;}};
+/* v101: COREtan grafiti LIVE antar pemain lewat server kota (fvck-city): goresan yang sedang disemprot pemain lain langsung tampil
+   di tembok (lapisan s.mpCanvas), hilang saat dia membuang / ~12 dtk setelah ditempel (karya tersimpan dimuat dari fvck-wall). */
+const MP={remote:new Map(),sent:new Map(),busyAt:0,last:0,lastDraw:0,drawP:null,dirty:new Set(),hooked:false};
+function mpDraw(){return MP.drawP||(MP.drawP=import('./city-v38-spray.js?v=35').then(m=>m.drawStroke));}
+function mpRebuild(id){const s=SURF.get(id);if(!s||!s.ctx||!s.cw)return;const list=[...MP.remote.values()].filter(r=>r.w===id);
+  if(!list.length){if(s.mpCanvas){s.mpCanvas=null;paint(s);}return;}
+  mpDraw().then(draw=>{if(!s.ctx)return;if(!s.mpCanvas||s.mpCanvas.width!==s.cw||s.mpCanvas.height!==s.ch)s.mpCanvas=mkCanvas(s.cw,s.ch);const g=s.mpCanvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,s.cw,s.ch);
+    g.setTransform(s.cw/(s.W||s.cw),0,0,s.ch/(s.H||s.ch),0,0);list.forEach(r=>{try{draw(g,r.st,0);}catch(e){}});g.setTransform(1,0,0,1,0,0);paint(s);}).catch(()=>{});}
+function mpDrop(pred){for(const [k,r] of [...MP.remote])if(pred(r)){MP.remote.delete(k);MP.dirty.add(r.w);}}
+function mpHook(){const O=window.FTTROnline;if(MP.hooked||!O||!O.on)return;MP.hooked=true;
+  O.on('stroke',m=>{const key=m.from+':'+m.k;
+    if(m.del){const r=MP.remote.get(key);if(r)setTimeout(()=>{if(MP.remote.get(key)===r){MP.remote.delete(key);MP.dirty.add(r.w);}},m.keep?12000:0);return;}
+    let r=MP.remote.get(key);if(!r){if(!m.st||!SURF.has(m.w)||MP.remote.size>=200)return;r={w:m.w,from:m.from,st:{...m.st,pts:[]}};MP.remote.set(key,r);}
+    if(Array.isArray(m.pts)&&r.st.pts.length<6000){r.st.pts.push(...m.pts);MP.dirty.add(r.w);}});
+  O.on('leave',id=>mpDrop(r=>r.from===id));O.on('reset',()=>{mpDrop(()=>true);MP.sent.clear();});}
+function mpTick(){mpHook();const O=window.FTTROnline,now=performance.now();
+  if(MP.dirty.size&&now-MP.lastDraw>140){MP.lastDraw=now;const ids=[...MP.dirty];MP.dirty.clear();ids.forEach(mpRebuild);}
+  if(!O||!O.connected||!O.send||now-MP.last<110)return;MP.last=now;
+  const sf=vr&&vr.on?vr.activeSurface:null,st=sf?vr.strokes:null;if(vr&&vr.busy)MP.busyAt=now;
+  const list=st?st.filter(s=>s.tool!=='hapus'):[],alive=new Set(list.map(s=>s.seed));
+  for(const s of list){let q=MP.sent.get(s.seed);if(!q){q={n:0,w:sf.id};MP.sent.set(s.seed,q);}if(q.n>=s.pts.length)continue;
+    const pts=s.pts.slice(q.n,q.n+80).map(p=>p.map((v,i)=>i<2?Math.round(v):+(+v||0).toFixed(3)));q.n+=pts.length;const meta={};for(const k in s)if(k!=='pts'&&(typeof s[k]==='number'||typeof s[k]==='string'))meta[k]=s[k];
+    O.send({type:'stroke',k:s.seed,w:q.w,st:meta,pts});break;}
+  for(const k of [...MP.sent.keys()])if(!alive.has(k)){MP.sent.delete(k);O.send({type:'stroke',k,del:1,keep:now-MP.busyAt<3000?1:0});}}
 window.FTTRArt={get on(){return street.on||stkOpen;},update,tap,move(dt){if(vr&&vr.on)vr.move(dt);},pointerDown(e){return !!(vr&&vr.on&&vr.pointerDown(e));},pointerMove(e){return !!(vr&&vr.on&&vr.pointerMove(e));},pointerUp(e){return !!(vr&&vr.on&&vr.pointerUp(e));},front(id){const s=SURF.get(id);return s?{x:s.x+s.nx*1.6,z:s.z+s.nz*1.6}:null;},
   init(core){C=core;T=core.THREE;const S=core.surfaces;S.poles.forEach((p,i)=>addPole(p[0],p[1],p[2],i+3));S.boards.forEach(p=>addBoard(p[0],p[1],p[2]));addFences();}};   /* v47: 5 tembok grafiti lama (S.walls) tidak dipasang lagi: kanvas grafiti = pagar panjang tepi jalan */
 })();
