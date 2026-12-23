@@ -332,7 +332,7 @@ function enter(s){
 async function enterGraffiti(s){
   if(street.on)return;try{window.ftrEvent&&window.ftrEvent('grafiti','kota');}catch{}street.on=true;cur=s;try{streamPanels(C.getPlayer(),18,10,s);}catch{}
   try{
-    const m=await import('./city-graffiti-vr.js?v=46');
+    const m=await import('./city-graffiti-vr.js?v=47');
     vr=m.createGraffitiVR({...C,getSurfaces:()=>[...SURF.values()],api,share:shareSubmit,guest,profile:C.profile,repaintArtwork:paint,addV38Work,
       onClosed:()=>{street.on=false;document.body.classList.remove('street-art');vr=null;cur=null;}
     },[...SURF.values()]);
@@ -454,7 +454,7 @@ if(/[?&]debug\b/.test(location.search))window.__artDbg={mp:()=>({remote:MP.remot
 /* v101: COREtan grafiti LIVE antar pemain lewat server kota (fvck-city): goresan yang sedang disemprot pemain lain langsung tampil
    di tembok (lapisan s.mpCanvas), hilang saat dia membuang / ~12 dtk setelah ditempel (karya tersimpan dimuat dari fvck-wall). */
 const MP={remote:new Map(),sent:new Map(),busyAt:0,last:0,lastDraw:0,drawP:null,dirty:new Set(),hooked:false};
-function mpDraw(){return MP.drawP||(MP.drawP=import('./city-v38-spray.js?v=35').then(m=>m.drawStroke));}
+function mpDraw(){return MP.drawP||(MP.drawP=import('./city-v38-spray.js?v=36').then(m=>m.drawStroke));}
 function mpRebuild(id){const s=SURF.get(id);if(!s||!s.ctx||!s.cw)return;const list=[...MP.remote.values()].filter(r=>r.w===id);
   if(!list.length){if(s.mpCanvas){s.mpCanvas=null;paint(s);}return;}
   mpDraw().then(draw=>{if(!s.ctx)return;if(!s.mpCanvas||s.mpCanvas.width!==s.cw||s.mpCanvas.height!==s.ch)s.mpCanvas=mkCanvas(s.cw,s.ch);const g=s.mpCanvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,s.cw,s.ch);
