@@ -16,7 +16,7 @@ const trk = (k, d) => { try { window.ftrEvent && window.ftrEvent(k, d || ''); } 
 function boot() {
   if (document.getElementById('ghud')) return;
   document.body.classList.add('ghud'); if (touch) document.body.classList.add('g-touch');
-  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=4'; document.head.appendChild(l); }
+  if (!document.querySelector('link[href^="city-gamehud.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'city-gamehud.css?v=5'; document.head.appendChild(l); }
 
   // ---------- bilah atas + prompt + E + musik ----------
   const hud = el('div'); hud.id = 'ghud';
@@ -32,6 +32,7 @@ function boot() {
     <button class="hb" id="gCart" aria-label="Tas belanja">${BAG}<b id="gCartN" hidden>0</b></button>
   </div>
   <div id="gPrompt" hidden></div>
+  <button id="gRun" aria-label="Lari" aria-pressed="false">lari</button>
   <button id="gAct" aria-label="Aksi">E</button>`;
   document.body.appendChild(hud);
   const snd = el('div'); snd.id = 'snd'; snd.className = 'off'; snd.setAttribute('role', 'dialog'); snd.setAttribute('aria-label', 'Musik dan chat');
@@ -132,8 +133,12 @@ function boot() {
     act = busy() ? null : pick();
     if (act) { const t = act.raw ? act.t : pre + act.t; if (P.textContent !== t) P.textContent = t; P.hidden = false; } else P.hidden = true;
     const pen = window.FTTRPenalty; document.body.classList.toggle('g-pen', !!(pen && pen.state && pen.state.active));
-    syncView(); syncCart();
+    syncView(); syncCart(); syncRun();
   }
+  // ---------- lari: ketuk = lari terus, ketuk lagi = jalan biasa (sembunyi saat naik kendaraan; mode grafiti menyembunyikan seluruh #ghud) ----------
+  const runBtn = $('#gRun');
+  function syncRun() { const c = window.FTTRCity, on = c.running(); runBtn.hidden = !c.canRun(); runBtn.classList.toggle('on', on); runBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  runBtn.onclick = () => { window.FTTRCity.setRun(!window.FTTRCity.running()); syncRun(); };
   setInterval(tick, 160);
   const doAct = e => { if (e) e.preventDefault(); if (act) { const a = act; act = null; P.hidden = true; a.go(); } };
   const eAct = e => { if (e) e.preventDefault(); const pit = window.FTTRPitch; if (pit && pit.kickE && pit.kickE()) return; if (act && act.raw) return; doAct(); };

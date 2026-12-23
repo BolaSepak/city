@@ -21,6 +21,11 @@ body.ghud .hud-stats:not(.g-in){display:none!important}
 #gPrompt[hidden]{display:none}
 #ghud #gAct{position:absolute;right:22px;bottom:calc(36px + env(safe-area-inset-bottom,0px));width:84px;height:84px;padding:0;border-radius:50%;font-size:26px;text-transform:uppercase;background:var(--g-cream);color:var(--g-ink);border:2px solid var(--g-ink);box-shadow:0 4px 0 var(--g-ink);display:none}
 body.g-touch #ghud #gAct{display:block}
+/* tombol lari: bulat kecil tepat di atas E, kuning saat aktif; di layar tegak, prompt dan bar KELUAR di dalam ruangan (--ihb) dinaikkan supaya tidak tertimpa */
+#ghud #gRun{position:absolute;right:36px;bottom:calc(136px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:0;padding:0;border-radius:50%;font-size:14px;font-weight:700;background:var(--g-cream);border:2px solid var(--g-ink);box-shadow:0 3px 0 var(--g-ink);display:none;touch-action:manipulation}
+body.g-touch #ghud #gRun:not([hidden]){display:block}
+#ghud #gRun.on{background:var(--g-sun)}
+@media(orientation:portrait){body.g-touch #gPrompt{bottom:calc(206px + env(safe-area-inset-bottom,0px))}body.g-touch{--ihb:calc(var(--sab) + 204px)}}
 body.ghud #joy.joy{left:18px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;width:130px!important;height:130px!important;border-radius:50%!important;background:rgba(255,253,243,.14)!important;border:2px solid rgba(255,253,243,.65)!important;box-shadow:none!important}
 body.ghud #joy.joy i{width:54px!important;height:54px!important;border-radius:50%!important;background:rgba(255,253,243,.85)!important;border:0!important;box-shadow:none!important}
 body.ghud.spraying #joy.joy{transform:scale(.6);transform-origin:left bottom}
@@ -109,7 +114,7 @@ body.ghud .place-card .place-meta{display:flex;gap:8px;flex-wrap:wrap;font:700 1
 body.ghud .place-card .place-meta span{border:1.5px solid var(--g-line);border-radius:999px;padding:5px 10px;background:#fff}
 body.ghud .place-card .round-close{width:40px!important;height:40px!important;min-height:0!important;border-radius:50%!important;background:#fff!important;color:var(--g-ink)!important;border:1.5px solid var(--g-ink)!important;font:700 20px/1 var(--g-ui)!important;box-shadow:0 2px 0 var(--g-ink)}
 body.ghud .place-card #placeEnter,body.ghud .place-card #placeBuy{width:100%;margin-top:14px;min-height:52px;border-radius:999px!important;background:var(--g-sun)!important;color:var(--g-ink)!important;border:2px solid var(--g-ink)!important;box-shadow:0 4px 0 var(--g-ink);font:900 15px var(--g-ui)!important;letter-spacing:.03em}
-body.ghud:has(.place-card:not([hidden])) #gAct,body.ghud:has(.place-card:not([hidden])) #gPrompt,body.ghud:has(.place-card:not([hidden])) #joy{display:none!important}
+body.ghud:has(.place-card:not([hidden])) #gAct,body.ghud:has(.place-card:not([hidden])) #ghud #gRun,body.ghud:has(.place-card:not([hidden])) #gPrompt,body.ghud:has(.place-card:not([hidden])) #joy{display:none!important}
 @keyframes gPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 /* v4: profil akun toko di laci menu (ftr-profile.js) */
 #gDrawer .g-prof .pf button{border-radius:14px;min-height:42px;font-weight:700}
