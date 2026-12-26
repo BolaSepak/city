@@ -863,17 +863,21 @@ function nearView(){if(!scene.fog||!camera)return;if(camera.isPerspectiveCamera&
 let camInit=false,camBaseFov=60,fovKick=0,pvx=0,pvz=0,walkPh=0,stepAc=null;const camPos={x:0,y:0,z:0};
 const approachV=(a,b,k,dt)=>a+(b-a)*Math.min(1,k*dt);
 function camFree(x,y,z){if(y<=.3)return false;const f=p=>p!==(STAD&&STAD.p)&&inRect(p,x,z,.2);if(places.some(f))return false;if(y<3.1&&solids.some(f))return false;return true;}
+/* kamera halus: arah pandang mengejar jari dengan pelan (tanpa lompatan titik sentuh), jarak dicari teliti lalu diperhalus,
+   posisi menempel pemain (dulu posisi tertinggal sementara arah langsung berputar = karakter bergetar saat kamera digeser) */
+const EYE={};
+function eyeTurn(e,yaw,pitch,dt,snap){const d=yaw-e.y;if(snap||e.y===undefined||Math.abs(d)>1.2){e.y=e.y1=yaw;e.p=e.p1=pitch;}else{const a=1-Math.exp(-dt*32);e.y1+=(yaw-e.y1)*a;e.p1+=(pitch-e.p1)*a;e.y+=(e.y1-e.y)*a;e.p+=(e.p1-e.p)*a;}return e;}
+function eyeDist(e,max,free,dt,snap){let d=max;for(;d>=.3;d-=.1)if(free(d))break;if(d<.3)d=.15;else if(d<max){let a=d,b=d+.1;for(let i=0;i<6;i++){const m=(a+b)/2;if(free(m))a=m;else b=m;}d=a;}e.d=snap||e.d===undefined?d:e.d+(d-e.d)*(1-Math.exp(-dt*(d<e.d?18:5)));return e.d;}
 function gameCam(dt){
-  const px=player.position.x,pz=player.position.z,cp=Math.cos(_vp),sy=Math.sin(_vy),cy=Math.cos(_vy),moving=Math.hypot(pvx,pvz)>.4;
+  eyeTurn(EYE,_vy,_vp,dt,hpGo()||(!camInit&&!fpNow()));const vy=EYE.y,vp=EYE.p;
+  const px=player.position.x,pz=player.position.z,cp=Math.cos(vp),sy=Math.sin(vy),cy=Math.cos(vy),moving=Math.hypot(pvx,pvz)>.4;
   if(cameraTarget)cameraTarget.set(px,0,pz);
-  if(fpNow()){const bob=moving&&!hpGo()?Math.sin(walkPh*2)*.03:0,ex=px-sy*.08,ey=1.62+bob,ez=pz-cy*.08;camera.position.set(ex,ey,ez);camera.lookAt(ex-sy*cp,ey-Math.sin(_vp),ez-cy*cp);camInit=false;}
+  if(fpNow()){const bob=moving&&!hpGo()?Math.sin(walkPh*2)*.03:0,ex=px-sy*.08,ey=1.62+bob,ez=pz-cy*.08;camera.position.set(ex,ey,ez);camera.lookAt(ex-sy*cp,ey-Math.sin(vp),ez-cy*cp);camInit=false;}
   else{
-    const ox=sy*cp,oy=Math.sin(_vp),oz=cy*cp,rx=Math.cos(_vy),rz=-Math.sin(_vy),hy=CAM_HY;
-    let cx=px+ox*.15,cyy=hy+oy*.15,cz=pz+oz*.15;
-    for(let d=CHASE_D;d>=.3;d-=.1){const x=px+ox*d+rx*CAM_SH,y=hy+oy*d,z=pz+oz*d+rz*CAM_SH;if(camFree(x,y,z)){cx=x;cyy=y;cz=z;break;}}
-    if(!camInit||Math.hypot(camPos.x-cx,camPos.z-cz)>8){camPos.x=cx;camPos.y=cyy;camPos.z=cz;camInit=true;}
-    else{const a=1-Math.exp(-dt*12);camPos.x+=(cx-camPos.x)*a;camPos.y+=(cyy-camPos.y)*a;camPos.z+=(cz-camPos.z)*a;}
-    camera.position.set(camPos.x,camPos.y,camPos.z);camera.lookAt(px+rx*CAM_SH,hy,pz+rz*CAM_SH);
+    const ox=sy*cp,oy=Math.sin(vp),oz=cy*cp,rx=cy,rz=-sy,hy=CAM_HY;
+    const d=eyeDist(EYE,CHASE_D,d=>camFree(px+ox*d+rx*CAM_SH,hy+oy*d,pz+oz*d+rz*CAM_SH),dt,!camInit),sh=CAM_SH*Math.min(1,d/.6);camInit=true;
+    camPos.x=px+ox*d+rx*sh;camPos.y=hy+oy*d;camPos.z=pz+oz*d+rz*sh;
+    camera.position.set(camPos.x,camPos.y,camPos.z);camera.lookAt(px+rx*sh,hy,pz+rz*sh);
   }
   if(camera.isPerspectiveCamera){const spd=Math.hypot(pvx,pvz);fovKick=approachV(fovKick,Math.max(0,Math.min(1.1,spd-2.5))*2.2,4,dt);const tf=camBaseFov+fovKick;if(Math.abs(camera.fov-tf)>.02){camera.fov=tf;camera.updateProjectionMatrix();}}
   updateFPH();
