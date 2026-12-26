@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check football.js && node --check online.js && node --check art.js && node --input-type=module --check < city.js && node --input-type=module --check < city-graffiti-vr.js && node --input-type=module --check < city-v38-spray.js && node --input-type=module --check < city-v38-wall.js && node --input-type=module --check < city-v38-guide.js"
+    "check": "node --check server.js && node --input-type=module --check < grafis.js && node --check football.js && node --check online.js && node --check art.js && node --input-type=module --check < city.js && node --input-type=module --check < city-graffiti-vr.js && node --input-type=module --check < city-v38-spray.js && node --input-type=module --check < city-v38-wall.js && node --input-type=module --check < city-v38-guide.js"
   },
   "engines": {
     "node": ">=20"
