@@ -114,7 +114,7 @@ export function createStore(C){
   function ensure(){
     if(shop)return Promise.resolve(shop);
     if(loading)return loading;
-    loading=import('./fttr-shop.js?v=33').then(m=>{shop=m;
+    loading=import('./fttr-shop.js?v=34').then(m=>{shop=m;
       m.bindUI({onChange:open=>{panelOpen=!!open;if(bag)bag.style.visibility=open?'hidden':'visible';},onCart:n=>{bagN=n;updateBag();},toast:t=>C.toast(t),beep(){}});
       return m.initShop(()=>layout()).then(()=>{layout();return m;});
     }).catch(e=>{console.error('toko gagal dimuat',e);failed=true;C.toast('Katalog toko belum bisa dimuat. Periksa koneksi lalu masuk lagi.');loading=null;return null;});
