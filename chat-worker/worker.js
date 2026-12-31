@@ -1,4 +1,4 @@
-// Worker "fvck-chat": chat bersama Game Store (game.fucktherules.my.id) dan FVCKTHERULES City (city.fucktherules.my.id).
+// Worker "fvck-chat": chat bersama Game Store (game.gloriam.id) dan GLORIAM City (city.gloriam.id).
 // Satu ruang chat ("global") = satu Durable Object. Riwayat 120 pesan terakhir tersimpan di SQLite Durable Object.
 //   GET  /ws?src=game|city        WebSocket. Server mengirim {t:'hist',list,online} lalu {t:'msg',...} / {t:'on',online} / {t:'err',e} / {t:'del',id}
 //                                  Klien mengirim {t:'msg', n:nama, x:teks}

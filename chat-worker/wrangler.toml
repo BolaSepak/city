@@ -11,5 +11,5 @@ tag = "v1"
 new_sqlite_classes = ["ChatRoom"]
 
 [vars]
-ALLOWED_ORIGINS = "https://game.fucktherules.my.id,https://city.fucktherules.my.id,https://fucktherules.my.id,http://localhost:5173"
+ALLOWED_ORIGINS = "https://game.fucktherules.my.id,https://city.fucktherules.my.id,https://fucktherules.my.id,http://localhost:5173,https://game.gloriam.id,https://city.gloriam.id,https://gloriam.id"
 # ADMIN_KEY (opsional, untuk hapus pesan): npx wrangler secret put ADMIN_KEY

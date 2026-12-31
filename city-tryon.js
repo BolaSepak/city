@@ -9,9 +9,9 @@ export const colorOf = p => { const s = (p.colors && p.colors[0]) || ''; for (co
 export const filterProducts = (list, tab) => (list || []).filter(p => tab === 'all' || (p.badge || '').toLowerCase() === tab);
 export const step = (i, n, d) => n ? (i + d + n) % n : 0;
 export function decalSize(img, W = .3, MAXH = .38) { const r = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1; let w = W, h = w * r; if (h > MAXH) { h = MAXH; w = h / r; } return { w, h }; }
-/* Kaos yang dipakai: cookie .fucktherules.my.id, sama dengan tryon.js di repo game. '-' = sengaja dilepas. */
+/* Kaos yang dipakai: cookie .gloriam.id, sama dengan tryon.js di repo game. '-' = sengaja dilepas. */
 const KEY = 'ftr.city.kaos', CK = 'ftr_kaos';
-function putCookie(id) { const dom = /(^|\.)fucktherules\.my\.id$/.test(location.hostname) ? '; domain=.fucktherules.my.id' : ''; document.cookie = CK + '=' + encodeURIComponent(id || '-') + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); }
+function putCookie(id) { const dom = /(^|\.)gloriam\.id$/.test(location.hostname) ? '; domain=.gloriam.id' : ''; document.cookie = CK + '=' + encodeURIComponent(id || '-') + dom + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); }
 export function saveKaos(id) { try { id ? localStorage.setItem(KEY, String(id)) : localStorage.removeItem(KEY); } catch { } try { putCookie(id); } catch { } }
 export function savedKaos() {
   try { const m = document.cookie.match(/(?:^|; )ftr_kaos=([^;]*)/); if (m) { const v = decodeURIComponent(m[1]); return v === '-' ? '' : v; } } catch { }

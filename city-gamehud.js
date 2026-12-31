@@ -84,7 +84,7 @@ function boot() {
     const b = el('button', opt.on ? 'on' : '', `<i>${icon}</i><span>${label}</span>`); b.onclick = () => { if (opt.close !== false) closeMenu(); src.click(); }; return b; };
   function buildMenu() {
     drawer.textContent = '';
-    const head = el('div', 'g-head', `<img src="logo.png" alt=""><div><b>fvcktherules city</b><small>${($('#districtName') && $('#districtName').textContent) || ''}</small></div>`);
+    const head = el('div', 'g-head', `<img src="logo.png" alt=""><div><b>gloriam city</b><small>${($('#districtName') && $('#districtName').textContent) || ''}</small></div>`);
     const x = el('button', 'x', '✕'); x.setAttribute('aria-label', 'Tutup menu'); x.onclick = closeMenu; head.append(x); drawer.append(head);
     const pb = el('div', 'g-prof'); drawer.append(el('h3', '', 'profil'), pb); prof.mount(pb);   // v49: profil akun toko (masuk, riwayat beli, ganti kaos)
     if (stats) { stats.classList.add('g-in'); drawer.append(el('h3', '', 'pemain')); drawer.append(stats); }
@@ -105,7 +105,7 @@ function boot() {
       drawer.append(el('h3', '', 'kamera 2.5d'), g3);
     }
   }
-  const prof = createProfile({ fbUrl: 'https://fucktherules.my.id/firebase.js?v=20261045', toast: m => toast(m), trk,
+  const prof = createProfile({ fbUrl: 'https://gloriam.id/firebase.js?v=20261045', toast: m => toast(m), trk,
     onTryOn: () => { closeMenu(); const t = document.querySelector('[data-tryon]'); if (t) t.click(); } });   /* URL firebase.js = sama dgn fttr-shop.js (status login ikut sama) */
   prof.onAuth(() => prof.paintBtn($('#gMenu')));
   const openMenu = () => { buildMenu(); drawer.hidden = false; $('#gMenu').setAttribute('aria-expanded', 'true'); $('#gMenu').classList.add('on'); };

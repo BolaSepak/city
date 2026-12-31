@@ -1,4 +1,4 @@
-/* FVCKTHERULES CITY — sistem pekerjaan berbasis misi (v15).
+/* GLORIAM CITY — sistem pekerjaan berbasis misi (v15).
    Setiap warga boleh mengambil pekerjaan apa pun kapan pun (tidak ada kuota/slot): semua dihitung di sisi pemain.
    Alur: ambil kendaraan/alat → ikuti penanda misi → selesaikan semua langkah → terima gaji + naik level. */
 export function createJobs(C){
@@ -12,7 +12,7 @@ export function createJobs(C){
  const DEFS=[
   {id:'courier',icon:'📦',name:'Kurir Paket',reward:260,tpl:'delivery',veh:'motor',office:'jobcentre',item:'tas kurir',held:'bag',skill:'Logistik',desc:'Ambil motor dan tas kurir di Job Centre, ambil paket, lalu antar ke rumah-rumah warga.'},
   {id:'food',icon:'🍜',name:'Kurir Makanan',reward:200,tpl:'delivery',veh:'motor',office:'cafe',item:'tas makanan',held:'bag',skill:'Kuliner',desc:'Ambil motor dan pesanan di Corner Kitchen, antar selagi masih hangat.'},
-  {id:'store',icon:'🛍️',name:'Kurir FTTR Store',reward:230,tpl:'delivery',veh:'motor',office:'fttr',item:'kardus merchandise',held:'bag',skill:'Retail',desc:'Antar paket merchandise dari FTTR Store ke para supporter.'},
+  {id:'store',icon:'🛍️',name:'Kurir Gloriam Store',reward:230,tpl:'delivery',veh:'motor',office:'fttr',item:'kardus merchandise',held:'bag',skill:'Retail',desc:'Antar paket merchandise dari Gloriam Store ke para supporter.'},
   {id:'police',icon:'🚓',name:'Polisi Patroli',reward:280,tpl:'patrol',apply:true,mode:'Keliling',veh:'patrol',office:'police',item:'radio & lencana',held:'radio',skill:'Layanan publik',desc:'Ambil radio dan mobil patroli di City Police, cek pos-pos kota, tangani laporan warga.'},
   {id:'security',icon:'🛡️',name:'Keamanan Stadion',reward:200,tpl:'spots',apply:true,mode:'Stadion',office:'stadium-maguwo',item:'senter & rompi',held:'torch',skill:'Keamanan',desc:'Ambil senter di Stadion Maguwo, lalu periksa tiket di pos-pos stadion.'},
   {id:'medic',icon:'🚑',name:'Paramedis Ambulans',reward:290,tpl:'transport',apply:true,mode:'Keliling',veh:'ambulance',office:'office-medic',item:'tas P3K',held:'kit',skill:'Medis',desc:'Ambil tas P3K dan ambulans di Pos Ambulans 118, jemput pasien, bawa ke City Hospital.'},

@@ -1,4 +1,4 @@
-/* Konfigurasi tunggal FVCKTHERULES CITY. Tidak ada rahasia di sini (semua nilai publik). */
+/* Konfigurasi tunggal GLORIAM CITY. Tidak ada rahasia di sini (semua nilai publik). */
 window.FTTR_CITY_API = '';
 window.FTTR_CITY_WS = 'https://fvck-city.bolasepak.workers.dev';   /* v100: server realtime kota (Worker fvck-city, akun Cloudflare bolasepak): posisi pemain + chat. FTTR_CITY_API tetap kosong = fitur lain tetap mode lokal */   /* opsional: backend chat/online (server.js). Kosong = mode solo */
 
@@ -21,15 +21,15 @@ window.FTR_CITY_CLOUDINARY = {
 
 /* Toko utama (tautan "Ke Toko") dan pelacakan J&T (tombol Cek Resi). */
 window.FTR_CITY_LINKS = {
-  store: 'https://fucktherules.my.id',
-  game: 'https://game.fucktherules.my.id/',
-  storeFirebase: 'https://fucktherules.my.id/firebase.js?v=20261045',
+  store: 'https://gloriam.id',
+  game: 'https://game.gloriam.id/',
+  storeFirebase: 'https://gloriam.id/firebase.js?v=20261045',
   jntTrack: 'https://jet.co.id/track'
 };
 
 /* Langkah progres (teks default; nanti bisa diedit admin lewat cityConfig). Posisi = bangunan di kota. */
 window.FTR_CITY_STEPS = [
-  { id: 'received', label: 'Pesanan diterima',  at: 'shop',    text: 'Pesananmu mendarat di markas FTR. Kami mulai bergerak.' },
+  { id: 'received', label: 'Pesanan diterima',  at: 'shop',    text: 'Pesananmu mendarat di markas Gloriam. Kami mulai bergerak.' },
   { id: 'vendor', label: 'Masuk vendor',    at: 'vendor',  text: 'Desainmu sudah di tangan vendor. Mesin sablon mulai menyala.' },
   { id: 'producing', label: 'Produksi', at: 'vendor',  text: 'Kain dipotong, sablon naik. Kaosmu lagi dibentuk.' },
   { id: 'done', label: 'Kaos jadi',      at: 'vendor',  text: 'Lolos pemeriksaan kualitas. Kaosmu siap tampil.' },

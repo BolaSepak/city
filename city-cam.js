@@ -77,7 +77,7 @@ export function createPhoneCam(c) {
       row.append(
         el('button', '', 'Hapus', done),
         el('button', 'ok', 'Simpan', () => {
-          const a = el('a'); a.href = url; a.download = 'fvcktherules-city-' + Date.now() + '.jpg';
+          const a = el('a'); a.href = url; a.download = 'gloriam-city-' + Date.now() + '.jpg';
           document.body.appendChild(a); a.click(); a.remove(); done();
           c.toast && c.toast('Foto disimpan ke perangkat');
         })

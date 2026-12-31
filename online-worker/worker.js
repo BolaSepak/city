@@ -1,4 +1,4 @@
-/* fvck-city: server realtime FVCKTHERULES CITY (Cloudflare Worker + Durable Object, WebSocket hibernasi).
+/* fvck-city: server realtime GLORIAM CITY (Cloudflare Worker + Durable Object, WebSocket hibernasi).
    Protokol = online.js (client city):
      client -> hello {name,gid,district,avatar} · move {x,z,district} · room {room} · chat {text} · report {user,text,id} · ping
      server -> welcome {id,room,online,history} · room_joined {room,online,history} · presence {action:'join'|'update'|'leave',player}
@@ -9,7 +9,7 @@
    Deploy: akun Cloudflare bolasepak, nama Worker "fvck-city", binding Durable Object CITY -> kelas CityRoom (SQLite). */
 import { DurableObject } from 'cloudflare:workers';
 
-const ORIGINS = ['https://city.fucktherules.my.id', 'https://game.fucktherules.my.id', 'https://fucktherules.my.id', 'http://localhost:8000', 'http://127.0.0.1:8000'];
+const ORIGINS = ['https://city.fucktherules.my.id', 'https://game.fucktherules.my.id', 'https://fucktherules.my.id', 'https://city.gloriam.id', 'https://game.gloriam.id', 'https://gloriam.id', 'http://localhost:8000', 'http://127.0.0.1:8000'];
 const MAX_ROOM = 150, HIST = 40;
 export const cleanName = s => String(s || '').replace(/[<>\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Warga';
 export const cleanText = s => String(s || '').replace(/[<>\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 280);

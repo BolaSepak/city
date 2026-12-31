@@ -22,7 +22,7 @@ export function createRealMap({getItems,onCity,toast}){
     const b=el('div','rm-cb');b.append(el('small','',it.cityArea||''),el('h3','',it.placeName||'Foto'));
     if(it.ig){const a=el('a','rm-ig','@'+it.ig);a.href='https://instagram.com/'+encodeURIComponent(it.ig);a.target='_blank';a.rel='noopener noreferrer';b.append(a);}
     if(it.caption)b.append(el('p','',it.caption));const d=when(it.createdAt);if(d)b.append(el('small','',d));
-    const go=el('button','rm-go','Lihat di kota FTR');go.onclick=()=>{close();onCity(it);};b.append(go);card.append(x,im,b);}
+    const go=el('button','rm-go','Lihat di kota Gloriam');go.onclick=()=>{close();onCity(it);};b.append(go);card.append(x,im,b);}
   function fill(){if(!map)return;cluster.clearLayers();const pts=[];
     getItems().filter(i=>typeof i.lat==='number'&&typeof i.lng==='number').forEach(it=>{const m=L.marker([it.lat,it.lng],{icon:pin(it),it});m.on('click',()=>showCard(it));cluster.addLayer(m);pts.push([it.lat,it.lng]);});
     if(pts.length&&!fill.fit){fill.fit=1;map.fitBounds(pts,{padding:[60,60],maxZoom:12});}

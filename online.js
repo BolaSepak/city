@@ -1,4 +1,4 @@
-/* FVCKTHERULES CITY realtime client: koneksi otomatis ke server kota (alamat dari config.js). */
+/* GLORIAM CITY realtime client: koneksi otomatis ke server kota (alamat dari config.js). */
 (() => {
  'use strict';
  const $=s=>document.querySelector(s);

@@ -1,4 +1,4 @@
-/* city-stands.js (v54) - STAND POP-UP FVCKTHERULES di sudut-sudut kota.
+/* city-stands.js (v54) - STAND POP-UP GLORIAM di sudut-sudut kota.
    Tiap stand memajang kaos asli dari katalog toko (Firestore yang sama dengan Game Store): stand PRE ORDER atau READY STOCK, bergantian.
    Bentuk stand berbeda-beda: kios beratap garis, gerobak rak, tenda kanopi, kontainer, mobil van pop-up.
    Interaksi seperti game: dekat stand -> prompt kecil "LIHAT KAOS ..." (tombol E); ketuk kaos -> detail produk; ketuk stand -> katalog terfilter.
@@ -37,7 +37,7 @@ export function createStands(c) {
       [[-1.55, Z - .55], [1.55, Z - .55], [-1.55, Z + .52], [1.55, Z + .52]].forEach(([x, z]) => box(g, .09, 2.5, .09, '#5a3a22', x, 1.25, z));
       awning(g, stripes(K.bg, '#fffdf3'), 3.8, 0, Z - .6, 2.75, 1.3, 2.4, true, '#5a3a22');   // atap garis menaungi meja + rak
       box(g, 3.2, 1.6, .06, '#6b4a2e', 0, 1.75, Z - .6);
-      sign(g, 'FVCKTHERULES · ' + K.label, K.bg, K.fg, 3, .42, 0, 3.0, Z - .55);
+      sign(g, 'GLORIAM · ' + K.label, K.bg, K.fg, 3, .42, 0, 3.0, Z - .55);
       return { rack: { x: 0, z: .75, n: 4 }, w: 3.6, d: 2.5 };
     },
     function cart(g, K) {       // gerobak beroda + rak game di sampingnya
@@ -51,7 +51,7 @@ export function createStands(c) {
     function tent(g, K) {       // tenda kanopi lipat, rak game di bawah tenda
       [[-1.5, -1.2], [1.5, -1.2], [-1.5, 1.2], [1.5, 1.2]].forEach(([x, z]) => cyl(g, .04, 2.3, '#e6e6e6', x, 1.15, z));
       const roof = new T.Mesh(new T.ConeGeometry(2.25, .8, 4, 1, true), stripes(K.bg, K.bg === '#111111' ? '#2a2a2a' : '#ffe27a', 4)); roof.rotation.y = Math.PI / 4; roof.position.y = 2.7; roof.castShadow = true; g.add(roof);
-      box(g, 3.2, .16, .06, K.bg, 0, 2.22, 1.22); sign(g, 'FVCKTHERULES POP-UP', K.bg, K.fg, 3, .32, 0, 2.05, 1.26);
+      box(g, 3.2, .16, .06, K.bg, 0, 2.22, 1.22); sign(g, 'GLORIAM POP-UP', K.bg, K.fg, 3, .32, 0, 2.05, 1.26);
       box(g, 1.2, .75, .6, '#f3eadb', 0, .38, .75); sign(g, K.label, K.bg, K.fg, 1.1, .26, 0, .5, 1.06);
       return { rack: { x: 0, z: -.45, n: 3 }, w: 3.4, d: 2.8 };
     },
@@ -59,7 +59,7 @@ export function createStands(c) {
       const wall = K.bg === '#111111' ? '#1d1d1d' : '#d9a92a';
       box(g, 4.2, .12, 2.1, '#3a3a3a', 0, .06, 0); box(g, 4.2, .12, 2.1, wall, 0, 2.5, 0); box(g, 4.2, 2.4, .1, wall, 0, 1.3, -1); box(g, .1, 2.4, 2.1, wall, -2.05, 1.3, 0); box(g, .1, 2.4, 2.1, wall, 2.05, 1.3, 0);
       for (let x = -1.9; x <= 1.9; x += .3) box(g, .05, 2.3, .03, K.bg === '#111111' ? '#262626' : '#c99a20', x, 1.3, -.94);
-      sign(g, 'FVCKTHERULES · ' + K.label, K.bg, K.fg, 3.6, .4, 0, 2.78, 1.06);
+      sign(g, 'GLORIAM · ' + K.label, K.bg, K.fg, 3.6, .4, 0, 2.78, 1.06);
       return { rack: { x: 0, z: -.1, n: 4, y: .12 }, w: 4.4, d: 2.3 };
     },
     function van(g, K) {        // mobil van pop-up, rak game di samping pintu
@@ -144,7 +144,7 @@ export function createStands(c) {
       if (c.pickables) c.pickables.push(hit);
       stands.push(st); fill(st);
     });
-    console.info('FVCKTHERULES pop-up stands:', stands.length);
+    console.info('GLORIAM pop-up stands:', stands.length);
   }
   function fill(st) {
     const S = shopS(), list = S ? S.products.filter(p => p.badge === st.kind) : [], k = stands.indexOf(st), n = st.rack.hangers.length, pick = [];

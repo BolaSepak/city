@@ -1,4 +1,4 @@
-/* FVCKTHERULES CITY — dekorasi dunia (v13): pantai & laut, pier, bianglala, menara kota, taman kolam,
+/* GLORIAM CITY — dekorasi dunia (v13): pantai & laut, pier, bianglala, menara kota, taman kolam,
    tekstur rumput/air, dan penggabungan geometri statis supaya ringan di HP.
    Dipanggil dari city.js lewat createWorld(ctx). Tidak mengubah logika game. */
 export function createWorld(C){

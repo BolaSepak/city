@@ -14,7 +14,7 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
 const panel=document.createElement('section');
 panel.className='hud-settings-panel';panel.id='hudSettingsPanel';panel.hidden=true;
 panel.setAttribute('aria-label','Pengaturan HUD');
-panel.innerHTML='<header><div><small>FVCKTHERULES CITY</small><b>ATUR TAMPILAN</b></div><button type="button" class="hud-settings-close" aria-label="Tutup">×</button></header><div class="hud-settings-options"></div><button type="button" class="hud-settings-reset">PULIHKAN SEMUA</button>';
+panel.innerHTML='<header><div><small>GLORIAM CITY</small><b>ATUR TAMPILAN</b></div><button type="button" class="hud-settings-close" aria-label="Tutup">×</button></header><div class="hud-settings-options"></div><button type="button" class="hud-settings-reset">PULIHKAN SEMUA</button>';
 const list=panel.querySelector('.hud-settings-options');
 const apply=(key,on)=>{const item=items.find(x=>x[0]===key);if(!item)return;document.body.classList.toggle(item[2],!on);const input=panel.querySelector('[data-hud="'+key+'"]');if(input)input.checked=on;};
 items.forEach(([key,label])=>{const row=document.createElement('label');row.className='hud-setting-row';row.innerHTML='<span>'+label+'</span><input type="checkbox" data-hud="'+key+'" checked><i aria-hidden="true"></i>';list.append(row);row.querySelector('input').addEventListener('change',e=>{apply(key,e.target.checked);saved[key]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch{}});});

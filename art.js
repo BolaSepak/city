@@ -1,4 +1,4 @@
-/* FVCKTHERULES CITY street art: Sticker Zone (tiang + papan komunitas) dan Graffiti Zone (tembok khusus).
+/* GLORIAM CITY street art: Sticker Zone (tiang + papan komunitas) dan Graffiti Zone (tembok khusus).
    v62: karya disimpan di server dinding bersama (fvck-wall, sama dengan game; id dinding "k-<id permukaan>") sehingga terlihat semua pemain.
    Bila server tak terjangkau, karya tersimpan lokal di perangkat (seperti sebelumnya). */
 (()=>{
@@ -54,7 +54,7 @@ const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const RND=seed=>{let s=(seed*7919+13)%2147483647;return()=>(s=(s*16807+11)%2147483647)/2147483647;};
 function tag(c,t,x,y,s,col,out,rot){c.save();c.translate(x,y);c.rotate(rot||0);c.font='italic 900 '+s+'px Impact,"Arial Black",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=s/7;c.strokeStyle=out;c.lineJoin='round';c.strokeText(t,0,0);c.fillStyle=col;c.fillText(t,0,0);c.restore();}
 function stickerArt(c,t,x,y,w,h,bg,fg,rot){c.save();c.translate(x,y);c.rotate(rot);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=3;c.fillStyle='#fff';c.fillRect(-w/2-3,-h/2-3,w+6,h+6);c.shadowBlur=0;c.fillStyle=bg;c.fillRect(-w/2,-h/2,w,h);c.fillStyle=fg;c.font='900 '+Math.round(h*.5)+'px Arial Black,Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,1,w-6);c.restore();}
-const STK=[['FVCKTHERULES','#fffdf3','#111111'],['LIVE WILD','#111111','#fffdf3'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#111111'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#111111','#fff'],['⚽ LOVE','#fff','#111111'],['NO RULES','#e86ab0','#111111'],['AWAY DAY','#5875a6','#fff']];
+const STK=[['GLORIAM','#fffdf3','#111111'],['LIVE WILD','#111111','#fffdf3'],['DERBY','#c4533f','#fff'],['NSFC','#2a5fa8','#fff'],['EBU','#d9a441','#111111'],['ERFC','#2f8f5b','#fff'],['ULTRAS','#111111','#fff'],['⚽ LOVE','#fff','#111111'],['NO RULES','#e86ab0','#111111'],['AWAY DAY','#5875a6','#fff']];
 
 function reg(s){s.works=[];s.v38Works=[];s.loaded=false;SURF.set(s.id,s);s.mesh.userData.artId=s.id;C.pickables.push(s.mesh);s.tex=new T.CanvasTexture(s.cv);s.tex.colorSpace=T.SRGBColorSpace;s.tex.anisotropy=4;s.mesh.material.map=s.tex;s.mesh.material.needsUpdate=true;paint(s);}
 function addPole(x,z,id,seed){
@@ -148,7 +148,7 @@ function addFences(){
   for(const [geo,mat,y] of [[new T.BoxGeometry(1,H,TH),new T.MeshStandardMaterial({map:tex,roughness:1}),H/2],[new T.BoxGeometry(1,.14,TH+.14),new T.MeshStandardMaterial({color:'#77776f',roughness:1}),H+.05]]){
     const m=new T.InstancedMesh(geo,mat,Math.max(1,pieces.length));m.count=pieces.length;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
     pieces.forEach((p,i)=>{d.position.set(p.x,y,p.z);d.rotation.set(0,p.ry,0);d.scale.set(p.len,1,1);d.updateMatrix();m.setMatrixAt(i,d.matrix);});C.cityGroup.add(m);}
-  console.info('FVCKTHERULES fences:',pieces.length);
+  console.info('GLORIAM fences:',pieces.length);
 }
 /* v43: tembok di tepi trotoar menutup lahan kosong antar bangunan. Muka bangunan, situs, air, rel,
    tiang/papan stiker dibiarkan terbuka; tiap ~16 m ada celah masuk supaya lahan di belakang tetap bisa didatangi. */
@@ -260,7 +260,7 @@ function addCourtyards(){
     {const [ga,gb]=gateOf(lot);addLintel(ga,gb,seed+9,2.35,2.8,.46);}   // balok tembok di atas gerbang: keliling jadi satu bidang tembok yang nyambung
     lot._court=true;chosen.push(lot);made++;
   }
-  console.info('FVCKTHERULES brick graffiti courtyards:',made);
+  console.info('GLORIAM brick graffiti courtyards:',made);
 }
 
 function paint(s){const c=s.ctx;c.clearRect(0,0,s.cw,s.ch);if(s.base.pat){c.fillStyle=s.base.pat;c.fillRect(0,0,s.cw,s.ch);}else c.drawImage(s.base,0,0);

@@ -1,4 +1,4 @@
-/* FUCKTHERULES CITY v21 — tata letak organik (murni matematika, tanpa THREE).
+/* GLORIAM CITY v21 — tata letak organik (murni matematika, tanpa THREE).
    Jaringan jalan dibangun dari diagram Voronoi: persimpangan hampir selalu T/Y, jalan membelok, ada jalan buntu,
    ukuran blok beragam. Sungai membelah pusat kota; jalan menyeberang lewat jembatan. Bangunan diletakkan MENGHADAP
    jalan baru (bukan jalur grid lama). Semua koordinat sudah di ruang dunia (tidak ada warp lagi). */

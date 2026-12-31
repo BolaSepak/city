@@ -5,7 +5,7 @@ export function createProgress(C){
   const T=C.THREE;const mkTex=c=>{const t=new T.CanvasTexture(c);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;return t;};
   const STEPS=window.FTR_CITY_STEPS||[],L=window.FTR_CITY_LINKS||{};
   const AT={shop:'fttr',vendor:'vendor',office:'hq',jnt:'jnt',home:'residential'};
-  const AT_NAME={shop:'Toko FTR',vendor:'Vendor',office:'Office FTR',jnt:'Kantor J&T',home:'Sampai tujuan'};
+  const AT_NAME={shop:'Toko Gloriam',vendor:'Vendor',office:'Office Gloriam',jnt:'Kantor J&T',home:'Sampai tujuan'};
   const MAXI=4;let arts=[],demo=false,marks=[],spot=null;const texCache={};
   const step=id=>STEPS.find(s=>s.id===id)||STEPS[0]||{id:'x',at:'shop',text:''};
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
@@ -84,7 +84,7 @@ export function createProgress(C){
   function grid(b,list,empty){if(!list.length){b.append(el('p','pg-empty',empty));return;}const g=el('div','pg-grid');list.forEach(a=>{const c=el('button','pg-cell');c.append(artImg(a,'pg-thumb'),el('span','',a.name||'Artikel'));c.onclick=()=>openArticle(a.id);g.append(c);});b.append(g);}
   const at=k=>arts.filter(a=>step(a.step).at===k);
   function openBuilding(pid){const p=C.places.find(q=>q.id===pid),k=Object.keys(AT).find(x=>AT[x]===pid);const b=open(p?p.name:'Artikel','DI BANGUNAN INI');grid(b,k?at(k):[],'Kosong.');}
-  function office(){const b=open('Office FVCKTHERULES','CEK PESANAN');b.append(el('p','pg-line','Cek progres pesananmu dengan ID order, email, atau no. HP.'));b.append(btn('Cek Pesanan',()=>{close();C.lookup&&C.lookup('lacak');},'ink'));
+  function office(){const b=open('Office GLORIAM','CEK PESANAN');b.append(el('p','pg-line','Cek progres pesananmu dengan ID order, email, atau no. HP.'));b.append(btn('Cek Pesanan',()=>{close();C.lookup&&C.lookup('lacak');},'ink'));
     const l=at('office');if(l.length){b.append(el('p','pg-sub','Sedang dikemas'));grid(b,l);}}
   function jntOffice(){const b=open('Kantor J&T Express','PENGIRIMAN');b.append(el('p','pg-line','Artikel yang sedang dalam perjalanan. Cari pesananmu dulu (ID order, email, atau no. HP) untuk melihat resinya.'));b.append(btn('Cek Resi',()=>{close();C.lookup&&C.lookup('resi');},'ink'));grid(b,at('jnt'),'Belum ada artikel di J&T.');}
   function vendorOffice(){const b=open('Vendor Sablon','PRODUKSI');b.append(el('p','pg-line','Artikel yang sedang dibuat. Ketuk untuk melihat detail.'));grid(b,at('vendor'),'Belum ada artikel di vendor.');}
