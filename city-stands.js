@@ -155,7 +155,7 @@ export function createStands(c) {
   /* ---------- katalog (fttr-shop.js, sama persis dengan Game Store) ---------- */
   let shopMod = null, shopP = null;
   const shopS = () => shopMod && shopMod.S;
-  function ensureShop() { if (shopP) return shopP; shopP = (c.shop ? c.shop() : import('./fttr-shop.js?v=34')).then(m => { shopMod = m; if (m && m.S && m.S.listeners) m.S.listeners.add(() => stands.forEach(fill)); stands.forEach(fill); return m; }).catch(e => { shopP = null; console.warn('katalog stand', e); return null; }); return shopP; }
+  function ensureShop() { if (shopP) return shopP; shopP = (c.shop ? c.shop() : import('./fttr-shop.js?v=35')).then(m => { shopMod = m; if (m && m.S && m.S.listeners) m.S.listeners.add(() => stands.forEach(fill)); stands.forEach(fill); return m; }).catch(e => { shopP = null; console.warn('katalog stand', e); return null; }); return shopP; }
   function openKind(st) { ensureShop().then(m => { if (!(m && m.openCatalog)) { c.toast && c.toast('Katalog belum bisa dimuat.'); return; }
     const has = m.S && m.S.products && m.S.products.some(p => p.badge === st.kind);
     if (!has && m.S && m.S.status === 'ok') { const other = st.kind === 'ready' ? 'pre' : 'ready'; c.toast && c.toast(st.label + ' sedang kosong · lihat ' + KIND[other].label); m.openCatalog(other); return; }

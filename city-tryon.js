@@ -65,7 +65,7 @@ export function createTryOn(c) {
       el('button', 'ct-b ok', 'BELI', () => { const p = list[idx]; if (p && shop) { T.close(true); shop.openProduct(p.id); } }));
     const arrow = (t, d, side) => { const b = el('button', 'ct-arrow', t, () => { idx = step(idx, list.length, d); draw(); }); b.style[side] = '8px'; return b; };
     root.append(bar, root.strip, root.info, arrow('◀', -1, 'left'), arrow('▶', 1, 'right')); document.body.append(root); faceCam(); draw();
-    try { shop = await (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=34')); } catch (e) { shop = null; }
+    try { shop = await (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=35')); } catch (e) { shop = null; }
     if (!shop) { root.info.textContent = 'Katalog belum bisa dimuat'; return; }
     draw(); const t = setInterval(() => { if (!T.active) return clearInterval(t); if (products().length !== list.length && tab === 'all') draw(); }, 1200);
   };
@@ -76,7 +76,7 @@ export function createTryOn(c) {
     if (T.active) return; const id = savedKaos(); clearInterval(syncT);
     if (!id) { if (worn) { worn = null; wear(null); } return; }
     if (worn && String(worn.id) === id) return;
-    if (!shop) { try { shop = await (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=34')); } catch { } if (!shop) return; }
+    if (!shop) { try { shop = await (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=35')); } catch { } if (!shop) return; }
     let n = 0; const find = () => { if (T.active || ++n > 60 || savedKaos() !== id) return clearInterval(syncT); const p = products().find(q => String(q.id) === id); if (p) { clearInterval(syncT); worn = p; wear(p); } };
     clearInterval(syncT); syncT = setInterval(find, 1000); find();
   };
