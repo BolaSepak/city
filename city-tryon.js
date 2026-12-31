@@ -4,7 +4,7 @@
    Kaos yang dipakai dibagi dengan game toko lewat cookie ftr_kaos (localStorage tidak terbaca antar sub-domain).
    Dipasang dari city.js: createTryOn({THREE, getPlayer, toast}) -> {open, close, active, sync, refresh} */
 export const TABS = [['all', 'Semua'], ['pre', 'Pre'], ['ready', 'Ready'], ['sold', 'Sold']];
-const CN = [[/hitam|black/i, '#141414'], [/putih|white/i, '#e9e9e6'], [/abu|grey|gray|ash|charcoal/i, '#7d7d80'], [/biru|blue|navy/i, '#2c4a7a'], [/merah|red|maroon/i, '#8a1d1d'], [/hijau|green|olive/i, '#3c5a3a'], [/krem|cream|beige|sand|coklat|brown/i, '#b9a98b'], [/kuning|yellow/i, '#d6c43a']];
+const CN = [[/hitam|black/i, '#141414'], [/putih|white/i, '#e9e9e6'], [/abu|grey|gray|ash|charcoal/i, '#7d7d80'], [/biru|blue|navy/i, '#2c4a7a'], [/merah|red|maroon/i, '#8a1d1d'], [/hijau|green|olive/i, '#3c5a3a'], [/coklat|cokelat|brown/i, '#4a1f20'], [/krem|cream|beige|sand/i, '#b9a98b'], [/kuning|yellow/i, '#d6c43a']];
 export const colorOf = p => { const s = (p.colors && p.colors[0]) || ''; for (const [re, c] of CN) if (re.test(s)) return c; return ['#141414', '#e9e9e6', '#7d7d80'][(p.name || '').length % 3]; };
 export const filterProducts = (list, tab) => (list || []).filter(p => tab === 'all' || (p.badge || '').toLowerCase() === tab);
 export const step = (i, n, d) => n ? (i + d + n) % n : 0;

@@ -3,7 +3,7 @@
    Bentuk stand berbeda-beda: kios beratap garis, gerobak rak, tenda kanopi, kontainer, mobil van pop-up.
    Interaksi seperti game: dekat stand -> prompt kecil "LIHAT KAOS ..." (tombol E); ketuk kaos -> detail produk; ketuk stand -> katalog terfilter.
    createStands({THREE, cityGroup, solids, places, blocked, roadDist, toast, shop}) -> { near(), list(), update(dt, px, pz) } */
-import { createHangerKit } from './city-hanger.js?v=1';
+import { createHangerKit } from './city-hanger.js?v=2';
 export function createStands(c) {
   const T = c.THREE, G = c.cityGroup, stands = [], V = T.Vector3;
   const MAT = {}, mat = (hex, o) => { const k = hex + JSON.stringify(o || {}); return MAT[k] || (MAT[k] = new T.MeshStandardMaterial({ color: hex, roughness: .8, ...(o || {}) })); };
