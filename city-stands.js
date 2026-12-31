@@ -43,7 +43,7 @@ export function createStands(c) {
     function cart(g, K) {       // gerobak beroda + rak game di sampingnya
       const Z = -.55; box(g, 2.4, .12, .8, '#222', 0, .55, Z); [-1, 1].forEach(x => [-.33, .33].forEach(z => { const w = cyl(g, .18, .08, '#111', x, .2, Z + z); w.rotation.x = Math.PI / 2; }));
       box(g, 2.2, .4, .6, '#f3eadb', 0, .81, Z); sign(g, K.label, K.bg, K.fg, 1.6, .32, 0, .81, Z + .31);
-      const flag = new T.Mesh(new T.PlaneGeometry(.7, .45), new T.MeshBasicMaterial({ map: signTex('FVCK', K.bg, K.fg, 256, 160), side: T.DoubleSide })); flag.position.set(1.15, 3.05, Z - .45); flag.userData.noMerge = flag.userData.noMergeHard = true; g.add(flag); cyl(g, .02, .7, '#cfcfcf', .78, 3.0, Z - .45);
+      const flag = new T.Mesh(new T.PlaneGeometry(.7, .45), new T.MeshBasicMaterial({ map: signTex('GLRM', K.bg, K.fg, 256, 160), side: T.DoubleSide })); flag.position.set(1.15, 3.05, Z - .45); flag.userData.noMerge = flag.userData.noMergeHard = true; g.add(flag); cyl(g, .02, .7, '#cfcfcf', .78, 3.0, Z - .45);
       [-1.45, 1.45].forEach(x => cyl(g, .035, 2.7, '#cfcfcf', x, 1.35, Z - .45));
       awning(g, stripes(K.bg === '#111111' ? '#2d2d2d' : '#ffca1f', '#fffdf3', 6), 3.0, 0, Z - .45, 2.7, .95, 2.4, true, '#cfcfcf');   // terpal miring menaungi gerobak + rak
       return { rack: { x: 0, z: .45, n: 3 }, w: 3.1, d: 2.2 };
