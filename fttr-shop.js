@@ -61,7 +61,7 @@ export async function initShop(onUpdate) {
       S.products = list.map(p => ({
         id: p.id, name: p.nama || '', price: p.harga, priceN: digits(p.harga), badge: (p.badge || '').toLowerCase(),
         status: p.status || '', colors: p.warna ? p.warna.split('/').map(c => c.trim()).filter(Boolean) : [],
-        stock: p.stok ? p.stok.split('/').map(s => s.trim()) : [], thumb: p.thumbnail || '', design: p.desain || '', details: p.details || [],
+        stock: p.stok ? p.stok.split('/').map(s => s.trim()) : [], thumb: p.thumbnail || '', design: p.desain || '', kaosCoba: p.kaosCoba, details: p.details || [],
         specs: p.specs || '', addons: Array.isArray(p.tambahan) ? p.tambahan.filter(a => a && a.nama).map(a => ({ nama: String(a.nama), harga: Number(a.harga) || 0 })) : [], dpAllowed: p.dpAllowed || 'yes', dpMode: p.dpMode || '', dpValue: Number(p.dpValue) || 0, kodePrefix: p.kodePrefix || '', poClosed: !!p.poClosed, order: p.order || 0
       })).filter(p => ['pre', 'ready', 'sold'].includes(p.badge)).sort((a, b) => b.order - a.order);
       S.status = 'ok'; notify(onUpdate);
@@ -76,6 +76,7 @@ export async function initShop(onUpdate) {
       })).filter(p => ['pre', 'ready', 'sold'].includes(p.badge)).sort((a, b) => b.order - a.order);
       notify(onUpdate); if (view === 'product' && !P.el.hidden && sel.pid) openProduct(sel.pid, P.backFn);
     }, err => { console.error('aksesoris', err); S.acc = []; notify(onUpdate); });
+    if (S.fb.listenTabelUkuran) S.fb.listenTabelUkuran(baris => { UKURAN = baris.map(b => [b.u, b.l, b.p]); document.dispatchEvent(new Event('tabel-ukuran')); });
     if (S.fb.listenStok) S.fb.listenStok(docs => {
       stokMap = {}; stokPids = {};
       docs.forEach(d => { stokMap[d.id] = Number(d.qty) || 0; if (d.pid) stokPids[d.pid] = true; });
@@ -170,18 +171,70 @@ export function openProduct(pid, back = () => openCatalog()) {
   const sizes = SIZES.map(s => { const a = sizeOk(p, sel.color, s); return `<button class="chip ${sel.size === s ? 'on' : ''}" ${a ? '' : 'disabled'} data-act="size" data-v="${s}">${s}</button>`; }).join('');
   const adds = (p.addons || []).map((a, i) => `<button class="chip addon ${sel.addons.includes(a.nama) ? 'on' : ''}" data-act="addon" data-v="${i}"><span>${esc(a.nama)}</span><b>+${esc(rp(a.harga))}</b></button>`).join('');
   const why = ok ? '' : `<div class="msg err">${p.badge === 'sold' ? 'Produk ini sudah habis (arsip).' : p.poClosed ? 'Pre Order sudah ditutup.' : (stokTracked(p) && stokTotal(p) <= 0) ? 'Stok habis.' : 'Stok/varian belum tersedia.'}</div>`;
-  show(p.name.toUpperCase(), `<div class="slot">${imgs}</div><h2>${esc(p.name)}</h2><div class="price">${esc(rp(unitPrice(p, sel.addons)))} <small style="color:var(--g3);font-size:12px">${esc(p.status)}</small></div>
+  show(p.name.toUpperCase(), `<div class="slot-w"><div class="slot">${imgs}</div>${bisaDicoba(p) ? '<button class="btn-coba" data-act="coba">Coba di badanmu</button>' : ''}</div><h2>${esc(p.name)}</h2><div class="price">${esc(rp(unitPrice(p, sel.addons)))} <small style="color:var(--g3);font-size:12px">${esc(p.status)}</small></div>
     ${why}${ok ? `${p.acc ? '' : `<div class="lbl">PILIH WARNA</div><div class="chips colors">${colors}</div>
     <div class="lbl">PILIH UKURAN</div><div class="chips sizes">${sizes}</div>`}${stokInfoText(p)}
     ${adds ? `<div class="lbl">TAMBAHAN (OPSIONAL)</div><div class="addons">${adds}</div>` : ''}
-    ${p.acc ? '' : '<button class="guide" data-act="guide">Panduan ukuran (Size Guide)</button>'}
+    ${p.acc ? '' : '<button class="guide" data-act="guide">Tabel ukuran &amp; cari ukuran</button>'}
     <div class="lbl">JUMLAH</div><div class="qty"><button data-act="qty" data-v="-1">−</button><b id="qv">${sel.qty}</b><button data-act="qty" data-v="1">+</button></div>
     <div class="err-t" id="perr"></div><div class="foot"><button class="accent" data-act="add">ADD TO CART</button></div>` : ''}
     <div class="specs"><div class="lbl" style="margin-top:0">SPESIFIKASI PRODUK</div><div class="specs-t">${p.specs ? rich(p.specs) : 'Spesifikasi belum tersedia.'}</div></div>`, back);
   P.body.dataset.pid = pid; P.backFn = back; view = 'product'; P.body.scrollTop = keep;
 }
+/* Panduan ukuran, Cari ukuran & Coba di badanmu: kode dan tampilannya milik web utama (ukuran.js, coba-foto/), dimuat saat dibuka */
+const WARNA = { black: '#111', hitam: '#111', white: '#fff', putih: '#fff', red: '#d92b2b', merah: '#d92b2b', blue: '#2563c9', biru: '#2563c9', navy: '#1c2a4a', green: '#2e8b57', hijau: '#2e8b57', yellow: '#ffd21f', kuning: '#ffd21f', grey: '#8d8d8d', gray: '#8d8d8d', abu: '#8d8d8d', cream: '#f3e9d2', krem: '#f3e9d2', brown: '#6b4423', cokelat: '#6b4423', coklat: '#6b4423', maroon: '#6d1a2a', pink: '#f39ac0' };
+const contohWarna = nama => { const w = String(nama).toLowerCase().split(/[\s-]+/).map(k => WARNA[k]).filter(Boolean); return w.length ? `<i class="contoh-warna" style="background:${w[1] ? `linear-gradient(135deg,${w[0]} 50%,${w[1]} 50%)` : w[0]}"></i>` : ''; };
+let UKURAN = [['S', 47, 65], ['M', 49, 69], ['L', 51, 71], ['XL', 54, 74], ['XXL', 56, 76], ['XXXL', 58, 78]];      // bawaan; diganti isi admin (settings/tabelUkuran) kalau terbaca, sama dengan web
+const KUNCI_BADAN = 'ftr_badan';      // tinggi & berat, hanya di HP pembeli
+let ukDlg = null;                     // di luar #panel, supaya gaya web utama tidak tertimpa gaya panel
 function openSizeGuide() {
-  show('PANDUAN UKURAN', `<img src="${MAIN_ORIGIN}/size.jpg" alt="Panduan ukuran" style="width:100%;border-radius:18px;background:#fff;display:block">`, () => openProduct(sel.pid, P.backFn));
+  if (!ukDlg) {
+    ukDlg = document.createElement('dialog'); ukDlg.className = 'uk-dlg modal-overlay'; ukDlg.setAttribute('aria-label', 'Panduan ukuran');
+    ukDlg.innerHTML = `<div class="modal-card"><h3 class="modal-title">Panduan Ukuran</h3><button type="button" class="uk-x" aria-label="Tutup">✕</button>
+      <div class="ukuran-tab" role="tablist"><button type="button" role="tab" data-v="tabel">Tabel</button><button type="button" role="tab" data-v="cari">Cari ukuran</button></div>
+      <div class="ukuran-panel"><div role="tabpanel" data-panel="tabel" aria-label="Tabel ukuran"></div><div role="tabpanel" data-panel="cari" aria-label="Cari ukuran"></div></div></div>`;
+    ukDlg.addEventListener('click', e => { if (e.target === ukDlg || e.target.closest('.uk-x')) ukDlg.close(); else if (e.target.dataset.v) tabUkuran(e.target.dataset.v); });
+    document.body.append(ukDlg);
+  }
+  const cm = n => String(n).replace('.', ',');
+  $('[data-panel=tabel]', ukDlg).innerHTML = `<p>Ukur kaos yang biasa kamu pakai, lalu cari angka yang paling dekat.</p><table><tr><th>Ukuran</th><th>Lebar (cm)</th><th>Panjang (cm)</th></tr>${UKURAN.map(u => `<tr class="${u[0] === sel.size ? 'on' : ''}"><td><b>${esc(u[0])}</b></td><td>${cm(u[1])}</td><td>${cm(u[2])}</td></tr>`).join('')}</table>`;
+  tabUkuran('tabel'); ukDlg.showModal();
+}
+async function tabUkuran(tab) {
+  ukDlg.querySelectorAll('.ukuran-tab button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === tab));
+  ukDlg.querySelectorAll('.ukuran-panel > div').forEach(d => d.classList.toggle('buka', d.dataset.panel === tab));
+  const p = byId(sel.pid); if (tab !== 'cari' || !p) return;
+  try {
+    const { cariUkuran } = await import(MAIN_ORIGIN + '/ukuran.js?v=2');
+    let badan = null; try { badan = JSON.parse(localStorage.getItem(KUNCI_BADAN)); } catch {}
+    await cariUkuran($('[data-panel=cari]', ukDlg), {
+      badan, simpan: b => { try { localStorage.setItem(KUNCI_BADAN, JSON.stringify(b)); } catch {} },
+      tabel: () => SIZES.map(s => UKURAN.find(u => u[0] === s)).filter(Boolean).map(([u, l, p]) => ({ u, l, p })),
+      warna: () => sel.color, ada: u => sizeOk(p, sel.color, u),
+      pakai: u => { ukDlg.close(); sel.size = u; T('ukuran', u); openProduct(p.id, P.backFn); },
+      tanya: () => window.open('https://wa.me/6285725706337?text=' + encodeURIComponent(`Halo, saya mau tanya ukuran ${p.name}.`), '_blank', 'noopener')
+    });
+  } catch (e) { console.warn('cari ukuran:', e); tabUkuran('tabel'); ui.toast('Belum bisa dibuka. Periksa internetmu.'); }
+}
+const bisaDicoba = p => !p.acc && orderable(p) && [...p.details, p.thumb].some(u => /^https:\/\/res\.cloudinary\.com\//.test(u));
+async function cobaBadan() {
+  const p = byId(sel.pid); if (!p || !bisaDicoba(p)) return;
+  T('coba', p.name);
+  if (!sel.color) { sel.color = p.colors.find(c => warnaOk(p, c)) || p.colors[0]; openProduct(p.id, P.backFn); }
+  try {
+    const { bukaCobaFoto } = await import(MAIN_ORIGIN + '/coba-foto/coba-foto.js?v=14');
+    await bukaCobaFoto({
+      server: 'https://fvck-coba-foto.gooletok.workers.dev', teksBeli: 'Masukkan tas',
+      keadaan: () => ({
+        nama: p.name, harga: rp(unitPrice(p, sel.addons)), foto: p.thumb, fotoProduk: p.details.length ? p.details : [p.thumb], desain: p.design, kaosCoba: p.kaosCoba,
+        warna: p.colors.map(c => ({ nama: c, aktif: sel.color === c, ada: warnaOk(p, c), contoh: contohWarna(c) })),
+        ukuran: SIZES.filter(s => sizeOk(p, sel.color, s)).map(s => ({ nama: s, aktif: sel.size === s, ada: true }))
+      }),
+      pilih: (jenis, v) => { sel[jenis === 'warna' ? 'color' : 'size'] = v; openProduct(p.id, P.backFn); },
+      beli: () => { const b = $('[data-act=add]', P.body); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } },
+      catat: x => T(x === 'jadi' ? 'coba_jadi' : 'coba_gagal', x)
+    });
+  } catch (e) { console.warn('coba:', e); ui.toast('Belum bisa dibuka. Periksa internetmu.'); }
 }
 
 /* ---------- Tas ---------- */
@@ -495,6 +548,7 @@ P.body.addEventListener('click', async e => {
   else if (a === 'color') { sel.color = v; T('warna', v); openProduct(sel.pid, P.backFn); }
   else if (a === 'addon') { const ad = byId(sel.pid)?.addons[Number(v)]; if (ad) { const k = sel.addons.indexOf(ad.nama); if (k >= 0) sel.addons.splice(k, 1); else sel.addons.push(ad.nama); openProduct(sel.pid, P.backFn); } }
   else if (a === 'guide') openSizeGuide();
+  else if (a === 'coba') cobaBadan();
   else if (a === 'size') { sel.size = v; T('ukuran', v); openProduct(sel.pid, P.backFn); }
   else if (a === 'qty') { sel.qty = Math.max(1, Math.min(20, sel.qty + Number(v))); $('#qv').textContent = sel.qty; }
   else if (a === 'add') { if (!sel.color) return ($('#perr').textContent = 'Pilih warna dulu.'); if (!sel.size) return ($('#perr').textContent = 'Pilih ukuran dulu.');

@@ -123,3 +123,22 @@ html.snap-open,html.snap-open body{touch-action:auto}
 #panel .ph-detail .ph-note{margin-top:10px}
 #panel .ph-btn2:hover,#panel .ph-go:hover{background:var(--ink)}
 #panel .ph-btn2.ghost:hover{background:transparent}
+
+/* Coba di badanmu & Cari ukuran: isinya dari web utama (coba-foto.css, ukuran.css), di sini hanya tombol, kartu, tab, dan nama warnanya */
+.uk-dlg,.cf{--ink:#111;--ink-2:#3b3a37;--muted:#6b6b68;--danger:#b3261e;--line:rgba(14,17,22,.16);--font-ui:'Inter','Inter Fallback',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+#panel .slot-w{position:relative}
+#panel .btn-coba{position:absolute;left:12px;bottom:30px;min-height:40px;padding:0 15px;font-size:13px;text-transform:none}
+.uk-dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:18px 18px calc(18px + var(--papan-ketik,0px));border:0;background:rgba(17,17,17,.55);color:var(--ink);font:400 14px/1.5 var(--font-ui);touch-action:auto}
+.uk-dlg[open]{display:flex;align-items:center;justify-content:center}.uk-dlg::backdrop{background:none}
+.uk-dlg .modal-card{position:relative;width:100%;max-width:420px;max-height:100%;overflow:hidden auto;padding:26px 22px 22px;background:#fffdf3;border-radius:24px;touch-action:pan-y}
+.uk-dlg h3{margin:0 40px 0 0;font:700 28px/1.05 'Gaegu','Patrick Hand','Comic Sans MS',cursive;text-transform:lowercase}
+.uk-dlg p{margin:0 0 16px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.uk-dlg .uk-x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:18px}
+.ukuran-tab{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 18px;border-bottom:1.5px solid var(--line)}
+.ukuran-tab button{margin:0 0 -1.5px;padding:12px 4px;border:0;border-bottom:2.5px solid transparent;background:none;color:var(--muted);font:600 14px/1.2 var(--font-ui)}
+.ukuran-tab button[aria-selected=true]{border-color:var(--ink);color:var(--ink)}
+.ukuran-panel{display:grid;min-height:410px}.ukuran-panel>div{grid-area:1/1;min-width:0;visibility:hidden}.ukuran-panel>.buka{visibility:visible}
+.uk-dlg table{width:100%;border-collapse:separate;border-spacing:0;text-align:center;font-size:14px}.uk-dlg th{padding:8px 4px;font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}.uk-dlg td{padding:10px 4px;border-bottom:1px solid var(--line)}
+.uk-dlg .on td{background:#ffca1f;border-color:transparent}.uk-dlg .on td:first-child{border-radius:99px 0 0 99px}.uk-dlg .on td:last-child{border-radius:0 99px 99px 0}
+.uk-dlg .uk-pakai{min-height:52px;border:0;border-radius:99px;background:var(--ink);color:#fffdf3;font:600 16px/1.2 var(--font-ui)}
+@media(min-width:601px){.uk-dlg .modal-card{padding-inline:28px}}

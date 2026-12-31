@@ -55,7 +55,7 @@ function boot() {
   addEventListener('pointerdown', unlock, true);                     // sentuhan pertama = izin suara (game: tombol PLAY)
 
   // ---------- katalog + tas (fttr-shop.js, sama dengan Game Store) ----------
-  const shop = () => (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=33'));
+  const shop = () => (window.FTTRShopEnsure ? window.FTTRShopEnsure() : import('./fttr-shop.js?v=34'));
   $('#gCat').onclick = () => { trk('katalog', 'kota'); shop().then(m => m && m.openCatalog && m.openCatalog('all')).catch(() => toast('Katalog belum bisa dimuat.')); };
   $('#gCart').onclick = () => { shop().then(m => m && m.openCart && m.openCart()).catch(() => toast('Tas belum bisa dimuat.')); };
   const cartN = () => { try { const c = JSON.parse(localStorage.getItem('fvckgame.cart') || localStorage.getItem('ftr.city.cart') || '[]'); return Array.isArray(c) ? c.reduce((n, i) => n + (i.qty || 0), 0) : 0; } catch (e) { return 0; } };
